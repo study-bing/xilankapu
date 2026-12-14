@@ -1,0 +1,93 @@
+﻿对象,字段,样例数据类型,读取范围,示例,备注
+PAT,id,str,公开,DEMO-PAT-01,演示结构，必填和规则见主说明书
+PAT,name,str,公开,演示几何素材A,演示结构，必填和规则见主说明书
+PAT,image,str,公开,05_示意素材/DEMO-PAT-01.png,演示结构，必填和规则见主说明书
+PAT,vectorImage,nullable,内部,,演示结构，必填和规则见主说明书
+PAT,source,str,内部,程序生成几何占位，非传统纹样,演示结构，必填和规则见主说明书
+PAT,meaning,nullable,公开,,演示结构，必填和规则见主说明书
+PAT,widthMm,nullable,内部,,演示结构，必填和规则见主说明书
+PAT,heightMm,nullable,内部,,演示结构，必填和规则见主说明书
+PAT,allowedGrades,list,公开,"[""A""]",演示结构，必填和规则见主说明书
+PAT,enabled,bool,公开,True,演示结构，必填和规则见主说明书
+PAT,reviewStatus,str,公开,demo,演示结构，必填和规则见主说明书
+PAT,dataStatus,str,公开,demo,演示结构，必填和规则见主说明书
+SCR,id,str,公开,DEMO-SCR-01,演示结构，必填和规则见主说明书
+SCR,patternId,str,公开,DEMO-PAT-01,演示结构，必填和规则见主说明书
+SCR,image,str,公开,05_示意素材/DEMO-PAT-01.png,演示结构，必填和规则见主说明书
+SCR,grade,str,公开,A,演示结构，必填和规则见主说明书
+SCR,widthMm,int,公开,40,演示结构，必填和规则见主说明书
+SCR,heightMm,int,公开,40,演示结构，必填和规则见主说明书
+SCR,ruleVersion,str,内部,DEMO-GRADE-01,演示结构，必填和规则见主说明书
+SCR,publicDefectNote,str,公开,仅演示记录，不代表真实瑕疵,演示结构，必填和规则见主说明书
+SCR,enabled,bool,公开,True,演示结构，必填和规则见主说明书
+SCR,reviewStatus,str,公开,demo,演示结构，必填和规则见主说明书
+SCR,dataStatus,str,公开,demo,演示结构，必填和规则见主说明书
+ACC,id,str,公开,DEMO-ACC-01,演示结构，必填和规则见主说明书
+ACC,name,str,公开,挂饰底板（演示）,演示结构，必填和规则见主说明书
+ACC,category,str,公开,底板材料,演示结构，必填和规则见主说明书
+ACC,unit,str,公开,件,演示结构，必填和规则见主说明书
+ACC,purchasePrice,str,内部,3.20,演示结构，必填和规则见主说明书
+ACC,currency,str,公开,CNY,演示结构，必填和规则见主说明书
+ACC,purchaseSource,str,内部,人为设定测试值，非询价,演示结构，必填和规则见主说明书
+ACC,purchaseDate,nullable,内部,,演示结构，必填和规则见主说明书
+ACC,productTypes,list,公开,"[""挂饰""]",演示结构，必填和规则见主说明书
+ACC,allowedGrades,list,公开,"[""A"", ""B"", ""C""]",演示结构，必填和规则见主说明书
+ACC,visibleLayer,bool,公开,False,演示结构，必填和规则见主说明书
+ACC,image,nullable,公开,,演示结构，必填和规则见主说明书
+ACC,enabled,bool,公开,True,演示结构，必填和规则见主说明书
+ACC,dataStatus,str,公开,demo,演示结构，必填和规则见主说明书
+ACC,reviewStatus,str,公开,demo,演示结构，必填和规则见主说明书
+TPL,id,str,公开,DEMO-TPL-01,演示结构，必填和规则见主说明书
+TPL,name,str,公开,挂饰（演示底板）,演示结构，必填和规则见主说明书
+TPL,productType,str,公开,挂饰,演示结构，必填和规则见主说明书
+TPL,purpose,str,公开,productDemo,演示结构，必填和规则见主说明书
+TPL,image,str,公开,05_示意素材/DEMO-TPL-01.png,演示结构，必填和规则见主说明书
+TPL,allowedGrades,list,公开,"[""A""]",演示结构，必填和规则见主说明书
+TPL,region,dict,公开,"{""x"": 20, ""y"": 20, ""width"": 60, ""height"": 60}",演示结构，必填和规则见主说明书
+TPL,anchor,dict,公开,"{""x"": 50, ""y"": 50}",演示结构，必填和规则见主说明书
+TPL,defaultLayerWidthPct,int,公开,30,演示结构，必填和规则见主说明书
+TPL,scale,dict,公开,"{""min"": 0.5, ""max"": 1.5, ""default"": 1}",演示结构，必填和规则见主说明书
+TPL,rotation,dict,公开,"{""min"": -30, ""max"": 30, ""default"": 0}",演示结构，必填和规则见主说明书
+TPL,accessoryAnchors,list,公开,"[{""accessoryId"": ""DEMO-ACC-02"", ""x"": 50, ""y"": 13, ""widthPct"": 12}, {""accessoryId"": ""DEMO-ACC-08"", ""x"": 25, ""y"": 20, ""widthPct"": 8, ""secondAnchor"": {""x"": 75, ""y"": 20}}]",演示结构，必填和规则见主说明书
+TPL,enabled,bool,公开,True,演示结构，必填和规则见主说明书
+TPL,reviewStatus,str,公开,demo,演示结构，必填和规则见主说明书
+TPL,dataStatus,str,公开,demo,演示结构，必填和规则见主说明书
+BOM,id,str,公开,DEMO-BOM-01,演示结构，必填和规则见主说明书
+BOM,templateId,str,公开,DEMO-TPL-01,演示结构，必填和规则见主说明书
+BOM,grade,str,公开,A,演示结构，必填和规则见主说明书
+BOM,name,str,公开,A级挂饰（演示）,演示结构，必填和规则见主说明书
+BOM,materials,list,公开,"[{""accessoryId"": ""DEMO-ACC-01"", ""required"": true, ""minQty"": 1, ""maxQty"": 1, ""defaultQty"": 1}, {""accessoryId"": ""DEMO-ACC-02"", ""required"": true, ""minQty"": 1, ""maxQty"": 1, ""defaultQty"": 1}, {""accessoryId"": ""DEMO-ACC-03"", ""required"": true, ""minQty"": 1, ""maxQty"": 1, ""defaultQty"": 1}, {""accessoryId"": ""DEMO-ACC-08"", ""required"": false, ""minQty"": 0, ""maxQty"": 2, ""defaultQty"": 0}]",演示结构，必填和规则见主说明书
+BOM,scrapCost,str,内部,8.00,演示结构，必填和规则见主说明书
+BOM,packagingCost,str,内部,2.00,演示结构，必填和规则见主说明书
+BOM,otherFixedCost,str,内部,0.00,演示结构，必填和规则见主说明书
+BOM,costScope,str,内部,样例仅含残片、配件、包装；不含人工、损耗、履约、平台费用,演示结构，必填和规则见主说明书
+BOM,targetMargin,str,内部,0.40,演示结构，必填和规则见主说明书
+BOM,pricingMode,str,内部,auto,演示结构，必填和规则见主说明书
+BOM,enabled,bool,公开,True,演示结构，必填和规则见主说明书
+BOM,dataStatus,str,公开,demo,演示结构，必填和规则见主说明书
+SKU,id,str,公开,DEMO-SKU-01,演示结构，必填和规则见主说明书
+SKU,name,str,公开,挂饰DIY（演示）,演示结构，必填和规则见主说明书
+SKU,productType,str,公开,挂饰,演示结构，必填和规则见主说明书
+SKU,image,str,公开,05_示意素材/DEMO-TPL-01.png,演示结构，必填和规则见主说明书
+SKU,imageNote,str,公开,示意底板，非商品实拍,演示结构，必填和规则见主说明书
+SKU,description,str,公开,虚拟拼接测试商品，不发生实际销售。,演示结构，必填和规则见主说明书
+SKU,templateId,str,公开,DEMO-TPL-01,演示结构，必填和规则见主说明书
+SKU,comboIds,list,公开,"[""DEMO-BOM-01""]",演示结构，必填和规则见主说明书
+SKU,salesMode,str,公开,demoOrder,演示结构，必填和规则见主说明书
+SKU,purchaseUrl,nullable,公开,,演示结构，必填和规则见主说明书
+SKU,enabled,bool,公开,True,演示结构，必填和规则见主说明书
+SKU,showInExhibition,bool,公开,True,演示结构，必填和规则见主说明书
+SKU,sort,int,公开,1,演示结构，必填和规则见主说明书
+SKU,reviewStatus,str,公开,demo,演示结构，必填和规则见主说明书
+SKU,dataStatus,str,公开,demo,演示结构，必填和规则见主说明书
+QUOTE,id,str,公开,DEMO-Q-01,演示结构，必填和规则见主说明书
+QUOTE,key,str,公开,DEMO-BOM-01|DEMO-ACC-08:0,演示结构，必填和规则见主说明书
+QUOTE,comboId,str,公开,DEMO-BOM-01,演示结构，必填和规则见主说明书
+QUOTE,skuId,str,公开,DEMO-SKU-01,演示结构，必填和规则见主说明书
+QUOTE,templateId,str,公开,DEMO-TPL-01,演示结构，必填和规则见主说明书
+QUOTE,grade,str,公开,A,演示结构，必填和规则见主说明书
+QUOTE,quantities,dict,公开,"{""DEMO-ACC-01"": 1, ""DEMO-ACC-02"": 1, ""DEMO-ACC-03"": 1, ""DEMO-ACC-08"": 0}",演示结构，必填和规则见主说明书
+QUOTE,price,str,公开,25.84,演示结构，必填和规则见主说明书
+QUOTE,currency,str,公开,CNY,演示结构，必填和规则见主说明书
+QUOTE,enabled,bool,公开,True,演示结构，必填和规则见主说明书
+QUOTE,dataStatus,str,公开,demo,演示结构，必填和规则见主说明书

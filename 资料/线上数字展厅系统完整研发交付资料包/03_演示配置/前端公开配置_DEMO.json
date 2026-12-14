@@ -1,0 +1,53 @@
+{
+  "notice": "只含可公开字段；正式使用前将DEMO状态替换为已审核真实数据。",
+  "site": {
+    "name": "西兰卡普织片体验盲盒",
+    "subtitle": "让非遗从“被看见”到“被触摸”"
+  },
+  "sections": [
+    {
+      "id": "HISTORY",
+      "title": "历史文化区",
+      "enabled": true
+    },
+    {
+      "id": "CRAFT",
+      "title": "织造技艺特色区",
+      "enabled": true
+    },
+    {
+      "id": "PATTERN",
+      "title": "纹样文化寓意区",
+      "enabled": true
+    },
+    {
+      "id": "PRODUCT",
+      "title": "产品展示与定制区",
+      "enabled": true
+    },
+    {
+      "id": "INTERACTIVE",
+      "title": "互动游戏与优惠券区",
+      "enabled": true
+    }
+  ],
+  "public_patterns": [
+    {
+      "pattern_id": "PAT-001",
+      "name": "八瓣花纹",
+      "public_image": "asset://PAT-001-public",
+      "meaning_copy": "",
+      "touch_rating": null,
+      "grade_labels": [],
+      "review_status": "pending"
+    }
+  ],
+  "public_products": [],
+  "games": [],
+  "coupon": {
+    "mode": "demo",
+    "label": "演示优惠券",
+    "redeemable": false
+  },
+  "security_note": "不得包含采购成本、供应商、毛利率、内部瑕疵记录、内部审核备注。"
+}

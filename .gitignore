@@ -1,0 +1,47 @@
+# macOS / Windows
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# 编辑器与系统临时文件
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.sublime-workspace
+*.sublime-project
+
+# 日志与调试缓存
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.eslintcache
+.stylelintcache
+*.tsbuildinfo
+
+# 环境变量与本地密钥（示例文件仍可提交）
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node / Vite（kapu-studio）
+node_modules/
+dist/
+dist-ssr/
+.vite/
+.cache/
+coverage/
+*.local
+stats.html
+
+# 与已解压目录重复的压缩包
+# UI设计需求及参考素材.zip 约 93MB，接近 Git 托管 100MB 上限
+*.zip
