@@ -227,7 +227,7 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   <div class="chat" :class="{ 'chat-portal': isPortal && !isWidget, 'chat-widget': isWidget }">
     <div ref="scroller" class="chat-scroll scroll-thin">
       <!-- 欢迎态 -->
-      <div v-if="!list.length" class="welcome" :class="{ 'welcome-portal': isPortal }">
+      <div v-if="!list.length" class="welcome" :class="{ 'welcome-portal': isPortal && !isWidget }">
         <AgentAvatar :avatar="agent.avatar" :size="isWidget ? 46 : isPortal ? 64 : 48" />
         <h3 class="welcome-name">{{ agent.name }}</h3>
         <p class="welcome-desc">{{ agent.description || '随时为你解答问题' }}</p>
@@ -410,7 +410,7 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   flex-direction: column;
   height: 100%;
   min-height: 0;
-  background: #fbfbfd;
+  background: var(--chat-canvas);
 }
 .chat-scroll {
   flex: 1;
@@ -418,25 +418,8 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   overflow-y: auto;
   padding: 16px 16px 8px;
 }
-.chat-portal .chat-scroll {
-  padding: 24px 24px 8px;
-}
-.chat-portal .row,
-.chat-portal .welcome {
-  width: 100%;
-  max-width: 820px;
-  margin-left: auto;
-  margin-right: auto;
-}
-.chat-portal .row {
-  margin-bottom: 18px;
-}
-.chat-portal .composer-box,
-.chat-portal .composer-hint {
-  max-width: 820px;
-  margin-left: auto;
-  margin-right: auto;
-}
+/* 形态变体（展厅宽版 / 悬浮紧凑版）在 src/styles/portal/chat.css，
+   那边用 .chat.chat-* 前缀压过这里的 scoped 基础规则。 */
 
 /* 欢迎态 */
 .welcome {
@@ -448,18 +431,11 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   text-align: center;
   padding: 12px 8px 20px;
 }
-.welcome-portal {
-  padding: 24px 8px 32px;
-}
 .welcome-name {
   margin: 12px 0 2px;
   font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.01em;
-}
-.welcome-portal .welcome-name {
-  font-size: 19px;
-  margin-top: 14px;
 }
 .welcome-desc {
   margin: 0;
@@ -467,31 +443,23 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   color: var(--text-3);
   max-width: 320px;
 }
-.welcome-portal .welcome-desc {
-  font-size: 13px;
-  max-width: 420px;
-}
 .opening {
   margin-top: 14px;
   width: 100%;
   max-width: 420px;
   text-align: left;
-  background: #fff;
+  background: var(--ui-surface);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 10px 12px;
   box-shadow: var(--shadow-sm);
-}
-.welcome-portal .opening,
-.welcome-portal .welcome-suggest {
-  max-width: 520px;
 }
 .opening-tag {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   font-size: 11px;
-  color: var(--primary);
+  color: var(--ui-primary);
   background: var(--primary-soft);
   border-radius: 5px;
   padding: 2px 6px;
@@ -519,11 +487,6 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   grid-template-columns: 1fr;
   gap: 6px;
 }
-@media (min-width: 640px) {
-  .welcome-portal .suggest-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-}
 .suggest-item {
   display: flex;
   align-items: center;
@@ -532,15 +495,15 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   padding: 8px 10px;
   border-radius: 9px;
   border: 1px solid var(--border);
-  background: #fff;
+  background: var(--ui-surface);
   font-size: 12.5px;
   color: var(--text-2);
   transition: all 0.16s ease;
 }
 .suggest-item:hover {
-  border-color: #c9cdf8;
+  border-color: var(--chat-line);
   background: var(--primary-soft-2);
-  color: var(--primary);
+  color: var(--ui-primary);
 }
 .suggest-arrow {
   margin-left: auto;
@@ -582,15 +545,15 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   word-break: break-word;
 }
 .bubble.bot {
-  background: #fff;
+  background: var(--ui-surface);
   border: 1px solid var(--border);
   border-top-left-radius: 4px;
   color: var(--text);
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
 }
 .bubble.user {
-  background: var(--primary);
-  color: #fff;
+  background: var(--ui-primary);
+  color: var(--ui-surface);
   border-bottom-right-radius: 4px;
   box-shadow: 0 4px 12px -8px rgba(78, 70, 229, 0.9);
 }
@@ -621,7 +584,7 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   margin-right: 4px;
 }
 .vote-on {
-  color: var(--primary);
+  color: var(--ui-primary);
   background: var(--primary-soft);
 }
 .vote-off {
@@ -643,15 +606,15 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   padding: 7px 10px;
   border-radius: 8px;
   border: 1px solid var(--border);
-  background: #fff;
+  background: var(--ui-surface);
   text-align: left;
   font-size: 12.5px;
   color: var(--text-2);
   transition: all 0.15s ease;
 }
 .suggest-row:hover {
-  border-color: #c9cdf8;
-  color: var(--primary);
+  border-color: var(--chat-line);
+  color: var(--ui-primary);
   background: var(--primary-soft-2);
 }
 .suggest-row-text {
@@ -677,15 +640,15 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
 }
 .followup-chip {
   font-size: 12px;
-  color: var(--primary);
+  color: var(--ui-primary);
   background: var(--primary-soft);
-  border: 1px solid #e2e6ff;
+  border: 1px solid var(--chat-soft-border);
   border-radius: 99px;
   padding: 3px 10px;
   transition: all 0.15s ease;
 }
 .followup-chip:hover {
-  background: #e4e8ff;
+  background: var(--chat-soft-hover);
 }
 
 /* 转人工 */
@@ -696,15 +659,15 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   gap: 10px;
   padding: 10px;
   border-radius: 10px;
-  border: 1px solid #ffe6c2;
-  background: #fffbf3;
+  border: 1px solid var(--chat-warn-border);
+  background: var(--chat-warn-bg);
 }
 .transfer-icon {
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: #fff1d9;
-  color: #b45309;
+  background: var(--chat-warn-fill);
+  color: var(--warn-ink);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -713,11 +676,11 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
 .transfer-title {
   font-size: 12.5px;
   font-weight: 500;
-  color: #92400e;
+  color: var(--chat-warn-deep);
 }
 .transfer-sub {
   font-size: 11px;
-  color: #b08954;
+  color: var(--chat-gold);
   margin-top: 1px;
   line-height: 1.5;
 }
@@ -731,37 +694,34 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   gap: 4px;
   font-size: 10.5px;
   font-family: var(--mono);
-  color: #64748b;
-  background: #f6f7f9;
-  border: 1px dashed #e2e5eb;
+  color: var(--chat-meta);
+  background: var(--chat-meta-bg);
+  border: 1px dashed var(--chat-dash);
   border-radius: 6px;
   padding: 4px 7px;
 }
 .debug-key {
-  color: #94a3b8;
+  color: var(--chat-faint);
 }
 .debug-val {
-  color: #334155;
+  color: var(--chat-ink);
   font-weight: 600;
 }
 .debug-type {
-  color: var(--primary);
+  color: var(--ui-primary);
 }
 .debug-kw {
-  color: #0f766e;
+  color: var(--chat-link);
 }
 .debug-sep {
-  color: #cbd5e1;
+  color: var(--chat-rule);
 }
 
 /* 输入区 */
 .composer {
   padding: 10px 16px 12px;
-  background: #fbfbfd;
-  border-top: 1px solid #eef0f4;
-}
-.chat-portal .composer {
-  padding: 12px 24px 16px;
+  background: var(--chat-canvas);
+  border-top: 1px solid var(--ui-line-soft);
 }
 .composer-box {
   display: flex;
@@ -770,12 +730,12 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   padding: 7px 7px 7px 12px;
   border: 1px solid var(--border-strong);
   border-radius: 12px;
-  background: #fff;
+  background: var(--ui-surface);
   box-shadow: var(--shadow-sm);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .composer-box:focus-within {
-  border-color: var(--primary);
+  border-color: var(--ui-primary);
   box-shadow: 0 0 0 3px rgba(78, 70, 229, 0.1);
 }
 .composer-input {
@@ -790,14 +750,14 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   background: transparent;
 }
 .composer-input::placeholder {
-  color: #a8adb9;
+  color: var(--chat-placeholder);
 }
 .send-btn {
   width: 30px;
   height: 30px;
   border-radius: 8px;
-  background: var(--primary);
-  color: #fff;
+  background: var(--ui-primary);
+  color: var(--ui-surface);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -808,15 +768,15 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   background: var(--primary-hover);
 }
 .send-btn:disabled {
-  background: #e3e5ea;
-  color: #a8adb9;
+  background: var(--chat-stop);
+  color: var(--chat-placeholder);
   cursor: not-allowed;
 }
 .send-stop {
-  background: #1f2430;
+  background: var(--chat-fab-open);
 }
 .send-stop:hover {
-  background: #33394a;
+  background: var(--chat-fab-open-hover);
 }
 .composer-hint {
   display: flex;
@@ -839,110 +799,5 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   }
 }
 
-/* 悬浮客服窗（紧凑形态） */
-.chat-widget {
-  background: #fff;
-}
-.chat-widget .chat-scroll {
-  padding: 14px 14px 4px;
-}
-.chat-widget .welcome {
-  min-height: 100%;
-  justify-content: center;
-  padding: 4px 0 12px;
-}
-.chat-widget .welcome-name {
-  font-size: 15px;
-  margin-top: 10px;
-}
-.chat-widget .welcome-desc {
-  font-size: 12px;
-  max-width: 100%;
-}
-.chat-widget .opening {
-  max-width: 100%;
-  margin-top: 10px;
-  padding: 9px 10px;
-  border-radius: 9px;
-}
-.chat-widget .opening p {
-  font-size: 12.5px;
-  line-height: 1.62;
-}
-.chat-widget .welcome-suggest {
-  max-width: 100%;
-  margin-top: 14px;
-}
-.chat-widget .suggest-grid {
-  grid-template-columns: 1fr;
-  gap: 5px;
-}
-.chat-widget .suggest-item {
-  padding: 7px 9px;
-  font-size: 12px;
-}
-.chat-widget .row {
-  gap: 6px;
-  margin-bottom: 12px;
-}
-.chat-widget .row-main {
-  max-width: 88%;
-}
-.chat-widget .bubble {
-  font-size: 13px;
-  padding: 8px 11px;
-  line-height: 1.65;
-}
-.chat-widget .msg-actions {
-  opacity: 1;
-  margin-top: 2px;
-}
-.chat-widget .msg-time {
-  display: none;
-}
-.chat-widget .followups {
-  margin-top: 6px;
-}
-.chat-widget .followup-chip {
-  font-size: 11.5px;
-  padding: 3px 9px;
-}
-.chat-widget .suggest-row {
-  font-size: 12px;
-  padding: 6px 9px;
-}
-.chat-widget .transfer-card {
-  padding: 8px 9px;
-  gap: 8px;
-}
-.chat-widget .transfer-sub {
-  font-size: 10.5px;
-}
-.chat-widget .composer {
-  padding: 8px 12px 10px;
-  background: #fff;
-}
-.chat-widget .composer-box {
-  border-radius: 10px;
-  padding: 6px 6px 6px 10px;
-}
-.chat-widget .composer-input {
-  font-size: 13px;
-}
-.chat-widget .composer-hint {
-  display: none;
-}
-.chat-widget .opening {
-  background: #f5f6fa;
-  border: none;
-  box-shadow: none;
-  border-left: 2px solid rgba(78, 70, 229, 0.35);
-  border-radius: 4px 9px 9px 4px;
-}
-.chat-widget .opening-tag {
-  display: none;
-}
-.chat-widget .opening p {
-  color: var(--text-2);
-}
+/* 紧凑形态（.chat-widget）同样在 styles/portal/chat.css。 */
 </style>

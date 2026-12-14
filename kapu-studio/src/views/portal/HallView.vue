@@ -1,0 +1,208 @@
+<script setup>
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import WelcomeGate from '../../components/hall/WelcomeGate.vue'
+import HallTopBar from '../../components/hall/HallTopBar.vue'
+import HallStage from '../../components/hall/HallStage.vue'
+import HallDock from '../../components/hall/HallDock.vue'
+import HallMapModal from '../../components/hall/HallMapModal.vue'
+import HallArchiveModal from '../../components/hall/HallArchiveModal.vue'
+import MyCouponsModal from '../../components/hall/MyCouponsModal.vue'
+import { useExhibitionStore } from '../../stores/exhibitionStore.js'
+import HistoryView from './HistoryView.vue'
+import CraftView from './CraftView.vue'
+import PatternGalleryView from './PatternGalleryView.vue'
+import ProductShowcaseView from './ProductShowcaseView.vue'
+import InteractiveHubView from './InteractiveHubView.vue'
+
+const PANELS = {
+  history: HistoryView,
+  craft: CraftView,
+  patterns: PatternGalleryView,
+  products: ProductShowcaseView,
+  interactive: InteractiveHubView
+}
+
+const route = useRoute()
+const router = useRouter()
+const exhibition = useExhibitionStore()
+const gate = ref(typeof sessionStorage !== 'undefined' && sessionStorage.getItem('xilan_gate_passed') !== '1')
+const revealing = ref(false)
+const switching = ref(false)
+const mapOpen = ref(false)
+const couponsOpen = ref(false)
+const drawer = ref(false)
+const archive = ref(null)
+
+const view = computed(() => exhibition.publicExhibition || {})
+const base = computed(() => view.value.base || {})
+const halls = computed(() =>
+  (view.value.sections || []).filter((item) => item.enabled !== false).slice().sort((a, b) => a.sort - b.sort)
+)
+const hall = computed(() => {
+  const key = String(route.params.hallKey || '')
+  return halls.value.find((item) => item.id === key) || halls.value[0] || null
+})
+const index = computed(() => Math.max(0, halls.value.findIndex((item) => item.id === hall.value?.id)))
+const prevHall = computed(() => halls.value[index.value - 1] || null)
+const nextHall = computed(() => halls.value[index.value + 1] || null)
+const panel = computed(() => (archive.value ? PANELS[archive.value.panel] || null : null))
+const welcomeImage = computed(() => halls.value[0]?.scene?.image || '')
+
+function go(target) {
+  if (!target) return
+  const path = target.path || `/portal/hall/${target.id}`
+  mapOpen.value = false
+  drawer.value = false
+  archive.value = null
+  if (route.fullPath !== path) router.push(path)
+}
+
+let revealTimer = 0
+let switchTimer = 0
+
+function opening() {
+  revealing.value = true
+  window.clearTimeout(revealTimer)
+  revealTimer = window.setTimeout(() => {
+    revealing.value = false
+  }, 1100)
+}
+
+function enter() {
+  gate.value = false
+  sessionStorage.setItem('xilan_gate_passed', '1')
+  window.dispatchEvent(new Event('xilan-entered'))
+  const first = halls.value[0]
+  if (first && !route.params.hallKey) router.replace(first.path)
+}
+
+function replay() {
+  gate.value = true
+}
+
+function openSpot(spot) {
+  drawer.value = false
+  if (spot?.to) {
+    router.push(spot.to)
+    return
+  }
+  archive.value = spot
+}
+
+function openInteractive() {
+  couponsOpen.value = false
+  const target = halls.value.find((item) => item.id === 'interactive')
+  const spot = (target?.hotspots || []).find((item) => item.panel === 'interactive' && !item.to)
+  if (!target) return
+  drawer.value = false
+  if (hall.value?.id === target.id) {
+    archive.value = spot || null
+    return
+  }
+  router.push({ path: target.path, query: spot ? { spot: spot.id } : {} })
+}
+
+watch(
+  () => hall.value?.id,
+  (id, prev) => {
+    archive.value = null
+    drawer.value = false
+    if (!prev || !id || prev === id || gate.value) return
+    switching.value = true
+    window.clearTimeout(switchTimer)
+    switchTimer = window.setTimeout(() => {
+      switching.value = false
+    }, 720)
+  }
+)
+
+watch(
+  () => [hall.value?.id, route.query.spot],
+  () => {
+    const id = String(route.query.spot || '')
+    if (!id || !hall.value) return
+    const spot = (hall.value.hotspots || []).find((item) => item.id === id)
+    if (spot) archive.value = spot.to ? null : spot
+    if (spot?.to) router.push(spot.to)
+  },
+  { immediate: true }
+)
+</script>
+
+<template>
+  <div class="hall-root" :class="{ 'is-gated': gate, 'is-revealing': revealing, 'is-switching': switching }">
+    <HallStage
+      v-if="hall"
+      :scene="hall.scene"
+      :hotspots="hall.hotspots || []"
+      :title="hall.plaque || hall.title"
+      @open="openSpot"
+    />
+
+    <HallTopBar
+      :brand="base.brand || '西兰卡普'"
+      :halls="halls"
+      :current-id="hall?.id || ''"
+      @go="go"
+      @map="mapOpen = true"
+      @coupons="couponsOpen = true"
+    />
+
+    <aside v-if="hall" class="hall-plaque">
+      <span>{{ hall.numeral }}</span>
+      <div>
+        <p>第 {{ index + 1 }} 厅</p>
+        <h2>{{ hall.plaque || hall.title }}</h2>
+        <button type="button" @click="replay">再启门</button>
+      </div>
+    </aside>
+
+    <HallDock
+      :index="index + 1"
+      :total="halls.length"
+      :prev="prevHall"
+      :next="nextHall"
+      @go="go"
+      @exhibits="drawer = !drawer"
+    />
+
+    <div v-if="drawer" class="hall-drawer">
+      <p>{{ hall?.plaque || '本厅展项' }}</p>
+      <button v-for="spot in hall?.hotspots || []" :key="spot.id" type="button" @click="openSpot(spot)">
+        {{ spot.label }}
+      </button>
+      <p v-if="!(hall?.hotspots || []).length">这一厅还没有可点的展项。</p>
+    </div>
+
+    <HallArchiveModal
+      v-if="archive"
+      :eyebrow="hall?.plaque || ''"
+      :title="archive.label"
+      @close="archive = null"
+    >
+      <component :is="panel" v-if="panel" />
+      <p v-else class="lead">{{ hall?.intro }}</p>
+    </HallArchiveModal>
+
+    <HallMapModal
+      v-if="mapOpen"
+      :map="view.map"
+      :halls="halls"
+      :current-id="hall?.id || ''"
+      @close="mapOpen = false"
+      @go="go"
+    />
+
+    <MyCouponsModal v-if="couponsOpen" @close="couponsOpen = false" @open-interactive="openInteractive" />
+
+    <WelcomeGate
+      v-if="gate"
+      :brand="base.brand || '西兰卡普'"
+      :welcome="base.welcome || {}"
+      :image="welcomeImage"
+      @opening="opening"
+      @enter="enter"
+    />
+  </div>
+</template>

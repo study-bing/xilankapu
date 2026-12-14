@@ -40,7 +40,7 @@ const glyph = computed(() => {
   justify-content: center;
   flex: 0 0 auto;
   overflow: hidden;
-  color: #fff;
+  color: #fff; /* style-ok 背景色来自 avatar 数据，无法用主题令牌 */
   line-height: 1;
   font-weight: 500;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 2px rgba(16, 24, 40, 0.08);

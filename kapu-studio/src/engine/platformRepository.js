@@ -1,0 +1,376 @@
+import { deepClone } from './storageAdapter.js'
+import { repriceProduct } from './costEngine.js'
+import { buildSeedDb } from '../data/platformSeed.js'
+
+const KEY = 'xilan_platform_db'
+const TMP = 'xilan_platform_db_tmp'
+const AGENT_KEY = 'coze_demo_agents'
+const SESSION_KEY = 'coze_demo_sessions'
+
+export const INTERNAL_FIELDS = [
+  'purchasePrice',
+  'supplier',
+  'purchaseSource',
+  'scrapCost',
+  'packagingCost',
+  'packageCost',
+  'otherFixedCost',
+  'targetMargin',
+  'internalDefectNote',
+  'costScope',
+  'purchaseDate',
+  'pricing'
+]
+
+const DROP = new Set(INTERNAL_FIELDS)
+
+let memory = null
+const listeners = new Set()
+
+function storage() {
+  if (typeof localStorage === 'undefined') return null
+  return localStorage
+}
+
+function parse(raw) {
+  if (!raw) return null
+  const data = JSON.parse(raw)
+  if (!data || data.format !== 'xilan-db') return null
+  return data
+}
+
+function commit(db) {
+  const box = storage()
+  if (!box) {
+    memory = db
+    return true
+  }
+  const text = JSON.stringify(db)
+  JSON.parse(text)
+  box.setItem(TMP, text)
+  const echoed = box.getItem(TMP)
+  const verified = JSON.parse(echoed)
+  if (!verified || verified.format !== 'xilan-db') throw new Error('配置写回校验失败')
+  box.setItem(KEY, echoed)
+  box.removeItem(TMP)
+  memory = verified
+  return true
+}
+
+function emit() {
+  const snapshot = deepClone(memory)
+  listeners.forEach((fn) => fn(snapshot))
+}
+
+export function subscribePlatform(fn) {
+  listeners.add(fn)
+  return () => listeners.delete(fn)
+}
+
+export function stripInternal(value) {
+  if (Array.isArray(value)) return value.map(stripInternal)
+  if (!value || typeof value !== 'object') return value
+  const out = {}
+  for (const [key, item] of Object.entries(value)) {
+    if (DROP.has(key)) continue
+    out[key] = stripInternal(item)
+  }
+  return out
+}
+
+export function toPublicSnapshot(db) {
+  const source = db?.product ? db : { product: {}, exhibition: {} }
+  const product = source.product || {}
+  const activeCombos = new Set(
+    (product.combos || []).filter((combo) => combo.enabled !== false && !combo.pricing?.paused).map((combo) => combo.id)
+  )
+  return {
+    product: {
+      gradeRules: stripInternal(product.gradeRules || {}),
+      patterns: (product.patterns || []).filter((item) => item.enabled !== false).map(stripInternal),
+      scraps: (product.scraps || []).filter((item) => item.enabled !== false).map(stripInternal),
+      accessories: (product.accessories || []).filter((item) => item.enabled !== false).map(stripInternal),
+      templates: (product.templates || []).filter((item) => item.enabled !== false).map(stripInternal),
+      combos: (product.combos || [])
+        .filter((combo) => activeCombos.has(combo.id))
+        .map((combo) => ({
+          id: combo.id,
+          name: combo.name,
+          templateId: combo.templateId,
+          grade: combo.grade,
+          productType: combo.productType,
+          enabled: true,
+          materials: (combo.materials || []).map((item) => ({
+            accessoryId: item.accessoryId,
+            required: !!item.required,
+            minQty: item.minQty,
+            maxQty: item.maxQty,
+            defaultQty: item.defaultQty
+          }))
+        })),
+      skus: (product.skus || []).filter((item) => item.enabled !== false).map(stripInternal),
+      quotes: (product.quotes || [])
+        .filter((item) => item.enabled && activeCombos.has(item.comboId))
+        .map((item) => ({
+          id: item.id,
+          key: item.key,
+          comboId: item.comboId,
+          skuId: item.skuId,
+          templateId: item.templateId,
+          grade: item.grade,
+          quantities: item.quantities,
+          price: item.price,
+          currency: item.currency || 'CNY',
+          enabled: true
+        }))
+    },
+    exhibition: stripInternal(source.exhibition || {})
+  }
+}
+
+export function findReferences(db, kind, id) {
+  const product = db?.product || {}
+  const exhibition = db?.exhibition || {}
+  const hits = []
+  if (kind === 'pattern') {
+    for (const scrap of product.scraps || []) {
+      if (scrap.patternId === id) hits.push(`残片样本 ${scrap.id}`)
+    }
+    for (const item of exhibition.patternDisplay?.items || []) {
+      if (item.patternId === id) hits.push('纹样展陈')
+    }
+    if ((exhibition.patternDisplay?.featuredIds || []).includes(id)) hits.push('纹样精选')
+    if (exhibition.games?.puzzle?.patternId === id) hits.push('纹样拼图')
+  }
+  if (kind === 'scrap') {
+    if ((exhibition.rebirth?.fragmentIds || []).includes(id)) hits.push('重生残片池')
+  }
+  if (kind === 'accessory') {
+    for (const combo of product.combos || []) {
+      if ((combo.materials || []).some((item) => item.accessoryId === id)) hits.push(`组合方案 ${combo.id}`)
+    }
+    for (const template of product.templates || []) {
+      if ((template.accessoryAnchors || []).some((item) => item.accessoryId === id)) hits.push(`产品底板 ${template.id}`)
+    }
+  }
+  if (kind === 'template') {
+    for (const combo of product.combos || []) {
+      if (combo.templateId === id) hits.push(`组合方案 ${combo.id}`)
+    }
+    for (const sku of product.skus || []) {
+      if (sku.templateId === id) hits.push(`商品 ${sku.id}`)
+    }
+  }
+  if (kind === 'combo') {
+    for (const sku of product.skus || []) {
+      if ((sku.comboIds || []).includes(id)) hits.push(`商品 ${sku.id}`)
+    }
+  }
+  if (kind === 'sku') {
+    if ((exhibition.productDisplay?.skuIds || []).includes(id)) hits.push('展厅产品')
+    if ((exhibition.base?.featuredSkuIds || []).includes(id)) hits.push('首页精选')
+    for (const work of exhibition.productDisplay?.works || []) {
+      if (work.skuId === id) hits.push(`成品作品 ${work.title}`)
+    }
+  }
+  return [...new Set(hits)]
+}
+
+export function findValueUsage(db, ref, skipKeys = ['uploads']) {
+  if (!ref) return []
+  const hits = []
+  const walk = (node, path, parentKey) => {
+    if (skipKeys.includes(parentKey)) return
+    if (typeof node === 'string') {
+      if (node === ref) hits.push(path || '配置')
+      return
+    }
+    if (Array.isArray(node)) {
+      node.forEach((item, index) => walk(item, `${path}[${index}]`, parentKey))
+      return
+    }
+    if (node && typeof node === 'object') {
+      for (const [key, value] of Object.entries(node)) {
+        if (skipKeys.includes(key)) continue
+        walk(value, path ? `${path}.${key}` : key, key)
+      }
+    }
+  }
+  walk(db, '', '')
+  return hits
+}
+
+function normalize(db) {
+  repriceProduct(db.product)
+  db.meta = db.meta || {}
+  db.meta.updatedAt = new Date().toISOString()
+  return db
+}
+
+const OLD_HALL_TITLES = {
+  history: '历史文化',
+  craft: '织造技艺',
+  patterns: '纹样寓意',
+  products: '产品与定制',
+  interactive: '互动礼遇'
+}
+
+function upgradeSpatial(db) {
+  if ((db.meta?.spatialVersion || 0) >= 1) return false
+  const seed = buildSeedDb()
+  db.exhibition = db.exhibition || {}
+  db.exhibition.base = db.exhibition.base || {}
+  if (!db.exhibition.base.welcome) db.exhibition.base.welcome = seed.exhibition.base.welcome
+  if (!db.exhibition.map) db.exhibition.map = seed.exhibition.map
+  const fresh = new Map((seed.exhibition.sections || []).map((item) => [item.id, item]))
+  for (const section of db.exhibition.sections || []) {
+    const src = fresh.get(section.id)
+    if (!src) continue
+    if (!section.numeral) section.numeral = src.numeral
+    if (!section.navLabel) section.navLabel = src.navLabel
+    if (!section.plaque || section.title === OLD_HALL_TITLES[section.id]) {
+      section.title = src.title
+      section.plaque = src.plaque
+      section.numeral = src.numeral
+      section.navLabel = src.navLabel
+    }
+    if (!section.scene?.image) section.scene = src.scene
+    if (!section.hotspots?.length) section.hotspots = src.hotspots
+    if (!String(section.path || '').includes('/hall/')) section.path = src.path
+  }
+  if (db.exhibition.popup?.actionTo === '/portal/interactive') {
+    db.exhibition.popup.actionTo = '/portal/hall/interactive?spot=HZ-I1'
+  }
+  db.meta = db.meta || {}
+  db.meta.spatialVersion = 1
+  return true
+}
+
+export function ensureDb() {
+  if (memory) return memory
+  const box = storage()
+  if (box) {
+    try {
+      const parsed = parse(box.getItem(KEY))
+      if (parsed) {
+        memory = parsed
+        if (upgradeSpatial(memory)) {
+          try {
+            commit(memory)
+          } catch (error) {
+            console.warn('[platform] 展厅空间配置尚未写回', error)
+          }
+        }
+        return memory
+      }
+    } catch (error) {
+      console.warn('[platform] 主配置无法读取，尝试临时副本', error)
+      try {
+        const rescued = parse(box.getItem(TMP))
+        if (rescued) {
+          memory = rescued
+          upgradeSpatial(memory)
+          commit(memory)
+          return memory
+        }
+      } catch {
+        /* 继续使用默认配置 */
+      }
+    }
+  }
+  memory = normalize(buildSeedDb())
+  try {
+    commit(memory)
+  } catch (error) {
+    console.warn('[platform] 默认配置尚未写入本机', error)
+  }
+  return memory
+}
+
+export function getDb() {
+  return deepClone(ensureDb())
+}
+
+export function updateDb(mutator) {
+  const next = deepClone(ensureDb())
+  mutator(next)
+  normalize(next)
+  commit(next)
+  emit()
+  return deepClone(next)
+}
+
+export function replaceDb(db) {
+  const next = normalize(deepClone(db))
+  next.format = 'xilan-db'
+  commit(next)
+  emit()
+  return deepClone(next)
+}
+
+export function resetDb() {
+  return replaceDb(buildSeedDb())
+}
+
+export function exportBundle() {
+  const box = storage()
+  let agents = []
+  let sessions = {}
+  if (box) {
+    try {
+      agents = JSON.parse(box.getItem(AGENT_KEY) || '[]')
+    } catch {
+      agents = []
+    }
+    try {
+      sessions = JSON.parse(box.getItem(SESSION_KEY) || '{}')
+    } catch {
+      sessions = {}
+    }
+  }
+  return {
+    format: 'xilan-platform',
+    exportedAt: new Date().toISOString(),
+    platform: getDb(),
+    agents,
+    sessions
+  }
+}
+
+export function importBundle(bundle) {
+  if (!bundle || bundle.format !== 'xilan-platform' || !bundle.platform?.product) {
+    throw new Error('这不是可识别的平台配置文件')
+  }
+  replaceDb(bundle.platform)
+  const box = storage()
+  if (box && Array.isArray(bundle.agents)) box.setItem(AGENT_KEY, JSON.stringify(bundle.agents))
+  if (box && bundle.sessions && typeof bundle.sessions === 'object') {
+    box.setItem(SESSION_KEY, JSON.stringify(bundle.sessions))
+  }
+  return getDb()
+}
+
+export function nextSerial(list, prefix) {
+  let max = 0
+  const matcher = new RegExp(`^${prefix}-(\\d+)$`)
+  for (const item of list || []) {
+    const matched = String(item.id || '').match(matcher)
+    if (matched) max = Math.max(max, Number(matched[1]))
+  }
+  return `${prefix}-${String(max + 1).padStart(3, '0')}`
+}
+
+export function bindPlatformStorage() {
+  if (typeof window === 'undefined') return
+  window.addEventListener('storage', (event) => {
+    if (event.key !== KEY || !event.newValue) return
+    try {
+      const parsed = parse(event.newValue)
+      if (!parsed) return
+      memory = parsed
+      emit()
+    } catch (error) {
+      console.warn('[platform] 跨标签页同步失败', error)
+    }
+  })
+}

@@ -1,0 +1,166 @@
+/* 三端语义令牌。Ui* 只消费 --ui-*；旧变量保留为过渡别名。
+   展厅与后台不覆盖 --primary / --bg / --text，避免嵌在其中的 Studio 组件（客服向导）变色。
+   客服向导的展厅态（ChatWidget 的 .cw-root.is-guide）在组件内把 --ui-* 重映射到 --p-*，
+   因此那边必须用带兜底写法的 var(--p-xxx, #hex)，脱离展厅也不至于掉色。
+   PortalShell 仍可通过行内样式覆写 --p-bg / --p-primary / --p-secondary / --p-accent。 */
+@theme inline {
+  --color-ui-bg: var(--ui-bg);
+  --color-ui-surface: var(--ui-surface);
+  --color-ui-surface-2: var(--ui-surface-2);
+  --color-ui-border: var(--ui-border);
+  --color-ui-border-strong: var(--ui-border-strong);
+  --color-ui-text: var(--ui-text);
+  --color-ui-text-2: var(--ui-text-2);
+  --color-ui-text-3: var(--ui-text-3);
+  --color-ui-primary: var(--ui-primary);
+  --color-ui-primary-soft: var(--ui-primary-soft);
+  --color-ui-accent: var(--ui-accent);
+  --color-p-accent: var(--p-accent);
+  --color-p-secondary: var(--p-secondary);
+  --font-serif-portal: 'Songti SC', 'STSong', 'Noto Serif SC', 'PMingLiU', serif;
+  --radius-ui-ctrl: var(--ui-radius-ctrl);
+  --radius-ui-card: var(--ui-radius-card);
+}
+
+:root,
+[data-theme='studio'] {
+  --ui-bg: #f5f7fa;
+  --ui-surface: #ffffff;
+  --ui-surface-2: #fafbfc;
+  --ui-border: #e5e7eb;
+  --ui-border-strong: #d6dae1;
+  --ui-text: #17181c;
+  --ui-text-2: #4a4e58;
+  --ui-text-3: #8b90a0;
+  --ui-primary: #4e46e5;
+  --ui-primary-hover: #4338ca;
+  --ui-primary-soft: #eef2ff;
+  --ui-accent: #4e46e5;
+  --ui-hover: #f5f6f9;
+  --ui-line-soft: #f2f4f7;
+  --ui-canvas: #fbfbfd;
+  --ui-radius-ctrl: 8px;
+  --ui-radius-card: 12px;
+  --ui-on-primary: #ffffff;
+
+  --bg: var(--ui-bg);
+  --surface: var(--ui-surface);
+  --surface-2: var(--ui-surface-2);
+  --border: var(--ui-border);
+  --border-strong: var(--ui-border-strong);
+  --text: var(--ui-text);
+  --text-2: var(--ui-text-2);
+  --text-3: var(--ui-text-3);
+  /* 过渡别名：只保留仍在引用的几条，新增代码一律用 --ui-*。
+     --primary 已清退（2026-12-14），如需回退先 grep 确认无残留。 */
+  --primary-hover: var(--ui-primary-hover);
+  --primary-soft: var(--ui-primary-soft);
+  --primary-soft-2: #f5f6ff;
+  --success: #10b981;
+  --success-soft: #ecfdf5;
+  --success-ink: #0b8f6a;
+  --warn: #f59e0b;
+  --warn-soft: #fffbeb;
+  --warn-ink: #b45309;
+  --danger: #ef4444;
+  --danger-ink: #b91c1c;
+  --danger-soft: #fef2f2;
+  --draft: #6b7280;
+  --radius-card: var(--ui-radius-card);
+  --radius-input: var(--ui-radius-ctrl);
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 12px 28px -20px rgba(16, 24, 40, 0.28);
+  --shadow-pop: 0 12px 32px -8px rgba(16, 24, 40, 0.16), 0 4px 10px -6px rgba(16, 24, 40, 0.1);
+  --font: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+
+  --chat-canvas: var(--ui-canvas);
+  --chat-bubble: var(--ui-surface);
+  --chat-line: #c9cdf8;
+  --chat-line-strong: #c7cdfb;
+  --chat-soft-border: #e2e6ff;
+  --chat-soft-hover: #e4e8ff;
+  --chat-warn-bg: #fffbf3;
+  --chat-warn-border: #ffe6c2;
+  --chat-warn-fill: #fff1d9;
+  --chat-warn-deep: #92400e;
+  --chat-gold: #b08954;
+  --chat-placeholder: #a8adb9;
+  --chat-fab: #1f2a5c;
+  --chat-fab-open: #1f2430;
+  --chat-fab-open-hover: #33394a;
+  --chat-stop: #e3e5ea;
+  --chat-meta: #64748b;
+  --chat-meta-bg: #f6f7f9;
+  --chat-dash: #e2e5eb;
+  --chat-faint: #94a3b8;
+  --chat-ink: #334155;
+  --chat-link: #0f766e;
+  --chat-rule: #cbd5e1;
+  --chat-panel: #f5f6fa;
+}
+
+[data-theme='admin'] {
+  --ui-bg: #f7f6f4;
+  --ui-surface: #ffffff;
+  --ui-surface-2: #fafaf8;
+  --ui-border: #e7e5e0;
+  --ui-border-strong: #d8d4cc;
+  --ui-text: #242422;
+  --ui-text-2: #57544f;
+  --ui-text-3: #6f6c66;
+  --ui-primary: #8f3049;
+  --ui-primary-hover: #76253b;
+  --ui-primary-soft: #f7ecef;
+  --ui-accent: #8f3049;
+  --ui-radius-ctrl: 8px;
+  --ui-radius-card: 12px;
+  --ui-on-primary: #ffffff;
+
+  --a-bg: var(--ui-bg);
+  --a-line: var(--ui-border);
+  --a-text: var(--ui-text);
+  --a-muted: var(--ui-text-3);
+  --a-primary: var(--ui-primary);
+  --a-soft: var(--ui-primary-soft);
+  --danger: #9f1239;
+  --danger-ink: #9f1239;
+  --danger-soft: #fdf1f4;
+  --a-warn: #8a5a12;
+  --a-warn-bg: #fbf5ea;
+}
+
+[data-theme='portal'] {
+  --p-bg: #f6f2eb;
+  --p-surface: #fbf9f5;
+  --p-surface-2: #fbf9f5;
+  --p-border: #e6dec8;
+  --p-text: #252523;
+  --p-text-2: #5a5852;
+  --p-text-3: #8e887d;
+  --p-primary: #8f3049;
+  --p-primary-soft: #f7ecef;
+  --p-secondary: #285a58;
+  --p-secondary-soft: #eaf2f1;
+  --p-accent: #b98746;
+  --p-accent-soft: #fbf5ea;
+  --p-serif: 'Songti SC', 'STSong', 'Noto Serif SC', 'PMingLiU', serif;
+  --p-sans: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+
+  --ui-bg: var(--p-bg);
+  --ui-surface: var(--p-surface);
+  --ui-surface-2: var(--p-surface-2);
+  --ui-border: var(--p-border);
+  --ui-border-strong: #d8d0bc;
+  --ui-text: var(--p-text);
+  --ui-text-2: var(--p-text-2);
+  --ui-text-3: var(--p-text-3);
+  --ui-primary: var(--p-primary);
+  --ui-primary-hover: color-mix(in srgb, var(--p-primary) 84%, #000);
+  --ui-primary-soft: var(--p-primary-soft);
+  --ui-accent: var(--p-accent);
+  --ui-radius-ctrl: 999px;
+  --ui-radius-card: 12px;
+  --ui-on-primary: #ffffff;
+}

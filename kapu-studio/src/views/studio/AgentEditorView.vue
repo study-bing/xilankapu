@@ -31,6 +31,8 @@ import QaImportModal from '../../components/QaImportModal.vue'
 import PublishModal from '../../components/PublishModal.vue'
 import ConfirmDialog from '../../components/ConfirmDialog.vue'
 import TagInput from '../../components/TagInput.vue'
+import UiBadge from '../../components/ui/UiBadge.vue'
+import UiButton from '../../components/ui/UiButton.vue'
 import { useAgentStore } from '../../stores/agentStore.js'
 import { useToast } from '../../utils/toast.js'
 import { timeAgo } from '../../utils/format.js'
@@ -260,10 +262,9 @@ const isPrimary = computed(
 )
 
 const statusBadge = computed(() => {
-  if (!agent.value) return { cls: 'badge-draft', text: '草稿' }
-  if (agent.value.status !== 'published') return { cls: 'badge-draft', text: '草稿' }
-  if (agent.value.hasUnpublishedChanges) return { cls: 'badge-pending', text: '有未发布更新' }
-  return { cls: 'badge-published', text: '已发布' }
+  if (!agent.value || agent.value.status !== 'published') return { tone: 'neutral', text: '草稿' }
+  if (agent.value.hasUnpublishedChanges) return { tone: 'warn', text: '有未发布更新' }
+  return { tone: 'success', text: '已发布' }
 })
 
 const savedHint = computed(() => (agent.value ? `已自动保存 · ${timeAgo(agent.value.updatedAt)}` : ''))
@@ -274,77 +275,73 @@ function backToList() {
 </script>
 
 <template>
-  <div v-if="!agent" class="missing">
-    <div class="missing-art"><Search :size="24" /></div>
-    <h3>智能体不存在或已被删除</h3>
-    <p>可能已被下架或删除，返回工作空间查看现有智能体。</p>
-    <button class="btn btn-primary" @click="backToList">返回工作空间</button>
+  <div v-if="!agent" class="studio-root flex h-screen flex-col items-center justify-center gap-1 text-center" data-theme="studio">
+    <div class="mb-2.5 flex h-16 w-16 items-center justify-center rounded-2xl border border-ui-border bg-ui-surface text-ui-text-3"><Search :size="24" /></div>
+    <h3 class="m-0 text-[15px] font-semibold">智能体不存在或已被删除</h3>
+    <p class="mt-1 mb-3.5 text-[12.5px] text-ui-text-3">可能已被下架或删除，返回工作空间查看现有智能体。</p>
+    <UiButton variant="primary" @click="backToList">返回工作空间</UiButton>
   </div>
 
-  <div v-else class="editor-shell">
-    <!-- 顶栏 -->
-    <header class="editor-top">
-      <button class="icon-btn back-btn" title="返回工作空间" @click="backToList">
+  <div v-else class="studio-root flex h-screen flex-col overflow-hidden bg-ui-bg" data-theme="studio">
+    <header class="z-10 flex h-[54px] shrink-0 items-center gap-[9px] border-b border-ui-border bg-ui-surface px-3.5">
+      <button class="icon-btn h-[30px] w-[30px]" title="返回工作空间" type="button" @click="backToList">
         <ArrowLeft :size="17" />
       </button>
       <AgentAvatar :avatar="agent.avatar" :size="30" />
       <input
         v-model="nameDraft"
-        class="name-input"
+        class="h-[30px] w-[200px] rounded-[7px] border border-transparent bg-transparent px-[7px] text-[14px] font-semibold tracking-[-0.01em] outline-none hover:bg-[var(--ui-hover)] focus:border-ui-primary focus:bg-ui-surface focus:shadow-[0_0_0_3px_rgba(78,70,229,0.1)]"
         maxlength="30"
         @blur="commitName"
         @keydown.enter="$event.target.blur()"
       />
-      <span class="badge" :class="statusBadge.cls">
-        <span class="badge-dot" />{{ statusBadge.text }}
-      </span>
-      <span v-if="isPrimary" class="primary-chip"><Star :size="10" />前台客服</span>
-      <span class="saved-hint">{{ savedHint }}</span>
+      <UiBadge :tone="statusBadge.tone" dot>{{ statusBadge.text }}</UiBadge>
+      <span v-if="isPrimary" class="inline-flex h-[19px] shrink-0 items-center gap-[3px] rounded-[5px] bg-ui-primary/10 px-[7px] text-[10.5px] font-medium text-ui-primary"><Star :size="10" />前台客服</span>
+      <span class="ml-0.5 text-[11px] text-ui-text-3">{{ savedHint }}</span>
 
-      <div class="top-actions">
-        <button class="btn btn-sm btn-outline" @click="openPortalPreview">
+      <div class="ml-auto flex items-center gap-[7px]">
+        <UiButton size="sm" @click="openPortalPreview">
           <ExternalLink :size="13" />预览前台
-        </button>
-        <button class="btn btn-sm btn-outline" @click="saveDraft">
+        </UiButton>
+        <UiButton size="sm" @click="saveDraft">
           <Save :size="13" />保存
-        </button>
-        <button class="btn btn-sm btn-primary" @click="publishOpen = true">
+        </UiButton>
+        <UiButton size="sm" variant="primary" @click="publishOpen = true">
           <Rocket :size="13" />发布
-        </button>
+        </UiButton>
       </div>
     </header>
 
-    <div class="editor-body">
-      <!-- 左栏：人设与回复逻辑 -->
-      <section class="col col-left scroll-thin">
-        <div class="panel">
-          <div class="panel-head">
-            <span class="panel-title"><Sparkles :size="14" />人设与回复逻辑</span>
+    <div class="flex min-h-0 flex-1 gap-2.5 overflow-x-auto overflow-y-hidden px-3 pt-2.5 pb-3">
+      <section class="scroll-thin flex w-[29%] min-w-[300px] shrink-0 flex-col gap-2.5 overflow-y-auto pr-0.5 max-[1280px]:w-[27%] max-[1280px]:min-w-[280px]">
+        <div class="rounded-[11px] border border-ui-border bg-ui-surface shadow-[var(--shadow-sm)]">
+          <div class="flex w-full items-center gap-2 border-b border-[var(--ui-line-soft)] px-[13px] py-[11px] text-left">
+            <span class="inline-flex items-center gap-1.5 text-[12.5px] font-semibold whitespace-nowrap text-ui-text [&_svg]:text-ui-text-3"><Sparkles :size="14" />人设与回复逻辑</span>
           </div>
-          <div class="panel-body space-y-3">
+          <div class="space-y-3 px-[13px] pt-3 pb-[13px]">
             <div>
               <div class="flex items-center justify-between mb-1.5">
                 <label class="field-label !mb-0">人设提示词</label>
                 <div class="relative">
-                  <button class="mini-link" @click="personaMenu = !personaMenu">
+                  <button class="inline-flex items-center gap-1 rounded-[5px] px-1.5 py-0.5 text-[11.5px] text-ui-primary hover:bg-ui-primary-soft" @click="personaMenu = !personaMenu">
                     <Wand2 :size="12" />模板填入
                   </button>
-                  <div v-if="personaMenu" class="persona-menu" @mouseleave="personaMenu = false">
+                  <div v-if="personaMenu" class="absolute top-6 right-0 z-30 w-[268px] rounded-[9px] border border-ui-border bg-ui-surface p-1 shadow-[var(--shadow-pop)]" @mouseleave="personaMenu = false">
                     <button
                       v-for="t in PERSONA_TEMPLATES"
                       :key="t.name"
-                      class="persona-item"
+                      class="flex w-full flex-col gap-px rounded-md px-2 py-[7px] text-left hover:bg-[var(--primary-soft-2)]"
                       @click="applyPersona(t.text)"
                     >
-                      <span class="persona-name">{{ t.name }}</span>
-                      <span class="persona-desc">{{ t.text.slice(0, 34) }}…</span>
+                      <span class="text-[12px] font-medium">{{ t.name }}</span>
+                      <span class="text-[10.5px] leading-normal text-ui-text-3">{{ t.text.slice(0, 34) }}…</span>
                     </button>
                   </div>
                 </div>
               </div>
               <textarea
                 v-model="persona"
-                class="textarea persona-area scroll-thin"
+                class="textarea scroll-thin min-h-[132px] text-[12.5px] leading-[1.72]"
                 placeholder="描述这个智能体的身份、职责与回答边界"
               />
               <p class="field-hint mt-1">人设决定语气与回答边界，会随发布快照一同生效</p>
@@ -352,12 +349,12 @@ function backToList() {
 
             <div>
               <label class="field-label">回复风格</label>
-              <div class="style-grid">
+              <div class="grid grid-cols-2 gap-[5px]">
                 <button
                   v-for="s in REPLY_STYLES"
                   :key="s.value"
-                  class="style-chip"
-                  :class="{ active: replyStyle === s.value }"
+                  class="h-[30px] rounded-[7px] border border-ui-border bg-ui-surface text-[12px] text-ui-text-2 transition hover:border-[var(--chat-line)] hover:text-ui-primary"
+                  :class="{ 'border-[var(--chat-line-strong)] bg-ui-primary-soft font-medium text-ui-primary': replyStyle === s.value }"
                   @click="replyStyle = s.value"
                 >
                   {{ s.label }}
@@ -370,12 +367,12 @@ function backToList() {
           </div>
         </div>
 
-        <div class="panel">
-          <div class="panel-head">
-            <span class="panel-title"><Info :size="14" />回复引擎参数</span>
-            <span class="badge badge-neutral">标准引擎</span>
+        <div class="rounded-[11px] border border-ui-border bg-ui-surface shadow-[var(--shadow-sm)]">
+          <div class="flex w-full items-center gap-2 border-b border-[var(--ui-line-soft)] px-[13px] py-[11px] text-left">
+            <span class="inline-flex items-center gap-1.5 text-[12.5px] font-semibold whitespace-nowrap text-ui-text [&_svg]:text-ui-text-3"><Info :size="14" />回复引擎参数</span>
+            <span class="ml-auto"><UiBadge tone="neutral">标准引擎</UiBadge></span>
           </div>
-          <div class="panel-body space-y-3">
+          <div class="space-y-3 px-[13px] pt-3 pb-[13px]">
             <div>
               <label class="field-label">匹配模型</label>
               <select v-model="mockModelName" class="select">
@@ -386,25 +383,25 @@ function backToList() {
             <div>
               <div class="flex items-center justify-between mb-1">
                 <label class="field-label !mb-0">匹配阈值</label>
-                <span class="value-pill">{{ matchThreshold.toFixed(2) }}</span>
+                <span class="rounded-[5px] bg-[var(--ui-line-soft)] px-1.5 py-px font-mono text-[11px] text-ui-text-2 tabular-nums">{{ matchThreshold.toFixed(2) }}</span>
               </div>
               <input v-model.number="matchThreshold" type="range" min="0.2" max="0.8" step="0.01" class="range" />
-              <div class="range-scale"><span>0.2 宽松</span><span>0.8 严格</span></div>
+              <div class="mt-[3px] flex justify-between text-[10px] text-ui-text-3"><span>0.2 宽松</span><span>0.8 严格</span></div>
               <p class="field-hint mt-1">阈值越低越容易命中；低于阈值但高于 60% 时给出候选问题</p>
             </div>
 
             <div>
               <div class="flex items-center justify-between mb-1">
                 <label class="field-label !mb-0">思考耗时</label>
-                <span class="value-pill">{{ simulatedDelayMs }}ms</span>
+                <span class="rounded-[5px] bg-[var(--ui-line-soft)] px-1.5 py-px font-mono text-[11px] text-ui-text-2 tabular-nums">{{ simulatedDelayMs }}ms</span>
               </div>
               <input v-model.number="simulatedDelayMs" type="range" min="0" max="1500" step="50" class="range" />
             </div>
 
-            <div class="switch-row">
+            <div class="flex items-center justify-between gap-2.5 rounded-lg border border-ui-border bg-ui-surface-2 px-2.5 py-2">
               <div>
-                <div class="switch-title">流式打字机</div>
-                <div class="switch-desc">逐字输出回复，可点击停止生成</div>
+                <div class="text-[12px] font-medium">流式打字机</div>
+                <div class="mt-px text-[10.5px] leading-normal text-ui-text-3">逐字输出回复，可点击停止生成</div>
               </div>
               <button class="switch" :class="{ on: typingEffect }" @click="typingEffect = !typingEffect" />
             </div>
@@ -413,67 +410,67 @@ function backToList() {
       </section>
 
       <!-- 中栏：技能与知识配置 -->
-      <section class="col col-mid scroll-thin">
-        <div class="panel">
-          <button class="panel-head clickable" @click="toggleSection('qa')">
-            <span class="panel-title"><BookOpen :size="14" />QA 知识库</span>
-            <span class="badge badge-soft">{{ enabledQaCount }}/{{ qaList.length }} 启用</span>
-            <ChevronDown :size="15" class="chev" :class="{ folded: !sections.qa }" />
+      <section class="scroll-thin flex min-w-[340px] flex-1 flex-col gap-2.5 overflow-y-auto pr-0.5">
+        <div class="rounded-[11px] border border-ui-border bg-ui-surface shadow-[var(--shadow-sm)]">
+          <button class="flex w-full items-center gap-2 border-b border-[var(--ui-line-soft)] px-[13px] py-[11px] text-left hover:bg-ui-surface-2" @click="toggleSection('qa')">
+            <span class="inline-flex items-center gap-1.5 text-[12.5px] font-semibold whitespace-nowrap text-ui-text [&_svg]:text-ui-text-3"><BookOpen :size="14" />QA 知识库</span>
+            <UiBadge tone="primary">{{ enabledQaCount }}/{{ qaList.length }} 启用</UiBadge>
+            <ChevronDown :size="15" class="ml-auto text-ui-text-3 transition-transform" :class="{ '-rotate-90': !sections.qa }" />
           </button>
 
-          <div v-show="sections.qa" class="panel-body">
+          <div v-show="sections.qa" class="px-[13px] pt-3 pb-[13px]">
             <div class="flex items-center gap-1.5">
-              <button class="btn btn-sm btn-primary flex-1" @click="openNewQa">
+              <UiButton class="flex-1" size="sm" variant="primary" @click="openNewQa">
                 <Plus :size="13" />新增问答
-              </button>
-              <button class="btn btn-sm btn-outline flex-1" @click="importOpen = true">
+              </UiButton>
+              <UiButton class="flex-1" size="sm" @click="importOpen = true">
                 <Upload :size="13" />批量导入
-              </button>
+              </UiButton>
             </div>
 
-            <div class="qa-search">
+            <div class="mt-2.5 flex h-8 items-center gap-1.5 rounded-lg border border-ui-border-strong bg-ui-surface px-[9px] text-ui-text-3 focus-within:border-ui-primary focus-within:shadow-[0_0_0_3px_rgba(78,70,229,0.1)]">
               <Search :size="13" />
-              <input v-model="qaKeyword" placeholder="搜索问题、关键词或分类" />
-              <button v-if="qaKeyword" class="clear-btn" @click="qaKeyword = ''">清除</button>
+              <input v-model="qaKeyword" class="min-w-0 flex-1 border-0 bg-transparent text-[12px] outline-none" placeholder="搜索问题、关键词或分类" />
+              <button v-if="qaKeyword" class="text-[10.5px] text-ui-text-3 hover:text-ui-primary" type="button" @click="qaKeyword = ''">清除</button>
             </div>
 
-            <div class="qa-list-wrap">
-              <div class="qa-list scroll-thin">
+            <div class="qa-fade mt-2">
+              <div class="scroll-thin max-h-[336px] overflow-y-auto pr-1 pb-1.5">
                 <div
                   v-for="qa in filteredQa"
                   :key="qa.id"
-                  class="qa-row"
-                  :class="{ disabled: qa.enabled === false }"
+                  class="group flex cursor-pointer items-start gap-[9px] rounded-lg border border-transparent px-2 py-2 transition hover:border-[#eef0f4] hover:bg-[#f8f9fb]"
+                  :class="{ 'opacity-55': qa.enabled === false }"
                   @click="openEditQa(qa)"
                 >
                   <button
-                    class="switch shrink-0"
+                    class="switch mt-px origin-top-left shrink-0 scale-90"
                     :class="{ on: qa.enabled !== false }"
                     @click.stop="toggleQa(qa)"
                   />
                   <div class="flex-1 min-w-0">
-                    <div class="qa-q line-clamp-2">{{ qa.question }}</div>
-                    <div class="qa-meta">
-                      <span class="qa-cat">{{ qa.category }}</span>
+                    <div class="line-clamp-2 text-[12.5px] leading-normal">{{ qa.question }}</div>
+                    <div class="mt-0.5 flex items-center gap-1.5 text-[10.5px] text-ui-text-3">
+                      <span class="rounded bg-[var(--ui-line-soft)] px-1 text-ui-text-2">{{ qa.category }}</span>
                       <span v-if="qa.keywords?.length">{{ qa.keywords.length }} 关键词</span>
-                      <span v-if="qa.transferHuman" class="qa-transfer">转人工</span>
+                      <span v-if="qa.transferHuman" class="text-[var(--warn-ink)]">转人工</span>
                     </div>
                   </div>
-                  <div class="qa-actions">
+                  <div class="flex opacity-0 group-hover:opacity-100">
                     <button class="icon-btn" title="编辑" @click.stop="openEditQa(qa)">
                       <PencilLine :size="13" />
                     </button>
-                    <button class="icon-btn danger" title="删除" @click.stop="askDeleteQa(qa)">
+                    <button class="icon-btn hover:bg-[var(--danger-soft)] hover:text-[var(--danger)]" title="删除" type="button" @click.stop="askDeleteQa(qa)">
                       <Trash2 :size="13" />
                     </button>
                   </div>
                 </div>
 
-                <div v-if="!filteredQa.length" class="qa-empty">
+                <div v-if="!filteredQa.length" class="flex flex-col items-center px-2.5 py-[22px] text-center text-[12px] text-ui-text-3 [&_svg]:mb-1.5 [&_svg]:opacity-60">
                   <MessageSquareText :size="20" />
                   <p v-if="qaKeyword">没有匹配「{{ qaKeyword }}」的问答</p>
                   <p v-else>还没有问答，先新增一条或批量导入</p>
-                  <button v-if="!qaKeyword" class="btn btn-sm btn-soft mt-2" @click="openNewQa">
+                  <button v-if="!qaKeyword" class="mt-2 inline-flex h-[30px] items-center gap-1 rounded-[7px] bg-ui-primary-soft px-2.5 text-[12.5px] text-ui-primary" type="button" @click="openNewQa">
                     <Plus :size="12" />新增第一条
                   </button>
                 </div>
@@ -482,13 +479,13 @@ function backToList() {
           </div>
         </div>
 
-        <div class="panel">
-          <button class="panel-head clickable" @click="toggleSection('opening')">
-            <span class="panel-title"><MessageSquareText :size="14" />开场白与推荐问题</span>
-            <span class="badge badge-neutral">{{ suggestedQuestions.length }}/6</span>
-            <ChevronDown :size="15" class="chev" :class="{ folded: !sections.opening }" />
+        <div class="rounded-[11px] border border-ui-border bg-ui-surface shadow-[var(--shadow-sm)]">
+          <button class="flex w-full items-center gap-2 border-b border-[var(--ui-line-soft)] px-[13px] py-[11px] text-left hover:bg-ui-surface-2" @click="toggleSection('opening')">
+            <span class="inline-flex items-center gap-1.5 text-[12.5px] font-semibold whitespace-nowrap text-ui-text [&_svg]:text-ui-text-3"><MessageSquareText :size="14" />开场白与推荐问题</span>
+            <UiBadge tone="neutral">{{ suggestedQuestions.length }}/6</UiBadge>
+            <ChevronDown :size="15" class="ml-auto text-ui-text-3 transition-transform" :class="{ '-rotate-90': !sections.opening }" />
           </button>
-          <div v-show="sections.opening" class="panel-body space-y-3">
+          <div v-show="sections.opening" class="space-y-3 px-[13px] pt-3 pb-[13px]">
             <div>
               <label class="field-label">开场白文案</label>
               <textarea
@@ -501,11 +498,11 @@ function backToList() {
             </div>
             <div>
               <label class="field-label">预置推荐问题</label>
-              <div class="suggest-list">
-                <div v-for="(q, i) in suggestedQuestions" :key="q + i" class="suggest-row">
-                  <span class="suggest-index">{{ i + 1 }}</span>
+              <div class="flex flex-col gap-1">
+                <div v-for="(q, i) in suggestedQuestions" :key="q + i" class="group flex items-center gap-[7px] rounded-[7px] border border-ui-border bg-ui-surface py-[5px] pr-1.5 pl-2">
+                  <span class="inline-flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded bg-ui-primary-soft text-[9.5px] text-ui-primary">{{ i + 1 }}</span>
                   <span class="flex-1 min-w-0 truncate text-[12.5px]">{{ q }}</span>
-                  <div class="row-actions">
+                  <div class="flex opacity-0 transition group-hover:opacity-100">
                     <button class="icon-btn" :disabled="i === 0" @click="moveSuggested(i, -1)">
                       <ArrowUp :size="12" />
                     </button>
@@ -516,33 +513,33 @@ function backToList() {
                     >
                       <ArrowDown :size="12" />
                     </button>
-                    <button class="icon-btn danger" @click="removeSuggested(i)">
+                    <button class="icon-btn h-[22px] w-[22px] hover:bg-[var(--danger-soft)] hover:text-[var(--danger)]" type="button" @click="removeSuggested(i)">
                       <Trash2 :size="12" />
                     </button>
                   </div>
                 </div>
               </div>
-              <div class="add-row">
+              <div class="mt-[7px] flex gap-1.5">
                 <input
                   v-model="suggestedInput"
-                  class="input"
+                  class="input h-8 text-[12px]"
                   placeholder="添加推荐问题，最多 6 条"
                   :disabled="suggestedQuestions.length >= 6"
                   @keydown.enter="addSuggested"
                 />
-                <button class="btn btn-sm btn-outline" @click="addSuggested">添加</button>
+                <UiButton size="sm" @click="addSuggested">添加</UiButton>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="panel">
-          <button class="panel-head clickable" @click="toggleSection('rules')">
-            <span class="panel-title"><ShieldAlert :size="14" />兜底与红线规则</span>
-            <span class="badge badge-pending">{{ redlineKeywords.length }} 红线</span>
-            <ChevronDown :size="15" class="chev" :class="{ folded: !sections.rules }" />
+        <div class="rounded-[11px] border border-ui-border bg-ui-surface shadow-[var(--shadow-sm)]">
+          <button class="flex w-full items-center gap-2 border-b border-[var(--ui-line-soft)] px-[13px] py-[11px] text-left hover:bg-ui-surface-2" @click="toggleSection('rules')">
+            <span class="inline-flex items-center gap-1.5 text-[12.5px] font-semibold whitespace-nowrap text-ui-text [&_svg]:text-ui-text-3"><ShieldAlert :size="14" />兜底与红线规则</span>
+            <UiBadge tone="warn">{{ redlineKeywords.length }} 红线</UiBadge>
+            <ChevronDown :size="15" class="ml-auto text-ui-text-3 transition-transform" :class="{ '-rotate-90': !sections.rules }" />
           </button>
-          <div v-show="sections.rules" class="panel-body space-y-3">
+          <div v-show="sections.rules" class="space-y-3 px-[13px] pt-3 pb-[13px]">
             <div>
               <label class="field-label">未命中兜底回复</label>
               <textarea
@@ -567,10 +564,10 @@ function backToList() {
                 style="min-height: 58px"
               />
             </div>
-            <div class="switch-row">
+            <div class="flex items-center justify-between gap-2.5 rounded-lg border border-ui-border bg-ui-surface-2 px-2.5 py-2">
               <div>
-                <div class="switch-title">红线回复附带转人工卡片</div>
-                <div class="switch-desc">建议开启，避免对售后问题做出承诺</div>
+                <div class="text-[12px] font-medium">红线回复附带转人工卡片</div>
+                <div class="mt-px text-[10.5px] leading-normal text-ui-text-3">建议开启，避免对售后问题做出承诺</div>
               </div>
               <button class="switch" :class="{ on: redlineTransfer }" @click="redlineTransfer = !redlineTransfer" />
             </div>
@@ -579,18 +576,19 @@ function backToList() {
       </section>
 
       <!-- 右栏：预览与调试 -->
-      <section class="col col-right">
-        <div class="preview-panel">
-          <div class="preview-head">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="panel-title">预览与调试</span>
-              <span class="draft-pill">读取草稿</span>
+      <section class="flex w-[34%] min-w-[350px] shrink-0 flex-col max-[1280px]:w-[33%] max-[1280px]:min-w-[320px]">
+        <div class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[11px] border border-ui-border bg-ui-surface shadow-[var(--shadow-sm)]">
+          <div class="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--ui-line-soft)] py-2 pr-2.5 pl-[13px]">
+            <div class="flex min-w-0 items-center gap-2">
+              <span class="text-[12.5px] font-semibold whitespace-nowrap text-ui-text">预览与调试</span>
+              <span class="rounded bg-[var(--success-soft)] px-[5px] py-px text-[10px] text-[var(--success-ink)]">读取草稿</span>
             </div>
             <div class="flex items-center gap-1">
               <button
-                class="debug-toggle"
-                :class="{ active: debug }"
+                class="inline-flex h-6 items-center gap-1 rounded-md border border-ui-border bg-ui-surface px-[7px] text-[11px] text-ui-text-3 transition hover:text-ui-text-2"
+                :class="{ 'border-[var(--chat-line-strong)] bg-ui-primary-soft text-ui-primary': debug }"
                 title="显示命中详情"
+                type="button"
                 @click="debug = !debug"
               >
                 <Bug :size="12" />命中详情
@@ -600,7 +598,7 @@ function backToList() {
               </button>
             </div>
           </div>
-          <div class="preview-body">
+          <div class="flex min-h-0 flex-1 [&>*]:min-h-0 [&>*]:flex-1">
             <ChatWindow
               :key="chatKey"
               :agent="{ name: agent.name, avatar: agent.avatar, description: agent.description }"
@@ -612,7 +610,7 @@ function backToList() {
               @transfer="onTransfer"
             />
           </div>
-          <div class="preview-foot">
+          <div class="shrink-0 border-t border-[var(--ui-line-soft)] bg-ui-surface-2 px-3 py-1.5 text-center text-[10.5px] text-ui-text-3">
             修改立即生效，无需发布 · 未发布内容不会影响前台
           </div>
         </div>
@@ -640,275 +638,13 @@ function backToList() {
 </template>
 
 <style scoped>
-.missing {
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 4px;
-}
-.missing-art {
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
-  background: #fff;
-  border: 1px solid var(--border);
-  color: var(--text-3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 10px;
-}
-.missing h3 {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-}
-.missing p {
-  margin: 4px 0 14px;
-  font-size: 12.5px;
-  color: var(--text-3);
-}
-
-.editor-shell {
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  background: var(--bg);
-}
-
-/* 顶栏 */
-.primary-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  height: 19px;
-  padding: 0 7px;
-  border-radius: 5px;
-  background: rgba(78, 70, 229, 0.1);
-  color: var(--primary);
-  font-size: 10.5px;
-  font-weight: 500;
-  flex: 0 0 auto;
-}
-.editor-top {
-  height: 54px;
-  flex: 0 0 54px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 0 14px;
-  background: #fff;
-  border-bottom: 1px solid var(--border);
-  z-index: 10;
-}
-.back-btn {
-  width: 30px;
-  height: 30px;
-}
-.name-input {
-  border: 1px solid transparent;
-  background: transparent;
-  border-radius: 7px;
-  height: 30px;
-  padding: 0 7px;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  width: 200px;
-  outline: none;
-  transition: all 0.15s ease;
-}
-.name-input:hover {
-  background: #f5f6f9;
-}
-.name-input:focus {
-  background: #fff;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(78, 70, 229, 0.1);
-}
-.saved-hint {
-  font-size: 11px;
-  color: var(--text-3);
-  margin-left: 2px;
-}
-.top-actions {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-/* 主体三栏 */
-.editor-body {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  gap: 10px;
-  padding: 10px 12px 12px;
-  overflow-x: auto;
-  overflow-y: hidden;
-}
-.col {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.col-left {
-  flex: 0 0 29%;
-  min-width: 300px;
-  overflow-y: auto;
-  padding-right: 2px;
-}
-.col-mid {
-  flex: 1 1 37%;
-  min-width: 340px;
-  overflow-y: auto;
-  padding-right: 2px;
-}
-.col-right {
-  flex: 0 0 34%;
-  min-width: 350px;
-}
-
-/* 面板 */
-.panel {
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  box-shadow: var(--shadow-sm);
-  flex: 0 0 auto;
-}
-.panel-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 11px 13px;
-  border-bottom: 1px solid #f2f4f7;
-  width: 100%;
-  text-align: left;
-}
-.panel-head.clickable:hover {
-  background: #fafbfc;
-}
-.panel-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--text);
-  white-space: nowrap;
-}
-.panel-title svg {
-  color: var(--text-3);
-}
-.chev {
-  margin-left: auto;
-  color: var(--text-3);
-  transition: transform 0.18s ease;
-}
-.chev.folded {
-  transform: rotate(-90deg);
-}
-.panel-body {
-  padding: 12px 13px 13px;
-}
-.mini-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11.5px;
-  color: var(--primary);
-  padding: 2px 6px;
-  border-radius: 5px;
-}
-.mini-link:hover {
-  background: var(--primary-soft);
-}
-.persona-menu {
-  position: absolute;
-  right: 0;
-  top: 24px;
-  width: 268px;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  box-shadow: var(--shadow-pop);
-  padding: 4px;
-  z-index: 30;
-}
-.persona-item {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  width: 100%;
-  padding: 7px 8px;
-  border-radius: 6px;
-  text-align: left;
-}
-.persona-item:hover {
-  background: var(--primary-soft-2);
-}
-.persona-name {
-  font-size: 12px;
-  font-weight: 500;
-}
-.persona-desc {
-  font-size: 10.5px;
-  color: var(--text-3);
-  line-height: 1.5;
-}
-
-.persona-area {
-  min-height: 132px;
-  font-size: 12.5px;
-  line-height: 1.72;
-}
-.style-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 5px;
-}
-.style-chip {
-  height: 30px;
-  border-radius: 7px;
-  border: 1px solid var(--border);
-  font-size: 12px;
-  color: var(--text-2);
-  background: #fff;
-  transition: all 0.15s ease;
-}
-.style-chip:hover {
-  border-color: #c9cdf8;
-  color: var(--primary);
-}
-.style-chip.active {
-  background: var(--primary-soft);
-  border-color: #c7cdfb;
-  color: var(--primary);
-  font-weight: 500;
-}
-.value-pill {
-  font-size: 11px;
-  font-family: var(--mono);
-  color: var(--text-2);
-  background: #f4f5f8;
-  border-radius: 5px;
-  padding: 1px 6px;
-  font-variant-numeric: tabular-nums;
-}
 .range {
   width: 100%;
   height: 4px;
   border-radius: 99px;
   appearance: none;
-  background: #e8eaf0;
-  accent-color: var(--primary);
+  background: var(--ui-line-soft);
+  accent-color: var(--ui-primary);
   cursor: pointer;
 }
 .range::-webkit-slider-thumb {
@@ -916,301 +652,19 @@ function backToList() {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #fff;
-  border: 2px solid var(--primary);
+  background: var(--ui-surface);
+  border: 2px solid var(--ui-primary);
   box-shadow: 0 1px 3px rgba(16, 24, 40, 0.2);
 }
-.range-scale {
-  display: flex;
-  justify-content: space-between;
-  font-size: 10px;
-  color: var(--text-3);
-  margin-top: 3px;
-}
-.switch-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface-2);
-}
-.switch-title {
-  font-size: 12px;
-  font-weight: 500;
-}
-.switch-desc {
-  font-size: 10.5px;
-  color: var(--text-3);
-  margin-top: 1px;
-  line-height: 1.5;
-}
-
-/* QA 列表 */
-.qa-search {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  margin-top: 10px;
-  padding: 0 9px;
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  color: var(--text-3);
-  background: #fff;
-}
-.qa-search:focus-within {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(78, 70, 229, 0.1);
-}
-.qa-search input {
-  flex: 1;
-  min-width: 0;
-  border: none;
-  outline: none;
-  font-size: 12px;
-  background: transparent;
-}
-.clear-btn {
-  font-size: 10.5px;
-  color: var(--text-3);
-}
-.clear-btn:hover {
-  color: var(--primary);
-}
-.qa-list-wrap {
-  position: relative;
-  margin-top: 8px;
-}
-.qa-list-wrap::after {
+.qa-fade { position: relative; }
+.qa-fade::after {
   content: '';
   position: absolute;
   left: 0;
   right: 4px;
   bottom: 0;
   height: 18px;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff);
   pointer-events: none;
-  border-radius: 0 0 8px 8px;
-}
-.qa-list {
-  max-height: 336px;
-  overflow-y: auto;
-  margin-right: -4px;
-  padding-right: 4px;
-  padding-bottom: 6px;
-}
-.qa-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  padding: 8px 8px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  cursor: pointer;
-  transition: all 0.14s ease;
-}
-.qa-row:hover {
-  background: #f8f9fb;
-  border-color: #eef0f4;
-}
-.qa-row.disabled {
-  opacity: 0.55;
-}
-.qa-row .switch {
-  margin-top: 1px;
-  transform: scale(0.9);
-  transform-origin: left top;
-}
-.qa-q {
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--text);
-}
-.qa-meta {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin-top: 3px;
-  font-size: 10.5px;
-  color: var(--text-3);
-}
-.qa-cat {
-  background: #f2f4f7;
-  border-radius: 4px;
-  padding: 0 5px;
-  height: 16px;
-  display: inline-flex;
-  align-items: center;
-}
-.qa-transfer {
-  color: #b45309;
-  background: var(--warn-soft);
-  border-radius: 4px;
-  padding: 0 5px;
-  height: 16px;
-  display: inline-flex;
-  align-items: center;
-}
-.qa-actions {
-  display: flex;
-  gap: 1px;
-  opacity: 0;
-  transition: opacity 0.14s ease;
-}
-.qa-row:hover .qa-actions {
-  opacity: 1;
-}
-.icon-btn.danger:hover {
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-.qa-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 22px 10px;
-  color: var(--text-3);
-  font-size: 12px;
-}
-.qa-empty svg {
-  margin-bottom: 6px;
-  opacity: 0.6;
-}
-
-/* 推荐问题 */
-.suggest-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.suggest-row {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 6px 5px 8px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: #fff;
-}
-.suggest-index {
-  width: 15px;
-  height: 15px;
-  border-radius: 4px;
-  background: var(--primary-soft);
-  color: var(--primary);
-  font-size: 9.5px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-}
-.row-actions {
-  display: flex;
-  gap: 0;
-  opacity: 0;
-  transition: opacity 0.14s ease;
-}
-.suggest-row:hover .row-actions {
-  opacity: 1;
-}
-.row-actions .icon-btn {
-  width: 22px;
-  height: 22px;
-}
-.add-row {
-  display: flex;
-  gap: 6px;
-  margin-top: 7px;
-}
-.add-row .input {
-  height: 32px;
-  font-size: 12px;
-}
-
-/* 预览面板 */
-.preview-panel {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  overflow: hidden;
-  box-shadow: var(--shadow-sm);
-}
-.preview-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 10px 8px 13px;
-  border-bottom: 1px solid #f2f4f7;
-  flex: 0 0 auto;
-}
-.draft-pill {
-  font-size: 10px;
-  color: #0b8f6a;
-  background: var(--success-soft);
-  border-radius: 4px;
-  padding: 1px 5px;
-}
-.debug-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 24px;
-  padding: 0 7px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  font-size: 11px;
-  color: var(--text-3);
-  background: #fff;
-  transition: all 0.15s ease;
-}
-.debug-toggle:hover {
-  color: var(--text-2);
-}
-.debug-toggle.active {
-  background: var(--primary-soft);
-  border-color: #c7cdfb;
-  color: var(--primary);
-}
-.preview-body {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-}
-.preview-body > * {
-  flex: 1;
-  min-height: 0;
-}
-.preview-foot {
-  flex: 0 0 auto;
-  padding: 6px 12px;
-  font-size: 10.5px;
-  color: var(--text-3);
-  background: #fafbfc;
-  border-top: 1px solid #f2f4f7;
-  text-align: center;
-}
-
-@media (max-width: 1280px) {
-  .col-left {
-    flex-basis: 27%;
-    min-width: 280px;
-  }
-  .col-right {
-    flex-basis: 33%;
-    min-width: 320px;
-  }
-  .editor-body {
-    padding: 8px;
-    gap: 8px;
-  }
+  background: linear-gradient(to bottom, transparent, var(--ui-surface));
 }
 </style>

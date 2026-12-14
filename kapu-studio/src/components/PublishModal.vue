@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { Check, CheckCircle2, Copy, ExternalLink, Globe2, ShieldCheck } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import BaseModal from './BaseModal.vue'
+import UiButton from './ui/UiButton.vue'
 import AgentAvatar from './AgentAvatar.vue'
 import { useAgentStore } from '../stores/agentStore.js'
 import { useToast } from '../utils/toast.js'
@@ -134,7 +135,7 @@ function openPortal() {
             <span class="channel-check" :class="{ on: channel }">
               <Check v-if="channel" :size="11" />
             </span>
-            <Globe2 :size="15" class="text-[var(--primary)]" />
+            <Globe2 :size="15" class="text-[var(--ui-primary)]" />
             <span class="flex-1">
               <span class="block text-[12.5px] font-medium">发布到前台站点</span>
               <span class="block text-[11px] text-[var(--text-3)]">访客可从页面右下角唤起对话</span>
@@ -153,7 +154,7 @@ function openPortal() {
         </div>
 
         <div class="tip">
-          <ShieldCheck :size="14" class="shrink-0 text-[#0b8f6a]" />
+          <ShieldCheck :size="14" class="shrink-0 text-[var(--success-ink)]" />
           <span>发布将生成只读快照，后续修改需再次发布才会同步到前台。</span>
         </div>
       </div>
@@ -176,17 +177,17 @@ function openPortal() {
         </div>
 
         <div class="flex items-center justify-center gap-2 w-full mt-1">
-          <button class="btn btn-outline" @click="emit('update:modelValue', false)">留在工作台</button>
-          <button class="btn btn-primary" @click="openPortal">
+          <UiButton @click="emit('update:modelValue', false)">留在工作台</UiButton>
+          <UiButton variant="primary" @click="openPortal">
             <ExternalLink :size="14" />立即前往前台体验
-          </button>
+          </UiButton>
         </div>
       </div>
     </template>
 
     <template v-if="step === 'form'" #footer>
-      <button class="btn btn-ghost" @click="emit('update:modelValue', false)">取消</button>
-      <button class="btn btn-primary" @click="confirm">确认发布</button>
+      <UiButton variant="ghost" @click="emit('update:modelValue', false)">取消</UiButton>
+      <UiButton variant="primary" @click="confirm">确认发布</UiButton>
     </template>
   </BaseModal>
 </template>
@@ -210,7 +211,7 @@ function openPortal() {
   border: 1px solid var(--border);
   border-radius: 9px;
   padding: 9px 10px;
-  background: #fff;
+  background: var(--ui-surface);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -242,7 +243,7 @@ function openPortal() {
   transition: all 0.15s ease;
 }
 .channel.active {
-  border-color: #c7cdfb;
+  border-color: var(--chat-line-strong);
   background: var(--primary-soft-2);
 }
 .channel-check {
@@ -253,12 +254,12 @@ function openPortal() {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--ui-on-primary, #fff);
   flex: 0 0 auto;
 }
 .channel-check.on {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: var(--ui-primary);
+  border-color: var(--ui-primary);
 }
 .tip {
   display: flex;
@@ -266,7 +267,7 @@ function openPortal() {
   gap: 6px;
   font-size: 11.5px;
   color: var(--text-2);
-  background: #f0fbf7;
+  background: var(--success-soft);
   border-radius: 8px;
   padding: 8px 10px;
   line-height: 1.6;
@@ -282,8 +283,8 @@ function openPortal() {
   width: 54px;
   height: 54px;
   border-radius: 50%;
-  background: #e9fbf4;
-  color: #0b8f6a;
+  background: var(--success-soft);
+  color: var(--success-ink);
   display: flex;
   align-items: center;
   justify-content: center;

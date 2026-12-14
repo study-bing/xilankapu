@@ -39,7 +39,9 @@ html = html.replace(
   () => `<script type="module">\n${js}\n</script>`
 )
 
-const shareDir = path.resolve(root, '..', '西兰卡普-演示包')
+const legacyDir = path.resolve(root, '..', '西兰卡普-演示包')
+const shareDir = path.resolve(root, '..', '西兰卡普-离线包')
+fs.rmSync(legacyDir, { recursive: true, force: true })
 fs.rmSync(shareDir, { recursive: true, force: true })
 fs.mkdirSync(shareDir, { recursive: true })
 fs.writeFileSync(path.join(shareDir, '打开我.html'), html)
@@ -47,9 +49,14 @@ fs.writeFileSync(path.join(shareDir, '打开我.html'), html)
 const bot = path.join(outDir, 'bot.png')
 if (fs.existsSync(bot)) fs.copyFileSync(bot, path.join(shareDir, 'bot.png'))
 
+const publicAssets = path.join(root, 'public', 'assets')
+if (fs.existsSync(publicAssets)) {
+  fs.cpSync(publicAssets, path.join(shareDir, 'assets'), { recursive: true })
+}
+
 fs.writeFileSync(
   path.join(shareDir, '使用说明.txt'),
-  `西兰卡普 · 土家织锦 演示包
+  `西兰卡普 · 土家织锦
 
 Mac：双击「打开我.html」
 Windows：双击「打开我.html」
@@ -103,5 +110,5 @@ fs.chmodSync(path.join(shareDir, '启动.command'), 0o755)
 fs.rmSync(outDir, { recursive: true, force: true })
 
 const htmlSize = fs.statSync(path.join(shareDir, '打开我.html')).size
-console.log(`演示包已生成：${shareDir}`)
+console.log(`离线包已生成：${shareDir}`)
 console.log(`打开我.html ${(htmlSize / 1024).toFixed(0)} KB`)

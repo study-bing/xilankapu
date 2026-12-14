@@ -1,6 +1,8 @@
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { AlertCircle, ArrowRight, X } from 'lucide-vue-next'
+import { computed, ref, watch } from 'vue'
+import { AlertCircle, ArrowRight } from 'lucide-vue-next'
+import UiButton from './ui/UiButton.vue'
+import UiDrawer from './ui/UiDrawer.vue'
 import TagInput from './TagInput.vue'
 import { buildQaItem } from '../engine/qaImporter.js'
 
@@ -57,22 +59,6 @@ function close() {
   emit('update:modelValue', false)
 }
 
-function onKeydown(e) {
-  if (e.key === 'Escape') close()
-}
-watch(
-  () => props.modelValue,
-  (open) => {
-    document.body.style.overflow = open ? 'hidden' : ''
-    if (open) window.addEventListener('keydown', onKeydown)
-    else window.removeEventListener('keydown', onKeydown)
-  }
-)
-onBeforeUnmount(() => {
-  window.removeEventListener('keydown', onKeydown)
-  document.body.style.overflow = ''
-})
-
 function save() {
   const question = form.value.question.trim()
   const answer = form.value.answer.trim()
@@ -101,23 +87,20 @@ function save() {
 </script>
 
 <template>
-  <Teleport to="body">
-    <div v-if="modelValue" class="drawer-mask" @click.self="close">
-      <aside class="drawer">
-        <header class="drawer-head">
-          <div>
-            <div class="flex items-center gap-2">
-              <h3 class="text-[15px] font-semibold">{{ title }}</h3>
-              <span class="badge badge-neutral">Q{{ String(nextIndex).padStart(2, '0') }}</span>
-            </div>
-            <p class="text-[11.5px] text-[var(--text-3)] mt-1">
-              问题与关键词决定命中率，答案支持 Markdown
-            </p>
-          </div>
-          <button class="icon-btn" @click="close"><X :size="17" /></button>
-        </header>
+  <UiDrawer :open="modelValue" :width="480" @close="close">
+    <template #header>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2">
+          <h3 class="text-[15px] font-semibold">{{ title }}</h3>
+          <span class="badge badge-neutral">Q{{ String(nextIndex).padStart(2, '0') }}</span>
+        </div>
+        <p class="mt-1 text-[11.5px] text-[var(--text-3)]">
+          问题与关键词决定命中率，答案支持 Markdown
+        </p>
+      </div>
+    </template>
 
-        <div class="drawer-body scroll-thin">
+    <div>
           <div class="space-y-4">
             <div>
               <label class="field-label">所属分类</label>
@@ -207,59 +190,16 @@ function save() {
               <AlertCircle :size="13" />{{ error }}
             </p>
           </div>
-        </div>
-
-        <footer class="drawer-foot">
-          <button class="btn btn-ghost" @click="close">取消</button>
-          <button class="btn btn-primary" @click="save">{{ isEdit ? '保存修改' : '添加到知识库' }}</button>
-        </footer>
-      </aside>
     </div>
-  </Teleport>
+
+    <template #footer>
+      <UiButton variant="ghost" @click="close">取消</UiButton>
+      <UiButton variant="primary" @click="save">{{ isEdit ? '保存修改' : '添加到知识库' }}</UiButton>
+    </template>
+  </UiDrawer>
 </template>
 
 <style scoped>
-.drawer-mask {
-  position: fixed;
-  inset: 0;
-  background: rgba(17, 20, 28, 0.38);
-  z-index: 70;
-  display: flex;
-  justify-content: flex-end;
-  animation: fadeIn 0.18s ease;
-}
-.drawer {
-  width: 480px;
-  max-width: 94vw;
-  height: 100%;
-  background: #fff;
-  display: flex;
-  flex-direction: column;
-  box-shadow: -18px 0 44px -24px rgba(16, 24, 40, 0.35);
-  animation: slideInRight 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.drawer-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px 20px 14px;
-  border-bottom: 1px solid var(--border);
-}
-.drawer-body {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 16px 20px 20px;
-}
-.drawer-foot {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  padding: 12px 20px;
-  border-top: 1px solid var(--border);
-  background: var(--surface-2);
-}
 .req {
   color: var(--danger);
 }
@@ -272,7 +212,7 @@ function save() {
   padding: 2px 0;
 }
 .advanced-toggle:hover {
-  color: var(--primary);
+  color: var(--ui-primary);
 }
 .advanced-toggle svg {
   transition: transform 0.16s ease;

@@ -32,6 +32,12 @@ export function formatDateTime(iso) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
+export function yuan(value) {
+  const n = Number(value)
+  if (!Number.isFinite(n)) return '—'
+  return `¥${n.toFixed(2)}`
+}
+
 export function formatTime(iso) {
   if (!iso) return ''
   const d = new Date(iso)

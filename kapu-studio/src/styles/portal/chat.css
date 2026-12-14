@@ -1,0 +1,154 @@
+/* 聊天窗的两种形态：展厅内嵌（宽版 820px）与悬浮客服（紧凑 380px）。
+   这些变体放在全局而不是 ChatWindow 的 <style scoped> 里：
+   全局样式在 index.css 中先加载，组件 scoped 样式后注入且自带 [data-v-*]（0,2,0），
+   同级选择器下变体会被基础规则反向覆盖。统一加 .chat 前缀把权重抬到 (0,3,0)，才能稳定生效。 */
+
+/* ===== 展厅内嵌形态 ===== */
+.chat.chat-portal .chat-scroll {
+  padding: 24px 24px 8px;
+}
+.chat.chat-portal .row,
+.chat.chat-portal .welcome {
+  width: 100%;
+  max-width: 820px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.chat.chat-portal .row {
+  margin-bottom: 18px;
+}
+.chat.chat-portal .composer-box,
+.chat.chat-portal .composer-hint {
+  max-width: 820px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.chat.chat-portal .composer {
+  padding: 12px 24px 16px;
+}
+
+/* 门户欢迎态。.welcome 与 .welcome-portal 同时挂在同一个节点上，
+   这里用三写类名把权重抬到 (0,3,0)，才能压过 scoped 的 .welcome[data-v-*]；
+   紧凑形态的覆盖写在文件末尾，同权重靠顺序取胜。 */
+.chat .welcome.welcome-portal {
+  padding: 24px 8px 32px;
+}
+.chat .welcome-portal .welcome-name {
+  font-size: 19px;
+  margin-top: 14px;
+}
+.chat .welcome-portal .welcome-desc {
+  font-size: 13px;
+  max-width: 420px;
+}
+.chat .welcome-portal .opening,
+.chat .welcome-portal .welcome-suggest {
+  max-width: 520px;
+}
+@media (min-width: 640px) {
+  .chat .welcome-portal .suggest-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ===== 悬浮客服（紧凑形态） ===== */
+.chat.chat-widget {
+  background: var(--ui-surface);
+}
+.chat.chat-widget .chat-scroll {
+  padding: 14px 14px 4px;
+}
+.chat.chat-widget .welcome {
+  min-height: 100%;
+  justify-content: center;
+  padding: 4px 0 12px;
+}
+.chat.chat-widget .welcome-name {
+  font-size: 15px;
+  margin-top: 10px;
+}
+.chat.chat-widget .welcome-desc {
+  font-size: 12px;
+  max-width: 100%;
+}
+.chat.chat-widget .opening {
+  max-width: 100%;
+  margin-top: 10px;
+  padding: 9px 10px;
+  border-radius: 4px 9px 9px 4px;
+  background: var(--chat-panel);
+  border: none;
+  border-left: 2px solid color-mix(in srgb, var(--ui-primary) 35%, transparent);
+  box-shadow: none;
+}
+.chat.chat-widget .opening p {
+  font-size: 12.5px;
+  line-height: 1.62;
+  color: var(--text-2);
+}
+.chat.chat-widget .opening-tag {
+  display: none;
+}
+.chat.chat-widget .welcome-suggest {
+  max-width: 100%;
+  margin-top: 14px;
+}
+.chat.chat-widget .suggest-grid {
+  grid-template-columns: 1fr;
+  gap: 5px;
+}
+.chat.chat-widget .suggest-item {
+  padding: 7px 9px;
+  font-size: 12px;
+}
+.chat.chat-widget .row {
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.chat.chat-widget .row-main {
+  max-width: 88%;
+}
+.chat.chat-widget .bubble {
+  font-size: 13px;
+  padding: 8px 11px;
+  line-height: 1.65;
+}
+.chat.chat-widget .msg-actions {
+  opacity: 1;
+  margin-top: 2px;
+}
+.chat.chat-widget .msg-time {
+  display: none;
+}
+.chat.chat-widget .followups {
+  margin-top: 6px;
+}
+.chat.chat-widget .followup-chip {
+  font-size: 11.5px;
+  padding: 3px 9px;
+}
+.chat.chat-widget .suggest-row {
+  font-size: 12px;
+  padding: 6px 9px;
+}
+.chat.chat-widget .transfer-card {
+  padding: 8px 9px;
+  gap: 8px;
+}
+.chat.chat-widget .transfer-sub {
+  font-size: 10.5px;
+}
+.chat.chat-widget .composer {
+  padding: 8px 12px 10px;
+  background: var(--ui-surface);
+}
+.chat.chat-widget .composer-box {
+  border-radius: 10px;
+  padding: 6px 6px 6px 10px;
+}
+.chat.chat-widget .composer-input {
+  font-size: 13px;
+}
+.chat.chat-widget .composer-hint {
+  display: none;
+}

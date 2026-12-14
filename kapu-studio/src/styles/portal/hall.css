@@ -1,0 +1,415 @@
+.portal-root.is-hall { height: 100%; overflow: hidden; background: #1c1916; }
+.portal-root.is-hall .cw-root { bottom: 92px; }
+.hall-main { position: relative; height: 100%; overflow: hidden; }
+.hall-root { position: absolute; inset: 0; }
+
+.hall-stage { position: absolute; inset: 0; overflow: hidden; background: #1c1916; touch-action: none; cursor: grab; }
+.hall-stage.dragging { cursor: grabbing; }
+.hall-stage-world {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, calc(100vh * var(--ar)));
+  height: max(100vh, calc(100vw / var(--ar)));
+  transition: transform 0.22s ease-out;
+}
+.hall-stage.dragging .hall-stage-world { transition: none; }
+.hall-stage-plate {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+.hall-root.is-gated .hall-stage-plate { transform: scale(1.08); filter: blur(3px); }
+.hall-root.is-revealing .hall-stage-plate { animation: hall-push 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.hall-root.is-switching .hall-stage-plate { animation: hall-lens 0.72s ease; }
+@keyframes hall-push {
+  from { transform: scale(1.08); filter: blur(3px); }
+  to { transform: none; filter: none; }
+}
+@keyframes hall-lens {
+  from { opacity: 0.72; transform: scale(1.04); }
+  to { opacity: 1; transform: none; }
+}
+.hall-dust { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+.hall-dust i {
+  position: absolute;
+  bottom: -8px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(232, 196, 122, 0.8);
+  box-shadow: 0 0 6px rgba(185, 135, 70, 0.8);
+  animation: dust-float 10s linear infinite;
+}
+@keyframes dust-float {
+  0% { transform: translateY(0); opacity: 0; }
+  12% { opacity: 0.85; }
+  100% { transform: translateY(-110vh); opacity: 0; }
+}
+.hall-hotspot {
+  position: absolute;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.hall-hotspot i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--p-accent);
+  /* hall-pulse 动画会接管 box-shadow，深色描边只能用 outline，避免被动画帧冲掉 */
+  outline: 1.5px solid rgba(0, 0, 0, 0.35);
+  outline-offset: 0;
+  box-shadow: 0 0 0 0 rgba(185, 135, 70, 0.45);
+  animation: hall-pulse 2.6s ease-out infinite;
+}
+.hall-hotspot i::before,
+.hall-hotspot i::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  border: 1px solid rgba(185, 135, 70, 0.72);
+  animation: hall-ring 2.6s ease-out infinite;
+}
+.hall-hotspot i::after {
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  animation-delay: 1.3s;
+}
+.hall-hotspot:hover i,
+.hall-hotspot:focus-visible i { box-shadow: 0 0 0 6px rgba(185, 135, 70, 0.38); }
+.hall-hotspot span {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 18px);
+  transform: translateX(-50%) translateY(6px);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(251, 249, 245, 0.94);
+  border: 1px solid var(--p-border);
+  color: var(--p-text);
+  font-family: var(--p-serif);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.hall-hotspot:hover span,
+.hall-hotspot:focus-visible span { opacity: 1; transform: translateX(-50%) translateY(0); }
+@keyframes hall-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(185, 135, 70, 0.45); }
+  100% { box-shadow: 0 0 0 16px rgba(185, 135, 70, 0); }
+}
+@keyframes hall-ring {
+  0% { transform: scale(0.55); opacity: 0.85; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+
+.hall-top {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 4px 8px;
+  width: max-content;
+  max-width: calc(100vw - 20px);
+  padding: 6px 8px;
+  border-radius: 18px;
+  background: rgba(246, 242, 235, 0.94);
+  border: 1px solid rgba(185, 135, 70, 0.45);
+  backdrop-filter: blur(14px);
+}
+.hall-brand, .hall-capsules button, .hall-tools a, .hall-tools button, .hall-dock button, .hall-plaque button {
+  border: 0;
+  background: transparent;
+  color: var(--p-text);
+  font: inherit;
+}
+.hall-brand {
+  font-family: var(--p-serif);
+  letter-spacing: 0.12em;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+.hall-capsules { position: relative; display: flex; gap: 2px; }
+.hall-thumb {
+  position: absolute;
+  z-index: 0;
+  border-radius: 999px;
+  background: var(--p-primary);
+  opacity: 0;
+  pointer-events: none;
+  transition: left 0.5s cubic-bezier(0.34, 1.45, 0.64, 1), top 0.5s cubic-bezier(0.34, 1.45, 0.64, 1), width 0.5s cubic-bezier(0.34, 1.45, 0.64, 1), height 0.5s cubic-bezier(0.34, 1.45, 0.64, 1), opacity 0.2s ease;
+}
+.hall-thumb.ready { opacity: 1; }
+.hall-capsules button, .hall-tools a, .hall-tools button {
+  position: relative;
+  z-index: 1;
+  padding: 8px 10px;
+  border-radius: 999px;
+  color: var(--p-text-2);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.hall-capsules button em { font-style: normal; font-family: var(--p-serif); margin-right: 4px; }
+.hall-capsules button.on { background: transparent; color: #fbf9f5; }
+.hall-tools { display: flex; gap: 2px; padding-left: 8px; border-left: 1px solid var(--p-border); }
+
+.hall-plaque {
+  position: absolute;
+  left: 0;
+  bottom: 96px;
+  z-index: 30;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 48px 12px 22px;
+  border-radius: 0 14px 14px 0;
+  /* 牌匾压在实拍暗部，加一层贴左边缘、右向渐隐的暗底衬，像展厅本身的题牌而不是浮层 */
+  background: linear-gradient(90deg, rgba(18, 14, 12, 0.66) 0%, rgba(18, 14, 12, 0.4) 58%, rgba(18, 14, 12, 0) 100%);
+  color: #f6f2eb;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+}
+.hall-plaque span {
+  font-family: var(--p-serif);
+  font-size: 42px;
+  letter-spacing: 0.08em;
+}
+.hall-plaque p { margin: 0; font-size: 13px; letter-spacing: 0.14em; opacity: 1; }
+.hall-plaque h2 { margin: 2px 0; font-family: var(--p-serif); font-size: 22px; font-weight: 600; letter-spacing: 0.08em; }
+.hall-plaque button { color: #f6f2eb; text-decoration: underline; text-underline-offset: 3px; font-size: 13px; }
+
+.hall-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(720px, calc(100vw - 28px));
+  padding: 8px 10px;
+  border-radius: 16px;
+  background: rgba(246, 242, 235, 0.92);
+  border: 1px solid rgba(185, 135, 70, 0.4);
+  backdrop-filter: blur(14px);
+}
+.hall-dock button { padding: 8px 12px; border-radius: 999px; }
+.hall-dock button:disabled { opacity: 0.35; }
+.hall-progress { flex: 1; min-width: 0; }
+.hall-progress span { display: block; font-size: 12px; color: var(--p-text-2); font-variant-numeric: tabular-nums; }
+.hall-progress i { display: block; height: 3px; margin-top: 6px; background: rgba(37, 37, 35, 0.12); border-radius: 99px; }
+.hall-progress b { display: block; height: 100%; background: var(--p-accent); border-radius: inherit; }
+
+.hall-drawer {
+  position: absolute;
+  right: 16px;
+  bottom: 84px;
+  z-index: 32;
+  width: min(280px, calc(100vw - 32px));
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(251, 249, 245, 0.96);
+  border: 1px solid var(--p-border);
+  display: grid;
+  gap: 8px;
+}
+.hall-drawer p { margin: 0; font-family: var(--p-serif); }
+.hall-drawer button {
+  text-align: left;
+  border: 1px solid var(--p-border);
+  background: #fff;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.hall-modal-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(28, 25, 22, 0.46);
+}
+.hall-archive, .hall-map, .hall-coupons {
+  width: min(1080px, 100%);
+  max-height: calc(100% - 12px);
+  display: flex;
+  flex-direction: column;
+  background: rgba(251, 249, 245, 0.98);
+  border: 1px solid var(--p-border);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(28, 25, 22, 0.28);
+  animation: archive-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hall-archive { overflow: hidden; min-height: 0; }
+.hall-archive::before {
+  content: "";
+  display: block;
+  height: 5px;
+  flex: none;
+  background: linear-gradient(90deg, #8f3049 0%, #b98746 48%, #8f3049 100%);
+}
+@keyframes archive-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+.hall-archive header, .hall-map header, .hall-coupons header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 16px 18px 0;
+}
+.hall-archive header p, .hall-map header p { margin: 0; color: var(--p-accent); letter-spacing: 0.12em; font-size: 12px; }
+.hall-archive header h2, .hall-map h2, .hall-coupons h2 {
+  margin: 0;
+  font-family: var(--p-serif);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.hall-archive header button, .hall-map header button, .hall-coupons header button { margin-left: auto; }
+.hall-archive-body { flex: 1; min-height: 0; overflow: auto; padding-bottom: 18px; }
+.hall-archive-body .exhibit { padding: 8px 22px 28px; }
+.hall-archive .mat-card img,
+.hall-archive .meaning-grid img {
+  max-height: calc(100vh - 250px);
+}
+.hall-archive .detail-mask { z-index: 80; }
+.hall-map { width: min(980px, 100%); padding-bottom: 16px; }
+.hall-map h2 { padding: 0 18px; }
+.hall-map-board { position: relative; margin: 12px 18px 0; }
+.hall-map-board img { width: 100%; border-radius: 12px; }
+.hall-map-spot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(246, 242, 235, 0.94);
+  color: var(--p-text);
+  font-family: var(--p-serif);
+}
+.hall-map-spot.on { background: var(--p-primary); color: #fbf9f5; }
+.hall-coupons { width: min(460px, 100%); padding: 0 18px 18px; }
+.hall-coupons .lead { margin-top: 8px; }
+
+.welcome-gate {
+  position: absolute;
+  inset: 0;
+  z-index: 140;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #f6f2eb;
+}
+.welcome-bg, .welcome-shade { position: absolute; inset: 0; }
+.welcome-bg { background: #1c1916 center/cover no-repeat; transform: scale(1.08); }
+.welcome-shade { background: linear-gradient(180deg, rgba(28, 25, 22, 0.18), rgba(28, 25, 22, 0.38)); }
+.welcome-doors { position: absolute; inset: 0; z-index: 1; display: flex; pointer-events: none; }
+.welcome-doors .leaf {
+  width: 50%;
+  background:
+    repeating-linear-gradient(90deg, rgba(185, 135, 70, 0.07) 0 1px, transparent 1px 22px),
+    linear-gradient(180deg, #3a2c26, #1c1612 42%, #241c18);
+  transition: transform 1.05s cubic-bezier(0.77, 0, 0.18, 1);
+}
+.welcome-doors .leaf.left { border-right: 1px solid rgba(185, 135, 70, 0.85); box-shadow: inset -28px 0 48px rgba(185, 135, 70, 0.14); }
+.welcome-doors .leaf.right { border-left: 1px solid rgba(185, 135, 70, 0.85); box-shadow: inset 28px 0 48px rgba(185, 135, 70, 0.14); }
+.welcome-gate.leaving .leaf.left { transform: translateX(-102%); }
+.welcome-gate.leaving .leaf.right { transform: translateX(102%); }
+.welcome-gate.leaving .welcome-bg,
+.welcome-gate.leaving .welcome-shade { opacity: 0; transition: opacity 0.9s ease; }
+.welcome-gate.leaving .welcome-copy { opacity: 0; transition: opacity 0.4s ease; }
+.welcome-gate.leaving { pointer-events: none; }
+.welcome-copy { position: relative; z-index: 2; text-align: center; padding: 24px; }
+.welcome-kicker { margin: 0; letter-spacing: 0.28em; font-size: 13px; }
+.welcome-copy h1 {
+  margin: 12px 0;
+  font-family: var(--p-serif);
+  font-weight: 600;
+  font-size: clamp(52px, 8vw, 92px);
+  letter-spacing: 0.14em;
+}
+.welcome-verse { white-space: pre-line; line-height: 1.9; color: rgba(246, 242, 235, 0.86); }
+.welcome-enter {
+  margin-top: 18px;
+  padding: 12px 28px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--p-primary);
+  color: #fbf9f5;
+  letter-spacing: 0.12em;
+  font-family: var(--p-serif);
+  font-size: 16px;
+}
+.welcome-hint { margin-top: 16px; font-size: 13px; letter-spacing: 0.08em; color: rgba(246, 242, 235, 0.72); }
+
+@media (max-width: 1100px) {
+  .hall-top {
+    left: 12px;
+    right: 12px;
+    transform: none;
+    width: auto;
+    max-width: none;
+    justify-content: flex-start;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+  }
+  .hall-top::-webkit-scrollbar { height: 0; }
+}
+@media (max-width: 860px) {
+  .hall-top { top: 8px; }
+  .hall-tools { border-left: 0; padding-left: 0; }
+  .hall-plaque { left: 0; bottom: 78px; padding-left: 16px; }
+  .hall-plaque span { font-size: 28px; }
+  .hall-plaque h2 { font-size: 18px; }
+  .hall-dock { gap: 6px; }
+}
+
+@media (max-width: 720px) {
+  .hall-capsules button, .hall-tools a, .hall-tools button { padding: 7px 8px; font-size: 12px; }
+  .hall-plaque span { font-size: 22px; }
+  .hall-plaque h2 { font-size: 16px; }
+  .hall-dock { width: calc(100vw - 16px); gap: 4px; padding: 6px; }
+  .hall-dock button { padding: 8px; font-size: 13px; }
+  .hall-drawer {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    bottom: 72px;
+    max-height: min(46vh, 420px);
+    overflow: auto;
+  }
+  .hall-modal-mask { padding: 10px; }
+  .portal-root.is-hall .cw-root { right: 10px; bottom: 78px; }
+}
+
+@media (max-width: 640px) {
+  .hall-progress span { display: none; }
+}

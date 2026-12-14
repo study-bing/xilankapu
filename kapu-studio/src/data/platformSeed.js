@@ -1,0 +1,738 @@
+import { allAssets, assetCatalog } from './assetCatalog.js'
+
+const byId = Object.fromEntries(allAssets().map((item) => [item.id, item.path]))
+const byName = Object.fromEntries(allAssets().map((item) => [item.name, item.path]))
+
+const pathOf = (id) => byId[id]
+const named = (name) => byName[name]
+
+const MEANINGS = {
+  'PAT-001': '八瓣花纹是土家织锦里常见的团花。花瓣向八方舒展，织在被面或服饰上，说的是花开满堂、家业兴旺。',
+  'PAT-002': '凤穿牡丹把凤鸟和牡丹织在同一朵花心里。凤来花开，常用于礼聘与节庆，取吉祥富贵、姻缘和美之意。',
+  'PAT-003': '南瓜花纹藤叶绵密、果实累累。土家人用它祝愿仓廪丰足、子孙绵延。',
+  'PAT-004': '台台虎纹以虎护佑孩童。虎头夸张、四肢有力，织在小孩用的织物上，是驱邪护生的图案。',
+  'PAT-005': '小龙花纹把龙形化进花枝。龙在山里不是权势的符号，而是求雨、守水和生生不息。',
+  'PAT-006': '尖菊花纹花瓣细长，经得起霜。织锦上的菊花说的是长久、清亮，也常送给出门的人。',
+  'PAT-007': '梅花纹在冬末报春。枝干转折处要靠断纬留白，花开的位置才站得住。',
+  'PAT-008': '梭罗花在土家叙事里与日月相关。花心如轮，织的是守望与光明，不让夜里的活计失去方向。',
+  'PAT-009': '燕子纹取燕来春回、衔泥归巢。适合小件饰物，把家宅安宁织进可以随身的尺寸里。',
+  'PAT-010': '石毕纹是钩状几何连续纹。钩与钩相扣，结构比写实的花更严谨，说的是连绵和彼此牵住。',
+  'PAT-011': '苗花纹花叶层叠，像山坡上同时开着的好几样花。它记录的是山野繁茂，也是邻里之间的来往。',
+  'PAT-012': '蝴蝶花纹以蝶恋花。翅膀的对称要左右数纱一致，稍有偏差，蝴蝶就像要飞出格子。',
+  'PAT-013': '金勾莲纹用勾连的莲瓣一路延展。莲出淤泥，勾连不断，常被读成情谊和日子都不要断掉。',
+  'PAT-014': '阳雀花纹是报春的鸟。阳雀一叫，山里的织季也就近了，图案里留着对新生的期待。',
+  'PAT-015': '鸡盒子纹把鸡的形象收进适合纹样的方框。鸡守时、报晓，也和丰收、家宅的吉祥绑在一起。'
+}
+
+const GRADES = {
+  'PAT-001': ['A', 'B'],
+  'PAT-002': ['A'],
+  'PAT-003': ['A', 'B'],
+  'PAT-004': ['A', 'B'],
+  'PAT-005': ['A', 'B', 'C'],
+  'PAT-006': ['B', 'C'],
+  'PAT-007': ['A', 'B'],
+  'PAT-008': ['A'],
+  'PAT-009': ['B', 'C'],
+  'PAT-010': ['B', 'C'],
+  'PAT-011': ['A', 'B', 'C'],
+  'PAT-012': ['A', 'B'],
+  'PAT-013': ['A', 'B'],
+  'PAT-014': ['A'],
+  'PAT-015': ['B', 'C']
+}
+
+const SIZES = {
+  'PAT-001': [128, 128],
+  'PAT-002': [156, 168],
+  'PAT-003': [140, 132],
+  'PAT-004': [118, 146],
+  'PAT-005': [132, 150],
+  'PAT-006': [110, 124],
+  'PAT-007': [120, 136],
+  'PAT-008': [148, 148],
+  'PAT-009': [96, 112],
+  'PAT-010': [160, 84],
+  'PAT-011': [136, 136],
+  'PAT-012': [124, 108],
+  'PAT-013': [172, 96],
+  'PAT-014': [130, 142],
+  'PAT-015': [112, 112]
+}
+
+const CONFESSIONS = [
+  '我是从经线上退下来的一截色纬，花心的位置还记得。',
+  '边缘不齐，可钩纹还扣在一起，请给我一个新的框。',
+  '我曾是被面上一小块牡丹，现在只剩下花瓣的转折。',
+  '断纬停在这里，不是结束，是等下一针把它接上。',
+  '颜色有一点旧了，日光晒过的那一面更沉。',
+  '我从一整匹里被剪下来，还想再碰到一件用得上的旧物。',
+  '纱线有点松，缝的时候请把我压实。',
+  '我身上还有阳雀的半只翅膀，另一只要靠你补。',
+  '别把我藏进抽屉。钉在包上、挂在身上，我都愿意。',
+  '这一小片虎纹，原来是护小孩的，现在也可以护一件旧物。',
+  '我缺了一个角。缺角的地方，正好留给针脚。',
+  '经线还在，纬线断了几处。你看得见的纹理，就是我的来处。',
+  '请不要把我熨平。起伏是织的时候留下的。',
+  '我在暗处待得够久了，想被缝到亮处去。',
+  '花纹不完整，才好跟另一件旧东西长在一起。',
+  '如果位置偏了，就再挪一挪。我等得起。',
+  '这一针下去，我就不再只是余料。',
+  '把我缝稳。稳了，才算重生。'
+]
+
+function pattern(asset) {
+  const [widthMm, heightMm] = SIZES[asset.id]
+  return {
+    id: asset.id,
+    name: asset.name,
+    image: asset.path,
+    vectorImage: '',
+    source: '西兰卡普纹样图录',
+    meaning: MEANINGS[asset.id],
+    widthMm,
+    heightMm,
+    allowedGrades: GRADES[asset.id],
+    enabled: true
+  }
+}
+
+function material(accessoryId, required, minQty, maxQty, defaultQty) {
+  return { accessoryId, required, minQty, maxQty, defaultQty }
+}
+
+const historyCopy = [
+  ['织锦的家', '西兰卡普在土家语里是“花铺盖”。它首先是家里的物：被面、服饰、嫁妆，白天盖、夜里看，纹样就这样被记住。'],
+  ['西兰和白果花', '传说里的西兰姑娘想把一百种花都织出来。百花里缺了半夜才开的白果花，她去守，也因此把“把看不见的花织出来”变成了这门手艺的性格。'],
+  ['斜织机前的人', '老式斜织机把人的腰和经线连在一起。力度在身体上，花纹在数纱里，一幅锦往往要坐很多天。'],
+  ['通经不断', '经线从机头牵到机尾，全程不断。断的是纬：哪一段要成花，色纬就只在那一段往返。'],
+  ['反面才看得到手', '织娘坐在反面挑花。正面暂时是沉默的，等整幅翻过来，花才同时出现。这是西兰卡普最难被一眼看懂的地方。'],
+  ['颜色从哪里来', '传统用色讲究对比：深红、靛蓝、明黄、墨绿常常并置。颜色先要服帖，纹样才跳得出来。'],
+  ['嫁妆上的纹样', '织锦进入婚嫁，不是装饰清单，而是把祝福织死在布上。凤穿牡丹、阳雀、莲钩，各说各的好话。'],
+  ['口传的稿', '很多纹样没有先画在纸上。织娘靠口传和手里的纱数，把钩、花、鸟一格格挑出来。'],
+  ['二〇〇六年', '2006 年，土家织锦被列入国家级非物质文化遗产名录。这一年之后，它不再只活在织房，也要在公共场合被准确讲述。', true],
+  ['传习与合作社', '传习所、合作社和家庭织房并行。年轻人学的不只是挑花，还有如何给一幅锦写清楚它的名字和来路。'],
+  ['从被面到随身物', '整匹被面之外，香囊、小包、挂饰把纹样裁进日常尺寸。裁下来的边角，也不必当作废料。'],
+  ['今日的展厅', '展厅把历史、技艺、纹样和可以动手的定制放在一起。看完可以拼、可以问、也可以坐下来缝一片。']
+]
+
+export function buildSeedDb() {
+  const patterns = assetCatalog.patterns.map(pattern)
+  const scraps = [
+    ['SCR-001', 'PAT-002', 'SPL-001', 'A', 86, 92, '主纹完整，边缘整齐。', '左缘有一处短纬，不进入主纹。'],
+    ['SCR-002', 'PAT-004', 'SPL-002', 'A', 78, 96, '虎纹轮廓清楚，适合小件。', '右下角纱线略松，缝前可收一针。'],
+    ['SCR-003', 'PAT-014', 'SPL-003', 'A', 80, 88, '阳雀花纹清楚，色泽均匀。', '上沿有轻微起毛，不影响拼贴。'],
+    ['SCR-004', 'PAT-001', 'SPL-004', 'B', 74, 74, '八瓣花可见，局部色纱略跳。', '花心右侧有两针色差。'],
+    ['SCR-005', 'PAT-007', 'SPL-005', 'B', 70, 82, '梅花枝干完整，适合杯垫与卡套。', '一处纬线露白，已标在背面。'],
+    ['SCR-006', 'PAT-012', 'SPL-006', 'B', 76, 68, '蝴蝶一翼完整，另一翼略浅。', '浅色来自染料不匀，不是后补。'],
+    ['SCR-007', 'PAT-010', 'SPL-007', 'C', 90, 48, '钩纹还在，适合拼贴重组。', '两端裁切不齐，需留缝份。'],
+    ['SCR-008', 'PAT-015', 'SPL-008', 'C', 64, 64, '纹样残段清楚，适合做再生拼贴。', '缺一角，公开说明已写明。']
+  ].map(([id, patternId, imageId, grade, widthMm, heightMm, publicDefectNote, internalDefectNote]) => ({
+    id,
+    name: `${patterns.find((item) => item.id === patternId).name}残片`,
+    patternId,
+    image: pathOf(imageId),
+    grade,
+    widthMm,
+    heightMm,
+    ruleVersion: 'GRD-001',
+    publicDefectNote,
+    internalDefectNote,
+    enabled: true
+  }))
+
+  const accessories = [
+    ['ACC-001', '香囊衬板', '底板材料', '件', 3.2, false, '', '恩施西兰工坊物料', ['挂饰'], 1],
+    ['ACC-002', '金属挂扣', '可见配件', '件', 1.2, true, named('小羊配件'), '恩施西兰工坊物料', ['挂饰'], 2],
+    ['ACC-003', '针线包', '工具耗材', '份', 1.1, false, '', '恩施西兰工坊物料', ['挂饰', '杯垫', '卡套'], 3],
+    ['ACC-004', '杯垫衬板', '底板材料', '件', 4.5, false, '', '恩施西兰工坊物料', ['杯垫'], 4],
+    ['ACC-005', '卡套衬板', '底板材料', '件', 5.8, false, '', '恩施西兰工坊物料', ['卡套'], 5],
+    ['ACC-006', '拼贴底板', '底板材料', '件', 2.4, false, '', '恩施西兰工坊物料', ['拼贴画材料'], 6],
+    ['ACC-007', '织物胶', '工具耗材', '份', 1.6, false, '', '恩施西兰工坊物料', ['拼贴画材料'], 7],
+    ['ACC-008', '织金装饰片', '可见配件', '件', 0.9, true, named('小羊项链配件'), '恩施西兰工坊物料', ['挂饰'], 8]
+  ].map(([id, name, category, unit, purchasePrice, visibleLayer, image, supplier, productTypes, sort]) => ({
+    id,
+    name,
+    category,
+    unit,
+    purchasePrice,
+    supplier,
+    purchaseDate: '2026-03-18',
+    productTypes,
+    allowedGrades: ['A', 'B', 'C'],
+    visibleLayer,
+    image,
+    enabled: true,
+    sort
+  }))
+
+  const templates = [
+    {
+      id: 'TPL-001',
+      name: '香囊挂饰底板',
+      productType: '挂饰',
+      image: named('香囊 1'),
+      allowedGrades: ['A', 'B', 'C'],
+      region: { x: 30, y: 24, width: 40, height: 46 },
+      anchor: { x: 50, y: 46 },
+      defaultLayerWidthPct: 28,
+      scale: { min: 0.55, max: 1.45, default: 1 },
+      rotation: { min: -30, max: 30, default: 0 },
+      accessoryAnchors: [
+        { accessoryId: 'ACC-002', x: 50, y: 18, widthPct: 14 },
+        { accessoryId: 'ACC-008', x: 34, y: 30, widthPct: 10, second: { x: 66, y: 30 } }
+      ],
+      enabled: true
+    },
+    {
+      id: 'TPL-002',
+      name: '织锦杯垫底板',
+      productType: '杯垫',
+      image: pathOf('SPL-009'),
+      allowedGrades: ['A', 'B', 'C'],
+      region: { x: 18, y: 18, width: 64, height: 64 },
+      anchor: { x: 50, y: 50 },
+      defaultLayerWidthPct: 42,
+      scale: { min: 0.5, max: 1.5, default: 1 },
+      rotation: { min: -25, max: 25, default: 0 },
+      accessoryAnchors: [],
+      enabled: true
+    },
+    {
+      id: 'TPL-003',
+      name: '纹样卡套底板',
+      productType: '卡套',
+      image: named('手机包'),
+      allowedGrades: ['A', 'B', 'C'],
+      region: { x: 28, y: 30, width: 44, height: 40 },
+      anchor: { x: 50, y: 50 },
+      defaultLayerWidthPct: 34,
+      scale: { min: 0.5, max: 1.4, default: 1 },
+      rotation: { min: -20, max: 20, default: 0 },
+      accessoryAnchors: [],
+      enabled: true
+    },
+    {
+      id: 'TPL-004',
+      name: '拼贴画底板',
+      productType: '拼贴画材料',
+      image: pathOf('SPL-012'),
+      allowedGrades: ['B', 'C'],
+      region: { x: 12, y: 14, width: 76, height: 72 },
+      anchor: { x: 50, y: 50 },
+      defaultLayerWidthPct: 36,
+      scale: { min: 0.45, max: 1.6, default: 1 },
+      rotation: { min: -40, max: 40, default: 0 },
+      accessoryAnchors: [],
+      enabled: true
+    }
+  ]
+
+  const combos = [
+    {
+      id: 'BOM-001',
+      templateId: 'TPL-001',
+      grade: 'A',
+      name: 'A 级香囊挂饰',
+      productType: '挂饰',
+      materials: [
+        material('ACC-001', true, 1, 1, 1),
+        material('ACC-002', true, 1, 1, 1),
+        material('ACC-003', true, 1, 1, 1),
+        material('ACC-008', false, 0, 2, 0)
+      ],
+      scrapCost: 8,
+      packagingCost: 2,
+      otherFixedCost: 0,
+      costScope: '含残片、配件与包装',
+      targetMargin: 0.4,
+      pricingMode: 'auto',
+      fixedPrice: 0,
+      enabled: true
+    },
+    {
+      id: 'BOM-002',
+      templateId: 'TPL-002',
+      grade: 'A',
+      name: 'A 级织锦杯垫',
+      productType: '杯垫',
+      materials: [material('ACC-004', true, 1, 1, 1), material('ACC-003', true, 1, 1, 1)],
+      scrapCost: 8,
+      packagingCost: 2,
+      otherFixedCost: 0,
+      costScope: '含残片、配件与包装',
+      targetMargin: 0.4,
+      pricingMode: 'auto',
+      fixedPrice: 0,
+      enabled: true
+    },
+    {
+      id: 'BOM-003',
+      templateId: 'TPL-002',
+      grade: 'B',
+      name: 'B 级织锦杯垫',
+      productType: '杯垫',
+      materials: [material('ACC-004', true, 1, 1, 1), material('ACC-003', true, 1, 1, 1)],
+      scrapCost: 5,
+      packagingCost: 2,
+      otherFixedCost: 0,
+      costScope: '含残片、配件与包装',
+      targetMargin: 0.4,
+      pricingMode: 'auto',
+      fixedPrice: 0,
+      enabled: true
+    },
+    {
+      id: 'BOM-004',
+      templateId: 'TPL-003',
+      grade: 'B',
+      name: 'B 级纹样卡套',
+      productType: '卡套',
+      materials: [material('ACC-005', true, 1, 1, 1), material('ACC-003', true, 1, 1, 1)],
+      scrapCost: 5,
+      packagingCost: 2,
+      otherFixedCost: 0,
+      costScope: '含残片、配件与包装',
+      targetMargin: 0.4,
+      pricingMode: 'auto',
+      fixedPrice: 0,
+      enabled: true
+    },
+    {
+      id: 'BOM-005',
+      templateId: 'TPL-004',
+      grade: 'C',
+      name: 'C 级拼贴画材',
+      productType: '拼贴画材料',
+      materials: [material('ACC-006', true, 1, 1, 1), material('ACC-007', true, 1, 1, 1)],
+      scrapCost: 3,
+      packagingCost: 2,
+      otherFixedCost: 0,
+      costScope: '含残片、配件与包装',
+      targetMargin: 0.4,
+      pricingMode: 'auto',
+      fixedPrice: 0,
+      enabled: true
+    }
+  ]
+
+  const skus = [
+    {
+      id: 'SKU-001',
+      name: '西兰香囊挂饰',
+      productType: '挂饰',
+      cover: named('香囊 1'),
+      description: '以香囊为底板，把一块 A 级织片缝在正面。可加挂扣，也可再钉一到两片织金装饰。',
+      templateId: 'TPL-001',
+      comboIds: ['BOM-001'],
+      salesMode: 'both',
+      purchaseUrl: '',
+      enabled: true,
+      showPrice: true,
+      sort: 1
+    },
+    {
+      id: 'SKU-002',
+      name: '织锦杯垫',
+      productType: '杯垫',
+      cover: pathOf('SPL-009'),
+      description: '方形杯垫，可选 A 级或 B 级织片。A 级纹样更完整，B 级保留手工挑织的局部起伏。',
+      templateId: 'TPL-002',
+      comboIds: ['BOM-002', 'BOM-003'],
+      salesMode: 'reserve',
+      purchaseUrl: '',
+      enabled: true,
+      showPrice: true,
+      sort: 2
+    },
+    {
+      id: 'SKU-003',
+      name: '纹样卡套',
+      productType: '卡套',
+      cover: named('手机包'),
+      description: '卡套正面留出一块可拼接区，适合 B 级织片。日常装卡，纹样刚好在手掌大小。',
+      templateId: 'TPL-003',
+      comboIds: ['BOM-004'],
+      salesMode: 'reserve',
+      purchaseUrl: '',
+      enabled: true,
+      showPrice: true,
+      sort: 3
+    },
+    {
+      id: 'SKU-004',
+      name: '拼贴画材',
+      productType: '拼贴画材料',
+      cover: pathOf('SPL-012'),
+      description: '用 C 级残片在底板上重新组织画面。附织物胶与底板，适合把不完整的纹样接成一幅。',
+      templateId: 'TPL-004',
+      comboIds: ['BOM-005'],
+      salesMode: 'reserve',
+      purchaseUrl: '',
+      enabled: true,
+      showPrice: true,
+      sort: 4
+    }
+  ]
+
+  const works = [
+    ['WRK-001', '小羊', named('小羊 1'), '整件小羊摆件，纹样缝在外衣上。', ''],
+    ['WRK-002', '小羊侧面', named('小羊 2'), '同一系列的另一种缝法，耳朵与身子分开收边。', ''],
+    ['WRK-003', '小羊坐姿', named('小羊 3'), '坐姿更稳，适合作为重生挑战里的旧物对照。', ''],
+    ['WRK-004', '香囊', named('香囊 1'), '可悬挂的香囊，正面留有织片的位置。', 'SKU-001'],
+    ['WRK-005', '香囊背面', named('香囊 2'), '背面收口清楚，能看见手工缝线。', 'SKU-001'],
+    ['WRK-006', '恩施小土豆', named('恩施小土豆 1'), '圆滚滚的布偶，五官用线钉出。', ''],
+    ['WRK-007', '恩施小土豆组合', named('恩施小土豆 2'), '一组三个，体量接近，适合并排陈列。', ''],
+    ['WRK-008', '恩施小土豆细节', named('恩施小土豆 3'), '近看能分辨织片和素布的接缝。', ''],
+    ['WRK-009', '手机包', named('手机包'), '翻盖手机包，包盖是一块完整织片。', 'SKU-003'],
+    ['WRK-010', '单肩包', named('单肩包'), '单肩包包身用织锦做主面。', '']
+  ].map(([id, title, image, caption, skuId], index) => ({
+    id,
+    title,
+    image,
+    caption,
+    skuId,
+    showPrice: false,
+    sort: index + 1,
+    enabled: true
+  }))
+
+  return {
+    format: 'xilan-db',
+    meta: {
+      version: 1,
+      spatialVersion: 1,
+      orderSeq: 0,
+      updatedAt: ''
+    },
+    product: {
+      gradeRules: {
+        version: 'GRD-001',
+        levels: [
+          { grade: 'A', title: '纹样完整', rule: '主纹清楚、色差小，适合挂饰和需要完整露出图案的小件。' },
+          { grade: 'B', title: '局部起伏', rule: '有局部跳线或轻微色差，适合杯垫、卡套和第一次上手。' },
+          { grade: 'C', title: '残片重组', rule: '残片特征明显，适合拼贴和重生创作，不要求纹样闭合。' }
+        ]
+      },
+      patterns,
+      scraps,
+      accessories,
+      templates,
+      combos,
+      skus,
+      quotes: []
+    },
+    exhibition: {
+      base: {
+        brand: '西兰卡普',
+        subtitle: '土家织锦的经纬与再生',
+        logo: '',
+        hero: pathOf('PAT-002'),
+        heroCaption: '凤穿牡丹',
+        theme: {
+          background: '#F6F2EB',
+          primary: '#8F3049',
+          secondary: '#285A58',
+          accent: '#B98746'
+        },
+        primaryAction: { label: '进入岁月织史厅', to: '/portal/hall/history' },
+        secondaryAction: { label: '动手定制', to: '/portal/diy' },
+        welcome: {
+          kicker: '土家织锦',
+          title: '西兰卡普',
+          verse: '经线不断，纬线成花。\n一块铺盖，盖过百年日子。',
+          button: '织锦启门 · 入厅参观',
+          hint: '五厅漫游 · 纹样定制 · 残片重生'
+        },
+        featuredPatternIds: ['PAT-002', 'PAT-004', 'PAT-014'],
+        featuredSkuIds: ['SKU-001', 'SKU-002', 'SKU-004'],
+        footer: '西兰卡普数字化平台 · 土家族织锦'
+      },
+      map: {
+        image: '/assets/halls/hall-map.png',
+        width: 1280,
+        height: 720,
+        spots: [
+          { id: 'history', x: 18, y: 30 },
+          { id: 'craft', x: 48, y: 22 },
+          { id: 'patterns', x: 80, y: 28 },
+          { id: 'products', x: 24, y: 72 },
+          { id: 'interactive', x: 74, y: 68 }
+        ]
+      },
+      sections: [
+        {
+          id: 'history',
+          numeral: '壹',
+          navLabel: '历史',
+          title: '岁月织史',
+          plaque: '岁月织史厅',
+          intro: '从花铺盖到国家级非遗，十二条线索看西兰卡普如何留在生活里。',
+          path: '/portal/hall/history',
+          enabled: true,
+          sort: 1,
+          scene: { image: '/assets/halls/hall-history.png', width: 1280, height: 720 },
+          hotspots: [
+            { id: 'HZ-H1', label: '织史卷轴', panel: 'history', x: 6, y: 46, w: 34, h: 40 },
+            { id: 'HZ-H2', label: '非遗光柱', panel: 'history', x: 44, y: 8, w: 14, h: 48 },
+            { id: 'HZ-H3', label: '壁上织锦', panel: 'history', x: 76, y: 16, w: 18, h: 38 }
+          ]
+        },
+        {
+          id: 'craft',
+          numeral: '贰',
+          navLabel: '技艺',
+          title: '通经技艺',
+          plaque: '通经技艺厅',
+          intro: '通经断纬、反面挑织，以及一台织机上真正被手碰到的部位。',
+          path: '/portal/hall/craft',
+          enabled: true,
+          sort: 2,
+          scene: { image: '/assets/halls/hall-craft.png', width: 1280, height: 720 },
+          hotspots: [
+            { id: 'HZ-C1', label: '斜织机', panel: 'craft', x: 28, y: 24, w: 40, h: 50 },
+            { id: 'HZ-C2', label: '彩丝经纬', panel: 'craft', x: 2, y: 44, w: 24, h: 38 },
+            { id: 'HZ-C3', label: '技法灯箱', panel: 'craft', x: 54, y: 12, w: 40, h: 26 }
+          ]
+        },
+        {
+          id: 'patterns',
+          numeral: '叁',
+          navLabel: '纹样',
+          title: '纹样寓意',
+          plaque: '纹样寓意厅',
+          intro: '先看寓意长卷，再看十五种原纹样，最后看它们被拼起来的样子。',
+          path: '/portal/hall/patterns',
+          enabled: true,
+          sort: 3,
+          scene: { image: '/assets/halls/hall-pattern.png', width: 1280, height: 720 },
+          hotspots: [
+            { id: 'HZ-P1', label: '寓意长卷', panel: 'patterns', x: 34, y: 26, w: 32, h: 34 },
+            { id: 'HZ-P2', label: '原纹样', panel: 'patterns', x: 1, y: 18, w: 18, h: 42 },
+            { id: 'HZ-P3', label: '拼接纹样', panel: 'patterns', x: 62, y: 54, w: 32, h: 30 }
+          ]
+        },
+        {
+          id: 'products',
+          numeral: '肆',
+          navLabel: '产品',
+          title: '锦物定制',
+          plaque: '锦物定制厅',
+          intro: '成品陈列和可以当场改纹样的小件，放在同一面墙上。',
+          path: '/portal/hall/products',
+          enabled: true,
+          sort: 4,
+          scene: { image: '/assets/halls/hall-product.png', width: 1280, height: 720 },
+          hotspots: [
+            { id: 'HZ-D1', label: '锦物展柜', panel: 'products', x: 2, y: 40, w: 50, h: 44 },
+            { id: 'HZ-D2', label: '定制台', panel: 'products', to: '/portal/diy', x: 54, y: 36, w: 40, h: 44 }
+          ]
+        },
+        {
+          id: 'interactive',
+          numeral: '伍',
+          navLabel: '互动',
+          title: '织趣礼遇',
+          plaque: '织趣礼遇厅',
+          intro: '拼一块纹样，或答几道织造的问题，领取展厅礼遇券。',
+          path: '/portal/hall/interactive',
+          enabled: true,
+          sort: 5,
+          scene: { image: '/assets/halls/hall-interactive.png', width: 1280, height: 720 },
+          hotspots: [
+            { id: 'HZ-I1', label: '纹样拼图', panel: 'interactive', x: 6, y: 50, w: 52, h: 38 },
+            { id: 'HZ-I2', label: '礼遇兑换', panel: 'interactive', x: 62, y: 26, w: 28, h: 42 },
+            { id: 'HZ-I3', label: '残片重生', panel: 'interactive', to: '/portal/rebirth', x: 2, y: 28, w: 28, h: 24 }
+          ]
+        }
+      ],
+      historyItems: historyCopy.map(([title, body, milestone], index) => ({
+        id: `HIS-${String(index + 1).padStart(3, '0')}`,
+        assetId: `HIS-${String(index + 1).padStart(3, '0')}`,
+        image: pathOf(`HIS-${String(index + 1).padStart(3, '0')}`),
+        title,
+        body,
+        year: milestone ? '2006' : '',
+        milestone: !!milestone,
+        source: '西兰卡普展陈文稿',
+        sort: index + 1,
+        enabled: true
+      })),
+      craft: {
+        intro: '西兰卡普的难度不在机子多大，而在经线不断、纬线只在该开花的地方停住，并且人始终坐在反面。',
+        topics: [
+          {
+            id: 'CRAFT-01',
+            title: '通经断纬',
+            intro: '经线贯穿全幅，色纬按花部往返。花在哪里，纬就停在哪里。',
+            steps: [
+              { title: '整经', body: '经线从机头牵到机尾，保持连续、张力均匀。' },
+              { title: '数纱', body: '按纹样记下每一段色纬要盖住的纱数。' },
+              { title: '断纬', body: '色纬只在成纹区域来回，不穿过整个门幅。' },
+              { title: '打纬', body: '用打纬刀把色纬拍实，花纹才立得住。' }
+            ]
+          },
+          {
+            id: 'CRAFT-02',
+            title: '反面挑织',
+            intro: '织娘面对的是反面。正面的花，要等心里的纱数没有错，才会同时显出来。',
+            steps: [
+              { title: '坐到反面', body: '人在织机背面，看见的是经线的挑压，不是完成的花。' },
+              { title: '依稿挑经', body: '按口传或图稿挑起该垫色纬的经线。' },
+              { title: '分段成花', body: '一种颜色织完，再换下一种，花是分区长出来的。' },
+              { title: '翻面核对', body: '一段落成后翻到正面，核对花心、钩角有没有偏。' }
+            ]
+          }
+        ],
+        loom: {
+          image: pathOf('HIS-005'),
+          hotspots: [
+            { id: 'HS-001', x: 48, y: 36, title: '经线', body: '从机头拉到机尾的纵向纱线，织造过程中不断。' },
+            { id: 'HS-002', x: 62, y: 58, title: '纬线', body: '横向色纱。到了花纹边缘就折返，所以叫断纬。' },
+            { id: 'HS-003', x: 30, y: 62, title: '腰部受力', body: '斜织机常把经线张力交到织娘腰上，人就是机架的一部分。' }
+          ]
+        },
+        compare: {
+          handTitle: '手工挑织',
+          handBody: '一块花要数纱、挑经、断纬、打纬。速度慢，钩角和色块的边界由手决定，每一幅的呼吸都不完全一样。',
+          handImage: pathOf('HIS-004'),
+          machineTitle: '机织',
+          machineBody: '机器能把纹样重复得更稳、更快，适合成匹生产。它省下的是时间，留不住的是挑花时那一点临时的判断。',
+          machineImage: pathOf('HIS-008')
+        },
+        video: {
+          enabled: true,
+          src: named('AI拼接视频'),
+          poster: pathOf('PAT-014'),
+          caption: '纹样如何被重新接到一件旧物上。'
+        }
+      },
+      mediaNotes: {},
+      uploads: [],
+      patternDisplay: {
+        meaningIds: ['MEAN-001', 'MEAN-002', 'MEAN-003', 'MEAN-004', 'MEAN-005', 'MEAN-006'],
+        featuredIds: ['PAT-002', 'PAT-004', 'PAT-014', 'PAT-008'],
+        items: assetCatalog.patterns.map((asset) => ({
+          patternId: asset.id,
+          enabled: true,
+          shortCopy: MEANINGS[asset.id],
+          touch: asset.id === 'PAT-004' || asset.id === 'PAT-014' || asset.id === 'PAT-002' ? '适合上手触摸边缘' : '以观看为主',
+          sort: Number(asset.id.slice(4))
+        })),
+        splicingIds: assetCatalog.splicing.map((item) => item.id)
+      },
+      productDisplay: {
+        skuIds: ['SKU-001', 'SKU-002', 'SKU-003', 'SKU-004'],
+        works
+      },
+      games: {
+        puzzle: {
+          id: 'GAME-001',
+          title: '纹样拼图',
+          patternId: 'PAT-001',
+          grid: 3,
+          rewardCopy: '拼图归位。这块八瓣花又完整了。',
+          enabled: true
+        },
+        quiz: {
+          id: 'GAME-002',
+          title: '织造问答',
+          passCount: 4,
+          enabled: true,
+          questions: [
+            {
+              id: 'Q-001',
+              question: '西兰卡普最核心的织法是哪一种？',
+              options: ['通经断纬', '缂丝通纬', '平纹连纬'],
+              answer: 0,
+              explanation: '经线贯穿，色纬在花部折返，称为通经断纬。'
+            },
+            {
+              id: 'Q-002',
+              question: '织娘挑花时，人通常坐在哪一面？',
+              options: ['正面', '反面', '机侧看完成稿'],
+              answer: 1,
+              explanation: '传统是反面挑织，正面的花要等翻面才同时看见。'
+            },
+            {
+              id: 'Q-003',
+              question: '土家织锦哪一年列入国家级非物质文化遗产名录？',
+              options: ['1998 年', '2006 年', '2014 年'],
+              answer: 1,
+              explanation: '2006 年，土家织锦列入国家级非物质文化遗产名录。'
+            },
+            {
+              id: 'Q-004',
+              question: '西兰卡普是哪个民族的织锦？',
+              options: ['苗族', '土家族', '侗族'],
+              answer: 1,
+              explanation: '西兰卡普是土家族织锦，土家语里有“花铺盖”的意思。'
+            },
+            {
+              id: 'Q-005',
+              question: '阳雀花纹常被用来表达什么？',
+              options: ['报春与新生', '军阵与威仪', '海浪与远航'],
+              answer: 0,
+              explanation: '阳雀报春，纹样里放着对新生和时节的期待。'
+            }
+          ]
+        }
+      },
+      coupon: {
+        id: 'CPN-001',
+        name: '展厅互动券',
+        amount: 10,
+        threshold: 99,
+        validFrom: '2026-01-01',
+        validTo: '2026-12-31',
+        claimCondition: '完成本场拼图，或织造问答达到过关题数',
+        limitCount: 1,
+        notice: '每人每场可领一张。预约到店定制时出示即可抵扣。'
+      },
+      popup: {
+        enabled: true,
+        delaySeconds: 8,
+        frequency: 'once_per_session',
+        title: '动手之后，有一张礼遇券',
+        body: '完成纹样拼图，或答对织造问答，即可领取展厅互动券。规则以互动区公示为准。',
+        actionLabel: '去互动区',
+        actionTo: '/portal/hall/interactive?spot=HZ-I1'
+      },
+      rebirth: {
+        opening: {
+          title: '一块残片，还在等下一次被缝上。',
+          body: '暗处有一批从织机上退下来的纹样。抽到哪一块，就带它去找一件旧物。',
+          button: '去看残片',
+          background: named('背景图1')
+        },
+        draw: {
+          title: '抽一块属于这次的残片',
+          button: '带它去缝',
+          redraw: '再抽一块',
+          fragments: assetCatalog.splicing.map((item, index) => ({
+            id: item.id,
+            image: item.path,
+            line: CONFESSIONS[index % CONFESSIONS.length]
+          }))
+        },
+        bases: [
+          { id: 'BASE-001', name: '小羊', image: named('小羊原件'), region: { x: 28, y: 30, width: 44, height: 40 } },
+          { id: 'BASE-002', name: '香囊', image: named('香囊原件'), region: { x: 32, y: 28, width: 36, height: 42 } },
+          { id: 'BASE-003', name: '恩施小土豆', image: named('恩施小土豆原件'), region: { x: 30, y: 26, width: 40, height: 42 } },
+          { id: 'BASE-004', name: '手机包', image: named('手机包原件'), region: { x: 30, y: 32, width: 40, height: 36 } },
+          { id: 'BASE-005', name: '单肩包', image: named('单肩包原件'), region: { x: 26, y: 28, width: 48, height: 44 } }
+        ],
+        stitch: {
+          title: '把它缝回去',
+          button: '缝好了，生成海报'
+        },
+        poster: {
+          slogan: '不完整的纹样，也可以长在新的日子上',
+          frame: named('条框1'),
+          linkLabel: '西兰卡普展厅',
+          link: ''
+        }
+      }
+    }
+  }
+}

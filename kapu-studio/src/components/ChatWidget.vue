@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { X } from 'lucide-vue-next'
 import AgentAvatar from './AgentAvatar.vue'
 import ChatWindow from './ChatWindow.vue'
@@ -9,7 +9,9 @@ const props = defineProps({
   config: { type: Object, default: () => ({}) },
   messages: { type: Array, default: () => [] },
   autoOpen: { type: Boolean, default: false },
-  greeting: { type: String, default: '有想了解的，随时问我' }
+  greeting: { type: String, default: '有想了解的，随时问我' },
+  label: { type: String, default: '' },
+  guide: { type: Boolean, default: false }
 })
 
 const emit = defineEmits(['update:messages', 'transfer'])
@@ -20,9 +22,7 @@ const unread = ref(false)
 const chatRef = ref(null)
 const seenCount = ref(props.messages.length)
 
-let tipTimer = null
-
-const panelTitle = computed(() => props.agent?.name || '在线客服')
+const panelTitle = computed(() => props.label || props.agent?.name || '织锦馆智能向导')
 const botIcon = `${import.meta.env.BASE_URL}bot.png`
 
 function openPanel() {
@@ -66,24 +66,22 @@ watch(
   { immediate: true }
 )
 
-onMounted(() => {
-  if (!open.value) {
-    tipTimer = setTimeout(() => {
-      tipVisible.value = true
-    }, 2200)
-  }
-})
+function showTip() {
+  if (!open.value) tipVisible.value = true
+}
 
-onBeforeUnmount(() => clearTimeout(tipTimer))
+function hideTip() {
+  tipVisible.value = false
+}
 
 defineExpose({ open: openPanel, close: closePanel, ask })
 </script>
 
 <template>
-  <div class="cw-root" :class="{ 'is-open': open }">
+  <div class="cw-root" data-theme="studio" :class="{ 'is-open': open, 'is-guide': guide }">
     <!-- 悬浮面板 -->
     <transition name="cw-pop">
-      <section v-if="open" class="cw-panel" role="dialog" aria-label="在线客服">
+      <section v-if="open" class="cw-panel" role="dialog" :aria-label="panelTitle">
         <header class="cw-head">
           <AgentAvatar :avatar="agent.avatar" :size="34" />
           <div class="min-w-0 flex-1">
@@ -118,8 +116,9 @@ defineExpose({ open: openPanel, close: closePanel, ask })
     </transition>
 
     <!-- 机器人按钮 -->
-    <button class="cw-fab" :class="{ 'is-open': open }" :title="open ? '收起客服' : '在线客服'" @click="toggle">
-      <img v-if="!open" class="cw-bot-img" :src="botIcon" alt="" />
+    <button class="cw-fab" :class="{ 'is-open': open }" :title="open ? '收起' : greeting" :aria-label="panelTitle" @mouseenter="showTip" @mouseleave="hideTip" @focus="showTip" @blur="hideTip" @click="toggle">
+      <img v-if="!open && !guide" class="cw-bot-img" :src="botIcon" alt="" />
+      <span v-else-if="!open" class="cw-mark" />
       <X v-else :size="20" />
       <span v-if="unread && !open" class="cw-unread" />
       <span v-else-if="!open" class="cw-live" />
@@ -137,6 +136,37 @@ defineExpose({ open: openPanel, close: closePanel, ask })
   flex-direction: column;
   align-items: flex-end;
   gap: 12px;
+  pointer-events: none;
+}
+.cw-root .cw-fab,
+.cw-root .cw-tip,
+.cw-root .cw-panel {
+  pointer-events: auto;
+}
+
+/* 展厅向导态：把根节点上被 [data-theme='studio'] 覆盖的令牌重新指回展厅主题。
+   必须在最前声明，后面的 .cw-* 规则才能读到映射后的值。
+   带兜底写法，脱离展厅（无 --p-* 上下文）时退回原绛红配色。 */
+.cw-root.is-guide {
+  --ui-surface: var(--p-surface, #fbf9f5);
+  --ui-surface-2: var(--p-surface-2, #fbf9f5);
+  --ui-border: var(--p-border, #e6dec8);
+  --ui-line-soft: var(--p-surface-2, #f5efe4);
+  --ui-primary: var(--p-primary, #8f3049);
+  --ui-primary-soft: var(--p-primary-soft, #f7ecef);
+  --ui-accent: var(--p-accent, #b98746);
+  --border: var(--p-border, #e6dec8);
+  --primary: var(--p-primary, #8f3049);
+  --chat-canvas: var(--p-surface-2, #fbf6ef);
+  --chat-panel: var(--p-surface-2, #fbf6ef);
+  --chat-line: var(--p-border, #e6dec8);
+  --chat-soft-border: var(--p-accent-soft, #e2e6ff);
+  --chat-soft-hover: var(--p-primary-soft, #f7ecef);
+  --chat-meta-bg: var(--p-surface-2, #f6f7f9);
+  --chat-placeholder: var(--p-text-3, #8e887d);
+  --text: var(--p-text, #252523);
+  --text-2: var(--p-text-2, #5a5852);
+  --text-3: var(--p-text-3, #8e887d);
 }
 
 /* 机器人按钮 */
@@ -146,7 +176,7 @@ defineExpose({ open: openPanel, close: closePanel, ask })
   height: 62px;
   border-radius: 20px;
   overflow: hidden;
-  background: #1f2a5c;
+  background: var(--chat-fab);
   border: none;
   color: var(--text-2);
   display: flex;
@@ -169,6 +199,32 @@ defineExpose({ open: openPanel, close: closePanel, ask })
   object-fit: cover;
   display: block;
 }
+.cw-root.is-guide .cw-fab {
+  background: var(--p-primary, #8f3049);
+  box-shadow:
+    0 18px 32px -16px color-mix(in srgb, var(--p-primary, #8f3049) 72%, transparent),
+    0 3px 8px -3px color-mix(in srgb, var(--p-primary, #8f3049) 35%, transparent);
+}
+.cw-root.is-guide .cw-fab:hover {
+  box-shadow:
+    0 24px 40px -16px color-mix(in srgb, var(--p-primary, #8f3049) 78%, transparent),
+    0 4px 10px -3px color-mix(in srgb, var(--p-primary, #8f3049) 36%, transparent);
+}
+.cw-mark {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--p-accent-soft, #f6e7c8);
+  transform: rotate(45deg);
+  box-shadow:
+    inset 0 0 0 4px var(--p-primary, #8f3049),
+    inset 0 0 0 5.5px var(--p-accent, #e6c27a);
+}
+.cw-root.is-guide .cw-head {
+  background: linear-gradient(180deg, var(--p-surface-2, #fbf6ef) 0%, var(--p-surface, #ffffff) 100%);
+}
+.cw-root.is-guide .cw-tip {
+  border-color: var(--p-border, #e6dec8);
+}
 .cw-fab:active {
   transform: scale(0.96);
 }
@@ -176,7 +232,7 @@ defineExpose({ open: openPanel, close: closePanel, ask })
   width: 54px;
   height: 54px;
   border-radius: 18px;
-  background: #fff;
+  background: var(--ui-surface);
   overflow: visible;
   color: var(--text-2);
   border: 1px solid var(--border);
@@ -193,10 +249,10 @@ defineExpose({ open: openPanel, close: closePanel, ask })
   box-shadow: 0 0 0 2.5px rgba(255, 255, 255, 0.95);
 }
 .cw-live {
-  background: #34c98e;
+  background: #34c98e; /* style-ok 在线绿，语义色不入主题 */
 }
 .cw-unread {
-  background: #f97316;
+  background: #f97316; /* style-ok 未读橙，语义色不入主题 */
   animation: cwPulse 1.8s ease-in-out infinite;
 }
 @keyframes cwPulse {
@@ -220,7 +276,7 @@ defineExpose({ open: openPanel, close: closePanel, ask })
   max-width: 260px;
   padding: 9px 13px;
   border-radius: 14px 14px 4px 14px;
-  background: #fff;
+  background: var(--ui-surface);
   border: 1px solid var(--border);
   box-shadow: 0 14px 30px -20px rgba(16, 24, 40, 0.45);
   font-size: 12.5px;
@@ -228,14 +284,14 @@ defineExpose({ open: openPanel, close: closePanel, ask })
   text-align: left;
 }
 .cw-tip:hover {
-  border-color: #cfd3fb;
+  border-color: var(--chat-line);
   color: var(--text);
 }
 .cw-tip-dot {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: var(--primary);
+  background: var(--ui-primary);
   flex: 0 0 auto;
 }
 
@@ -245,7 +301,7 @@ defineExpose({ open: openPanel, close: closePanel, ask })
   height: min(620px, calc(100vh - 130px));
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--ui-surface);
   border: 1px solid var(--border);
   border-radius: 18px;
   overflow: hidden;
@@ -260,7 +316,7 @@ defineExpose({ open: openPanel, close: closePanel, ask })
   gap: 10px;
   padding: 12px 12px 12px 14px;
   border-bottom: 1px solid var(--border);
-  background: linear-gradient(180deg, #fbfbff 0%, #ffffff 100%);
+  background: linear-gradient(180deg, var(--chat-canvas) 0%, var(--ui-surface) 100%);
 }
 .cw-name {
   font-size: 13.5px;
@@ -276,7 +332,7 @@ defineExpose({ open: openPanel, close: closePanel, ask })
   gap: 4px;
   margin-top: 1px;
   font-size: 10.5px;
-  color: #0b8f6a;
+  color: var(--success-ink);
 }
 .cw-state i {
   width: 4px;
@@ -295,7 +351,7 @@ defineExpose({ open: openPanel, close: closePanel, ask })
   flex: 0 0 auto;
 }
 .cw-close:hover {
-  background: #f3f4f8;
+  background: var(--ui-line-soft);
   color: var(--text);
 }
 .cw-body {

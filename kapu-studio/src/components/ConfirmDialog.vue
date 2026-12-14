@@ -1,6 +1,7 @@
 <script setup>
 import { AlertTriangle } from 'lucide-vue-next'
 import BaseModal from './BaseModal.vue'
+import UiButton from './ui/UiButton.vue'
 
 defineProps({
   modelValue: { type: Boolean, default: false },
@@ -29,10 +30,10 @@ const emit = defineEmits(['update:modelValue', 'confirm'])
       </div>
     </div>
     <div class="flex justify-end gap-2 mt-5">
-      <button class="btn btn-ghost" @click="emit('update:modelValue', false)">取消</button>
-      <button class="btn" :class="danger ? 'btn-danger' : 'btn-primary'" @click="emit('confirm')">
+      <UiButton variant="ghost" @click="emit('update:modelValue', false)">取消</UiButton>
+      <UiButton :variant="danger ? 'danger' : 'primary'" @click="emit('confirm')">
         {{ confirmText }}
-      </button>
+      </UiButton>
     </div>
   </BaseModal>
 </template>
@@ -46,7 +47,7 @@ const emit = defineEmits(['update:modelValue', 'confirm'])
   align-items: center;
   justify-content: center;
   background: var(--warn-soft);
-  color: #b45309;
+  color: var(--warn-ink);
   flex: 0 0 auto;
 }
 .confirm-icon.danger {

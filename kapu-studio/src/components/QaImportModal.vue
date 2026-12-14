@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { AlertCircle, Download, FileJson, FileSpreadsheet, FileText, Upload } from 'lucide-vue-next'
 import BaseModal from './BaseModal.vue'
+import UiButton from './ui/UiButton.vue'
 import {
   CSV_TEMPLATE,
   JSON_TEMPLATE,
@@ -121,13 +122,13 @@ function confirm() {
           </button>
         </div>
         <div class="flex items-center gap-2">
-          <button class="btn btn-sm btn-ghost" @click="downloadTemplate">
+          <UiButton size="sm" variant="ghost" @click="downloadTemplate">
             <Download :size="13" />下载模板
-          </button>
-          <label class="btn btn-sm btn-outline">
+          </UiButton>
+          <UiButton as="label" size="sm">
             <Upload :size="13" />上传文件
             <input type="file" accept=".json,.csv,.txt,text/plain" class="hidden" @change="onFile" />
-          </label>
+          </UiButton>
         </div>
       </div>
 
@@ -147,7 +148,7 @@ function confirm() {
           <span>
             解析结果：<b class="text-[var(--text)]">{{ parsed.items.length }}</b> 条有效
           </span>
-          <span v-if="parsed.invalid.length" class="text-[#b45309]">
+          <span v-if="parsed.invalid.length" class="text-[var(--warn-ink)]">
             {{ parsed.invalid.length }} 条缺少问题或答案已跳过
           </span>
         </div>
@@ -195,10 +196,10 @@ function confirm() {
     </div>
 
     <template #footer>
-      <button class="btn btn-ghost" @click="emit('update:modelValue', false)">取消</button>
-      <button class="btn btn-primary" :disabled="!canImport" @click="confirm">
+      <UiButton variant="ghost" @click="emit('update:modelValue', false)">取消</UiButton>
+      <UiButton variant="primary" :disabled="!canImport" @click="confirm">
         确认导入{{ parsed.items.length ? ` ${parsed.items.length} 条` : '' }}
-      </button>
+      </UiButton>
     </template>
   </BaseModal>
 </template>
@@ -210,7 +211,7 @@ function confirm() {
   font-family: var(--mono);
   font-size: 12px;
   line-height: 1.7;
-  background: #fbfbfd;
+  background: var(--ui-canvas);
 }
 .file-chip {
   display: inline-flex;
@@ -218,7 +219,7 @@ function confirm() {
   gap: 5px;
   font-size: 11.5px;
   color: var(--text-2);
-  background: #f4f5f8;
+  background: var(--ui-surface-2);
   border-radius: 6px;
   padding: 3px 8px;
 }
@@ -247,7 +248,7 @@ function confirm() {
 .preview thead th {
   position: sticky;
   top: 0;
-  background: #f7f8fa;
+  background: var(--ui-surface-2);
   text-align: left;
   font-weight: 500;
   color: var(--text-3);
@@ -258,7 +259,7 @@ function confirm() {
 }
 .preview td {
   padding: 7px 9px;
-  border-bottom: 1px solid #f1f3f6;
+  border-bottom: 1px solid var(--ui-line-soft);
   vertical-align: top;
   color: var(--text-2);
 }
@@ -278,14 +279,14 @@ function confirm() {
   line-height: 1.5;
 }
 .kw {
-  color: #0f766e;
+  color: var(--chat-link);
   font-size: 11.5px;
 }
 .preview-more {
   padding: 6px 10px;
   font-size: 11px;
   color: var(--text-3);
-  background: #fafbfc;
+  background: var(--ui-surface-2);
   border-top: 1px solid var(--border);
 }
 </style>

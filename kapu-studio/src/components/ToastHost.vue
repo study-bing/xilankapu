@@ -41,7 +41,7 @@ const icons = { success: CheckCircle2, error: AlertCircle, info: Info }
   min-height: 38px;
   padding: 8px 12px;
   border-radius: 9px;
-  background: #fff;
+  background: var(--ui-surface);
   color: var(--text);
   font-size: 13px;
   box-shadow: var(--shadow-pop);
@@ -50,10 +50,10 @@ const icons = { success: CheckCircle2, error: AlertCircle, info: Info }
   max-width: 420px;
 }
 .toast-success {
-  color: #0b7a5c;
+  color: var(--success-ink);
 }
 .toast-error {
-  color: #b91c1c;
+  color: var(--danger-ink);
 }
 .toast-info {
   color: var(--text-2);
@@ -65,7 +65,7 @@ const icons = { success: CheckCircle2, error: AlertCircle, info: Info }
   border-radius: 4px;
 }
 .toast-close:hover {
-  background: #f2f4f7;
+  background: var(--ui-line-soft);
   color: var(--text);
 }
 .toast-enter-active,

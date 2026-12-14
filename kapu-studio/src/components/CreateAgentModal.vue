@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { Check, ImagePlus, Sparkles, Upload } from 'lucide-vue-next'
 import BaseModal from './BaseModal.vue'
+import UiButton from './ui/UiButton.vue'
 import AgentAvatar from './AgentAvatar.vue'
 import {
   AVATAR_COLORS,
@@ -278,8 +279,8 @@ function submit() {
     </div>
 
     <template #footer>
-      <button class="btn btn-ghost" @click="emit('update:modelValue', false)">取消</button>
-      <button class="btn btn-primary" @click="submit">创建智能体</button>
+      <UiButton variant="ghost" @click="emit('update:modelValue', false)">取消</UiButton>
+      <UiButton variant="primary" @click="submit">创建智能体</UiButton>
     </template>
   </BaseModal>
 </template>
@@ -306,11 +307,11 @@ function submit() {
   border: 1px solid var(--border);
   font-size: 11px;
   color: var(--text-3);
-  background: #fff;
+  background: var(--ui-surface);
 }
 .upload-btn:hover {
-  color: var(--primary);
-  border-color: #c9cdf8;
+  color: var(--ui-primary);
+  border-color: var(--chat-line);
 }
 .picker-box {
   border: 1px solid var(--border);
@@ -334,12 +335,12 @@ function submit() {
   transition: all 0.14s ease;
 }
 .emoji-cell:hover {
-  background: #fff;
+  background: var(--ui-surface);
   border-color: var(--border);
 }
 .emoji-cell.active {
-  background: #fff;
-  border-color: var(--primary);
+  background: var(--ui-surface);
+  border-color: var(--ui-primary);
   box-shadow: 0 0 0 2px rgba(78, 70, 229, 0.1);
 }
 .color-row {
@@ -355,7 +356,7 @@ function submit() {
   width: 20px;
   height: 20px;
   border-radius: 6px;
-  color: #fff;
+  color: var(--ui-on-primary, #fff);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -365,26 +366,26 @@ function submit() {
   transform: scale(1.1);
 }
 .color-dot.active {
-  box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #9aa0ab;
+  box-shadow: 0 0 0 2px var(--ui-surface), 0 0 0 3.5px var(--ui-text-3);
 }
 .chip {
   height: 28px;
   padding: 0 11px;
   border-radius: 7px;
   border: 1px solid var(--border);
-  background: #fff;
+  background: var(--ui-surface);
   font-size: 12.5px;
   color: var(--text-2);
   transition: all 0.15s ease;
 }
 .chip:hover {
-  border-color: #c9cdf8;
-  color: var(--primary);
+  border-color: var(--chat-line);
+  color: var(--ui-primary);
 }
 .chip-active {
   background: var(--primary-soft);
-  border-color: #c7cdfb;
-  color: var(--primary);
+  border-color: var(--chat-line-strong);
+  color: var(--ui-primary);
   font-weight: 500;
 }
 .template-grid {
@@ -399,16 +400,16 @@ function submit() {
   padding: 9px 10px;
   border-radius: 9px;
   border: 1px solid var(--border);
-  background: #fff;
+  background: var(--ui-surface);
   text-align: left;
   transition: all 0.15s ease;
   position: relative;
 }
 .template-card:hover {
-  border-color: #c9cdf8;
+  border-color: var(--chat-line);
 }
 .template-card.active {
-  border-color: var(--primary);
+  border-color: var(--ui-primary);
   background: var(--primary-soft-2);
 }
 .template-emoji {
@@ -440,8 +441,8 @@ function submit() {
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  background: var(--primary);
-  color: #fff;
+  background: var(--ui-primary);
+  color: var(--ui-on-primary, #fff);
   display: flex;
   align-items: center;
   justify-content: center;

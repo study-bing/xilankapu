@@ -77,11 +77,11 @@ function remove(tag) {
   padding: 4px 8px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-input);
-  background: #fff;
+  background: var(--ui-surface);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .tag-input:focus-within {
-  border-color: var(--primary);
+  border-color: var(--ui-primary);
   box-shadow: 0 0 0 3px rgba(78, 70, 229, 0.12);
 }
 .tag-item {
@@ -92,13 +92,13 @@ function remove(tag) {
   padding: 0 4px 0 8px;
   border-radius: 6px;
   background: var(--primary-soft);
-  color: var(--primary);
+  color: var(--ui-primary);
   font-size: 12px;
   line-height: 1;
 }
 .tone-danger .tag-item {
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--danger-soft);
+  color: var(--danger-ink);
 }
 .tag-x {
   display: inline-flex;
@@ -121,6 +121,6 @@ function remove(tag) {
   background: transparent;
 }
 .tag-field::placeholder {
-  color: #a8adb9;
+  color: var(--chat-placeholder);
 }
 </style>
