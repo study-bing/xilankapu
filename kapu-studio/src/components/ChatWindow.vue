@@ -735,8 +735,10 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .composer-box:focus-within {
-  border-color: var(--ui-primary);
-  box-shadow: 0 0 0 3px rgba(78, 70, 229, 0.1);
+  border-color: var(--ui-border-strong);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--ui-primary) 10%, transparent),
+    var(--shadow-sm);
 }
 .composer-input {
   flex: 1;

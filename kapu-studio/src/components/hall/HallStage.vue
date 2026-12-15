@@ -15,6 +15,7 @@ const bg = ref('')
 const stageEl = ref(null)
 const offset = ref({ x: 0, y: 0 })
 const parallax = ref({ x: 0, y: 0 })
+const torch = ref({ x: 50, y: 45 })
 const world = ref({ width: 0, height: 0 })
 const dragging = ref(false)
 const coarse = ref(false)
@@ -82,6 +83,13 @@ function onDown(event) {
 }
 
 function onMove(event) {
+  if (stageEl.value && !coarse.value) {
+    const box = stageEl.value.getBoundingClientRect()
+    torch.value = {
+      x: ((event.clientX - box.left) / box.width) * 100,
+      y: ((event.clientY - box.top) / box.height) * 100
+    }
+  }
   if (dragging.value && origin) {
     offset.value = clamp({ x: event.clientX - origin.x, y: event.clientY - origin.y })
     return
@@ -128,6 +136,7 @@ watch(ar, () => measure())
     ref="stageEl"
     class="hall-stage"
     :class="{ dragging }"
+    :style="{ '--tx': torch.x + '%', '--ty': torch.y + '%' }"
     @pointerdown="onDown"
     @pointermove="onMove"
     @pointerup="onUp"
@@ -140,6 +149,7 @@ watch(ar, () => measure())
           v-for="spot in hotspots"
           :key="spot.id"
           class="hall-hotspot"
+          :class="{ 'edge-l': spot.x < 12, 'edge-r': spot.x > 86, 'edge-t': spot.y < 14 }"
           type="button"
           :style="{ left: spot.x + '%', top: spot.y + '%', width: spot.w + '%', height: spot.h + '%' }"
           :aria-label="spot.label"
@@ -151,6 +161,8 @@ watch(ar, () => measure())
         </button>
       </div>
     </div>
+    <div class="hall-vignette" aria-hidden="true" />
+    <div class="hall-torch" aria-hidden="true" />
     <div class="hall-dust" aria-hidden="true">
       <i
         v-for="(left, index) in DUST"

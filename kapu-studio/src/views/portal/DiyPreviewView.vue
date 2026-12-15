@@ -1,7 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import AssetImage from '../../components/AssetImage.vue'
 import SpliceCanvas from '../../components/SpliceCanvas.vue'
 import { useWorkSessionStore } from '../../stores/workSessionStore.js'
 import { yuan } from '../../utils/format.js'
@@ -42,36 +41,55 @@ function reserve() {
   </article>
   <article v-else class="exhibit">
     <h1 class="exhibit-title">{{ design.skuName }}</h1>
-    <p class="lead">左边是底板，右边是这次拼上去的样子。</p>
-    <div class="split">
-      <figure class="mat-card">
-        <AssetImage :src="design.baseSrc" alt="底板" />
-        <figcaption class="mat-body">底板</figcaption>
-      </figure>
-      <figure class="mat-card">
-        <div class="canvas-frame preview-canvas">
+    <p class="lead">左边是待缝的底板，右边是这次拼上去的样子。</p>
+    <div class="preview-pair">
+      <figure class="preview-card">
+        <div class="preview-media canvas-frame">
           <SpliceCanvas
-            ref="canvasRef"
-            :layers="design.layers"
+            :layers="[]"
             :base-src="design.baseSrc"
+            :quad="design.quad"
             :region="design.region"
             :limits="design.limits"
             readonly
             :show-region="false"
           />
         </div>
-        <figcaption class="mat-body">本次作品</figcaption>
+        <figcaption>底板 · 空白香囊</figcaption>
+      </figure>
+      <figure class="preview-card">
+        <div class="preview-media canvas-frame">
+          <SpliceCanvas
+            ref="canvasRef"
+            :layers="design.layers"
+            :base-src="design.baseSrc"
+            :quad="design.quad"
+            :region="design.region"
+            :limits="design.limits"
+            readonly
+            :show-region="false"
+          />
+        </div>
+        <figcaption>本次作品 · 织片已缝上</figcaption>
       </figure>
     </div>
-    <ul>
-      <li v-for="item in design.lines" :key="item.name">{{ item.name }} × {{ item.qty }}</li>
-    </ul>
-    <p v-if="design.price != null" class="price" style="font-size: 28px">{{ yuan(design.price) }}</p>
-    <div class="hero-actions">
-      <button class="p-btn p-btn-ghost" type="button" @click="router.push(`/portal/diy/${design.skuId}?grade=${design.grade}`)">返回继续编辑</button>
-      <button class="p-btn p-btn-primary" type="button" @click="download">下载图片</button>
-      <button v-if="design.salesMode !== 'link'" class="p-btn p-btn-accent" type="button" @click="reserve">生成定制确认单</button>
-      <a v-if="linkOk && design.salesMode !== 'reserve'" class="p-btn p-btn-ghost" :href="design.purchaseUrl" target="_blank" rel="noopener">前往购买</a>
+    <div class="preview-summary">
+      <ul class="preview-lines">
+        <li v-for="item in design.lines" :key="item.name">
+          <span>{{ item.name }}</span>
+          <em>× {{ item.qty }}</em>
+        </li>
+      </ul>
+      <div class="preview-price">
+        <span>合计</span>
+        <strong v-if="design.price != null">{{ yuan(design.price) }}</strong>
+      </div>
+      <div class="preview-actions">
+        <button class="p-btn p-btn-ghost" type="button" @click="router.push(`/portal/diy/${design.skuId}?grade=${design.grade}`)">返回继续编辑</button>
+        <button class="p-btn p-btn-primary" type="button" @click="download">下载图片</button>
+        <button v-if="design.salesMode !== 'link'" class="p-btn p-btn-accent" type="button" @click="reserve">生成定制确认单</button>
+        <a v-if="linkOk && design.salesMode !== 'reserve'" class="p-btn p-btn-ghost" :href="design.purchaseUrl" target="_blank" rel="noopener">前往购买</a>
+      </div>
     </div>
     <section v-if="order" class="coupon" style="margin-top: 20px">
       <p>定制确认单</p>

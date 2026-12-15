@@ -240,24 +240,24 @@ export const assetCatalog = {
   "splicing": [
     {
       "id": "SPL-001",
-      "name": "拼接纹样 1",
-      "file": "拼接图1.jpeg",
+      "name": "凤穿牡丹织片",
+      "file": "pattern-feng.jpeg",
       "group": "splicing",
-      "path": "/assets/splicing/%E6%8B%BC%E6%8E%A5%E5%9B%BE1.jpeg"
+      "path": "/assets/splicing/pattern-feng.jpeg"
     },
     {
       "id": "SPL-002",
-      "name": "拼接纹样 2",
-      "file": "拼接图2.jpeg",
+      "name": "台台虎织片",
+      "file": "pattern-hu.jpeg",
       "group": "splicing",
-      "path": "/assets/splicing/%E6%8B%BC%E6%8E%A5%E5%9B%BE2.jpeg"
+      "path": "/assets/splicing/pattern-hu.jpeg"
     },
     {
       "id": "SPL-003",
-      "name": "拼接纹样 3",
-      "file": "拼接图3.jpeg",
+      "name": "阳雀花织片",
+      "file": "pattern-que.jpeg",
       "group": "splicing",
-      "path": "/assets/splicing/%E6%8B%BC%E6%8E%A5%E5%9B%BE3.jpeg"
+      "path": "/assets/splicing/pattern-que.jpeg"
     },
     {
       "id": "SPL-004",

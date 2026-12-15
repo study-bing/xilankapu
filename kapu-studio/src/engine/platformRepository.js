@@ -246,6 +246,42 @@ function upgradeSpatial(db) {
   return true
 }
 
+/** v2：给模板补织物面四角（旧数据也升级），并把香囊底板换成空白坯布图。 */
+function upgradeProduct(db) {
+  if ((db.meta?.productVersion || 0) >= 4) return false
+  const seed = buildSeedDb()
+  const map = new Map((seed.product.templates || []).map((item) => [item.id, item]))
+  for (const tpl of db.product?.templates || []) {
+    const src = map.get(tpl.id)
+    if (!src) continue
+    if (!tpl.quad && src.quad) tpl.quad = src.quad
+    if (tpl.id === 'TPL-001') {
+      tpl.image = src.image
+      tpl.region = src.region
+      tpl.anchor = src.anchor
+      tpl.surfaceSize = src.surfaceSize
+      tpl.accessoryAnchors = src.accessoryAnchors
+      tpl.defaultLayerWidthPct = src.defaultLayerWidthPct
+    }
+  }
+  // 残片素材换成新织片图
+  const scrapMap = new Map((seed.product.scraps || []).map((item) => [item.id, item]))
+  for (const scrap of db.product?.scraps || []) {
+    if (!['SCR-001', 'SCR-002', 'SCR-003'].includes(scrap.id)) continue
+    const src = scrapMap.get(scrap.id)
+    if (src) scrap.image = src.image
+  }
+  // 商品封面与底图保持一致
+  const skuMap = new Map((seed.product.skus || []).map((item) => [item.id, item]))
+  for (const sku of db.product?.skus || []) {
+    const src = skuMap.get(sku.id)
+    if (src && sku.id === 'SKU-001') sku.cover = src.cover
+  }
+  db.meta = db.meta || {}
+  db.meta.productVersion = 4
+  return true
+}
+
 export function ensureDb() {
   if (memory) return memory
   const box = storage()
@@ -254,7 +290,7 @@ export function ensureDb() {
       const parsed = parse(box.getItem(KEY))
       if (parsed) {
         memory = parsed
-        if (upgradeSpatial(memory)) {
+        if (upgradeSpatial(memory) | upgradeProduct(memory)) {
           try {
             commit(memory)
           } catch (error) {
@@ -270,6 +306,7 @@ export function ensureDb() {
         if (rescued) {
           memory = rescued
           upgradeSpatial(memory)
+          upgradeProduct(memory)
           commit(memory)
           return memory
         }

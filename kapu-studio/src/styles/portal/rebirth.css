@@ -73,13 +73,25 @@
   from { clip-path: inset(0 0 100% 0); opacity: 0.55; }
   to { clip-path: inset(0 0 0 0); opacity: 1; }
 }
-.stage-card { width: min(920px, 100%); }
-.stage-card h1 { font-family: var(--p-serif); font-weight: 600; letter-spacing: 0.08em; font-size: clamp(32px, 5vw, 56px); margin: 0; }
+.stage-card { width: min(920px, 100%); text-align: center; }
+.rebirth-hero {
+  display: block;
+  width: 100%;
+  height: min(42vh, 380px);
+  object-fit: cover;
+  border-radius: 14px;
+  background: #f7f3ec;
+  box-shadow: 0 30px 60px -40px rgba(0, 0, 0, 0.9);
+}
+.stage-card h1 { margin-top: 18px; }
+.stage-card p { margin: 10px 0 0; }
+.stage-card h1 { font-family: var(--p-serif); font-weight: 600; letter-spacing: 0.08em; font-size: clamp(28px, 3.6vw, 46px); margin: 0; }
 .stage-card p { color: rgba(246,242,235,0.78); line-height: 1.8; }
-.rebirth-phone { width: min(430px, 100%); margin: 0 auto; }
+.rebirth-phone { width: min(560px, 100%); margin: 0 auto; }
 .poster-sheet { background: var(--p-bg); color: var(--p-text); border-radius: 16px; padding: 16px; }
 .poster-sheet img { width: 100%; border-radius: 8px; }
 
 @media (max-width: 720px) {
   .stage-dark, .stage-light { align-items: flex-start; padding: 12px 12px 96px; }
+  .rebirth-hero { height: 34vh; }
 }

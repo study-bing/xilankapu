@@ -171,16 +171,24 @@ export function buildSeedDb() {
       id: 'TPL-001',
       name: '香囊挂饰底板',
       productType: '挂饰',
-      image: named('香囊 1'),
+      image: '/assets/products/香囊白坯.jpeg',
       allowedGrades: ['A', 'B', 'C'],
-      region: { x: 30, y: 24, width: 40, height: 46 },
-      anchor: { x: 50, y: 46 },
-      defaultLayerWidthPct: 28,
-      scale: { min: 0.55, max: 1.45, default: 1 },
-      rotation: { min: -30, max: 30, default: 0 },
+      region: { x: 30, y: 26, width: 38, height: 38 },
+      // 织物面四角（图片百分比，顺时针：上 → 右 → 下 → 左）。织片按这个面铺开，才不会像贴纸。
+      quad: [
+        { x: 48.5, y: 27.1 },
+        { x: 67.4, y: 45.9 },
+        { x: 48.8, y: 63.5 },
+        { x: 30.5, y: 42.0 }
+      ],
+      anchor: { x: 48.8, y: 45 },
+      defaultLayerWidthPct: 22,
+      surfaceSize: { w: 0.56, h: 0.56 },
+      scale: { min: 0.55, max: 1.35, default: 1 },
+      rotation: { min: -28, max: 28, default: 0 },
       accessoryAnchors: [
-        { accessoryId: 'ACC-002', x: 50, y: 18, widthPct: 14 },
-        { accessoryId: 'ACC-008', x: 34, y: 30, widthPct: 10, second: { x: 66, y: 30 } }
+        { accessoryId: 'ACC-002', x: 57.5, y: 21, widthPct: 6.4 },
+        { accessoryId: 'ACC-008', x: 26, y: 58, widthPct: 6, second: { x: 32, y: 66 } }
       ],
       enabled: true
     },
@@ -191,6 +199,12 @@ export function buildSeedDb() {
       image: pathOf('SPL-009'),
       allowedGrades: ['A', 'B', 'C'],
       region: { x: 18, y: 18, width: 64, height: 64 },
+      quad: [
+        { x: 20, y: 20 },
+        { x: 80, y: 20 },
+        { x: 80, y: 80 },
+        { x: 20, y: 80 }
+      ],
       anchor: { x: 50, y: 50 },
       defaultLayerWidthPct: 42,
       scale: { min: 0.5, max: 1.5, default: 1 },
@@ -205,6 +219,12 @@ export function buildSeedDb() {
       image: named('手机包'),
       allowedGrades: ['A', 'B', 'C'],
       region: { x: 28, y: 30, width: 44, height: 40 },
+      quad: [
+        { x: 30, y: 32 },
+        { x: 70, y: 32 },
+        { x: 70, y: 68 },
+        { x: 30, y: 68 }
+      ],
       anchor: { x: 50, y: 50 },
       defaultLayerWidthPct: 34,
       scale: { min: 0.5, max: 1.4, default: 1 },
@@ -219,6 +239,12 @@ export function buildSeedDb() {
       image: pathOf('SPL-012'),
       allowedGrades: ['B', 'C'],
       region: { x: 12, y: 14, width: 76, height: 72 },
+      quad: [
+        { x: 14, y: 16 },
+        { x: 86, y: 16 },
+        { x: 86, y: 84 },
+        { x: 14, y: 84 }
+      ],
       anchor: { x: 50, y: 50 },
       defaultLayerWidthPct: 36,
       scale: { min: 0.45, max: 1.6, default: 1 },
@@ -321,7 +347,7 @@ export function buildSeedDb() {
       id: 'SKU-001',
       name: '西兰香囊挂饰',
       productType: '挂饰',
-      cover: named('香囊 1'),
+      cover: '/assets/products/香囊白坯.jpeg',
       description: '以香囊为底板，把一块 A 级织片缝在正面。可加挂扣，也可再钉一到两片织金装饰。',
       templateId: 'TPL-001',
       comboIds: ['BOM-001'],

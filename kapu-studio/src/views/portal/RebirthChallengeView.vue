@@ -175,7 +175,7 @@ onBeforeUnmount(() => {
     </div>
     <div class="rebirth-phone">
       <div v-if="state.step === 1" class="stage-card">
-        <AssetImage v-if="rebirth.opening?.background" :src="rebirth.opening.background" alt="" style="width: 100%; height: auto; border-radius: 12px; max-height: 70vh; object-fit: contain; background: #f7f3ec" />
+        <AssetImage v-if="rebirth.opening?.background" class="rebirth-hero" :src="rebirth.opening.background" alt="" />
         <h1>{{ rebirth.opening?.title }}</h1>
         <p>{{ rebirth.opening?.body }}</p>
         <button class="p-btn p-btn-accent" type="button" @click="drawOne(false)">{{ rebirth.opening?.button || '去看残片' }}</button>
@@ -186,7 +186,7 @@ onBeforeUnmount(() => {
         <div class="flip-scene" :class="{ on: faceUp }">
           <div class="flip-card">
             <div class="flip-face flip-front">
-              <AssetImage :src="fragment.image" :alt="fragment.id" style="width: 100%; height: auto; border-radius: 12px; max-height: 70vh; object-fit: contain; background: #f7f3ec" />
+              <AssetImage class="rebirth-hero" :src="fragment.image" :alt="fragment.id" />
             </div>
             <div class="flip-face flip-back">织锦残片</div>
           </div>

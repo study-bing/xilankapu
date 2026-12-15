@@ -20,7 +20,7 @@ const items = computed(() =>
     <p class="lead">{{ section?.intro }}</p>
     <div class="weave-rule" />
     <div class="timeline">
-      <article v-for="item in items" :key="item.id" class="tl-item" :class="{ milestone: item.milestone }">
+      <article v-for="item in items" :key="item.id" class="tl-item">
         <button type="button" style="padding: 0; border: 0; background: none" @click="active = item">
           <AssetImage :src="item.image" :alt="item.title" />
         </button>
