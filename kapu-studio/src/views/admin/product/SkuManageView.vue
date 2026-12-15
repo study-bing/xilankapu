@@ -6,13 +6,19 @@ import AdminDrawer from '../../../components/admin/AdminDrawer.vue'
 import RefBlock from '../../../components/admin/RefBlock.vue'
 import { useProductStore } from '../../../stores/productStore.js'
 import { useToast } from '../../../utils/toast.js'
+import UiBadge from '../../../components/ui/UiBadge.vue'
 import UiButton from '../../../components/ui/UiButton.vue'
+import UiChipGroup from '../../../components/ui/UiChipGroup.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import UiInput from '../../../components/ui/UiInput.vue'
+import UiSwitch from '../../../components/ui/UiSwitch.vue'
 
 const store = useProductStore()
 const toast = useToast()
 const editing = ref(null)
 const blocked = ref([])
+
+const salesText = { reserve: '预约定制', link: '购买外链', both: '预约与外链' }
 
 function blank() {
   return {
@@ -29,13 +35,6 @@ function blank() {
     showPrice: true,
     sort: 10
   }
-}
-
-function toggleCombo(id) {
-  const set = new Set(editing.value.comboIds)
-  if (set.has(id)) set.delete(id)
-  else set.add(id)
-  editing.value.comboIds = [...set]
 }
 
 function save() {
@@ -60,54 +59,59 @@ function remove(row) {
     <div class="a-toolbar">
       <UiButton variant="primary" @click="editing = blank()">新增商品</UiButton>
     </div>
-    <div class="a-card">
+    <div class="a-card is-table">
       <table class="a-table">
-        <thead><tr><th></th><th>编号</th><th>名称</th><th>底板</th><th>销售方式</th><th>状态</th><th></th></tr></thead>
+        <thead>
+          <tr><th></th><th>编号</th><th>名称</th><th>底板</th><th>销售方式</th><th>状态</th><th class="a-col-actions">操作</th></tr>
+        </thead>
         <tbody>
           <tr v-for="row in store.product.skus || []" :key="row.id">
             <td><AssetImage :src="row.cover" alt="" class="thumb" /></td>
-            <td>{{ row.id }}</td>
+            <td class="num">{{ row.id }}</td>
             <td>{{ row.name }}</td>
             <td>{{ row.templateId }}</td>
-            <td>{{ row.salesMode === 'link' ? '外链' : row.salesMode === 'both' ? '预约与外链' : '预约定制' }}</td>
-            <td>{{ row.enabled ? '在售' : '停用' }}</td>
-            <td>
-              <UiButton size="sm" @click="editing = JSON.parse(JSON.stringify(row))">编辑</UiButton>
-              <UiButton size="sm" variant="danger" @click="remove(row)">删除</UiButton>
+            <td><UiBadge tone="primary">{{ salesText[row.salesMode] || '预约定制' }}</UiBadge></td>
+            <td><UiBadge :tone="row.enabled ? 'success' : 'neutral'" dot>{{ row.enabled ? '在售' : '停用' }}</UiBadge></td>
+            <td class="a-col-actions">
+              <div class="a-actions">
+                <UiButton size="sm" @click="editing = JSON.parse(JSON.stringify(row))">编辑</UiButton>
+                <UiButton size="sm" variant="danger" @click="remove(row)">删除</UiButton>
+              </div>
             </td>
           </tr>
         </tbody>
       </table>
+      <p v-if="!(store.product.skus || []).length" class="a-empty">还没有商品，点右上角「新增商品」开始</p>
     </div>
-    <AdminDrawer :open="!!editing" title="商品" @close="editing = null" @save="save">
+
+    <AdminDrawer :open="!!editing" title="商品" subtitle="成品图、底板与售卖方式" @close="editing = null" @save="save">
       <template v-if="editing">
+        <p class="a-subhead">展示</p>
         <AssetUploader v-model="editing.cover" label="成品图" />
-        <div class="field"><label>名称</label><UiInput v-model="editing.name" /></div>
-        <div class="field"><label>说明</label><UiInput kind="textarea" v-model="editing.description" /></div>
-        <div class="field">
-          <label>底板</label>
+        <UiField label="名称" required><UiInput v-model="editing.name" /></UiField>
+        <UiField label="说明"><UiInput kind="textarea" v-model="editing.description" /></UiField>
+        <p class="a-subhead">结构与组合</p>
+        <UiField label="底板" required hint="决定拼贴区域与配件锚点">
           <UiInput kind="select" v-model="editing.templateId">
             <option v-for="item in store.product.templates" :key="item.id" :value="item.id">{{ item.name }}</option>
           </UiInput>
-        </div>
-        <div class="field">
-          <label>绑定组合</label>
-          <label v-for="item in store.product.combos" :key="item.id" class="chip" style="margin: 4px">
-            <input type="checkbox" :checked="editing.comboIds.includes(item.id)" @change="toggleCombo(item.id)" />
-            {{ item.name }}
-          </label>
-        </div>
-        <div class="field">
-          <label>销售方式</label>
+        </UiField>
+        <UiField label="绑定组合" hint="顾客可在这些方案之间选择">
+          <UiChipGroup v-model="editing.comboIds" :options="(store.product.combos || []).map((item) => ({ value: item.id, label: item.name }))" />
+        </UiField>
+        <p class="a-subhead">售卖</p>
+        <UiField label="销售方式">
           <UiInput kind="select" v-model="editing.salesMode">
             <option value="reserve">预约定制</option>
             <option value="link">购买外链</option>
             <option value="both">预约与外链</option>
           </UiInput>
-        </div>
-        <div class="field"><label>购买链接</label><UiInput v-model="editing.purchaseUrl" /></div>
-        <label class="chip"><input v-model="editing.showPrice" type="checkbox" /> 公开展示售价</label>
-        <label class="chip"><input v-model="editing.enabled" type="checkbox" /> 启用</label>
+        </UiField>
+        <UiField v-if="editing.salesMode !== 'reserve'" label="购买链接" hint="外链需带 https://">
+          <UiInput v-model="editing.purchaseUrl" placeholder="https://" />
+        </UiField>
+        <UiSwitch v-model="editing.showPrice" label="公开展示售价" hint="关闭后前台只显示「询价」" />
+        <UiSwitch v-model="editing.enabled" label="上架商品" hint="关闭后前台商品柜不出现" />
       </template>
     </AdminDrawer>
     <RefBlock :refs="blocked" @close="blocked = []" />

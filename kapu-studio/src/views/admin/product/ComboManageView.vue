@@ -6,8 +6,11 @@ import { assessCombo } from '../../../engine/costEngine.js'
 import { useProductStore } from '../../../stores/productStore.js'
 import { yuan } from '../../../utils/format.js'
 import { useToast } from '../../../utils/toast.js'
+import UiBadge from '../../../components/ui/UiBadge.vue'
 import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import UiInput from '../../../components/ui/UiInput.vue'
+import UiSwitch from '../../../components/ui/UiSwitch.vue'
 
 const store = useProductStore()
 const toast = useToast()
@@ -21,6 +24,13 @@ const live = computed(() => {
   } catch {
     return null
   }
+})
+
+const marginTone = computed(() => {
+  const margin = Number(live.value?.margin ?? 0)
+  if (margin >= 40) return 'success'
+  if (margin >= 25) return 'warn'
+  return 'danger'
 })
 
 function blank() {
@@ -41,6 +51,10 @@ function blank() {
     fixedPrice: 0,
     enabled: true
   }
+}
+
+function materialOf(id) {
+  return editing.value.materials.find((row) => row.accessoryId === id)
 }
 
 function toggleMaterial(accessory) {
@@ -95,83 +109,164 @@ function exportCsv() {
       <UiButton variant="primary" @click="editing = blank()">新增组合</UiButton>
       <UiButton @click="exportCsv">导出核算表</UiButton>
     </div>
-    <div class="a-card">
+    <div class="a-card is-table">
       <table class="a-table">
         <thead>
-          <tr><th>编号</th><th>名称</th><th>等级</th><th>单盒成本</th><th>建议售价</th><th>模式</th><th>提示</th><th></th></tr>
+          <tr><th>编号</th><th>名称</th><th>等级</th><th>单盒成本</th><th>建议售价</th><th>毛利率</th><th>模式</th><th class="a-col-actions">操作</th></tr>
         </thead>
         <tbody>
           <tr v-for="row in store.product.combos || []" :key="row.id">
-            <td>{{ row.id }}</td>
+            <td class="num">{{ row.id }}</td>
             <td>{{ row.name }}</td>
-            <td>{{ row.grade }}</td>
-            <td>{{ yuan(row.pricing?.boxCost) }}</td>
-            <td>{{ yuan(row.pricing?.suggestedPrice) }}</td>
+            <td><UiBadge tone="primary">{{ row.grade }} 级</UiBadge></td>
+            <td class="num">{{ yuan(row.pricing?.boxCost) }}</td>
+            <td class="num">{{ yuan(row.pricing?.suggestedPrice) }}</td>
+            <td class="num">
+              <UiBadge :tone="Number(row.pricing?.margin || 0) >= 40 ? 'success' : Number(row.pricing?.margin || 0) >= 25 ? 'warn' : 'danger'">
+                {{ row.pricing?.margin }}%
+              </UiBadge>
+            </td>
             <td>{{ row.pricingMode === 'fixed' ? '固定售价' : '自动建议价' }}</td>
-            <td>{{ row.pricing?.warning }}</td>
-            <td>
-              <UiButton size="sm" @click="editing = JSON.parse(JSON.stringify(row))">编辑</UiButton>
-              <UiButton size="sm" variant="danger" @click="remove(row)">删除</UiButton>
+            <td class="a-col-actions">
+              <div class="a-actions">
+                <UiButton size="sm" @click="editing = JSON.parse(JSON.stringify(row))">编辑</UiButton>
+                <UiButton size="sm" variant="danger" @click="remove(row)">删除</UiButton>
+              </div>
             </td>
           </tr>
         </tbody>
       </table>
+      <p v-if="!(store.product.combos || []).length" class="a-empty">还没有组合方案，点右上角「新增组合」开始</p>
     </div>
-    <AdminDrawer :open="!!editing" title="组合方案" @close="editing = null" @save="save">
+
+    <AdminDrawer
+      :open="!!editing"
+      size="lg"
+      title="组合方案"
+      subtitle="配件清单、成本参数与实时试算"
+      hint="改任何成本项，底部核算会立刻重算"
+      @close="editing = null"
+      @save="save"
+    >
       <template v-if="editing">
-        <div class="field"><label>名称</label><UiInput v-model="editing.name" /></div>
-        <div class="grid-2">
-          <div class="field">
-            <label>底板</label>
+        <p class="a-subhead">基础信息</p>
+        <UiField label="方案名称" required><UiInput v-model="editing.name" /></UiField>
+        <div class="grid-3">
+          <UiField label="底板" required>
             <UiInput kind="select" v-model="editing.templateId">
               <option v-for="item in store.product.templates" :key="item.id" :value="item.id">{{ item.name }}</option>
             </UiInput>
-          </div>
-          <div class="field">
-            <label>等级</label>
+          </UiField>
+          <UiField label="等级">
             <UiInput kind="select" v-model="editing.grade"><option>A</option><option>B</option><option>C</option></UiInput>
-          </div>
+          </UiField>
+          <UiField label="产品类型"><UiInput v-model="editing.productType" /></UiField>
         </div>
-        <div class="field"><label>产品类型</label><UiInput v-model="editing.productType" /></div>
-        <div v-for="item in store.product.accessories" :key="item.id" class="field">
-          <label class="chip">
-            <input type="checkbox" :checked="editing.materials.some((row) => row.accessoryId === item.id)" @change="toggleMaterial(item)" />
-            {{ item.name }}
-          </label>
-          <div v-for="row in editing.materials.filter((mat) => mat.accessoryId === item.id)" :key="row.accessoryId" class="grid-2">
-            <label class="chip"><input v-model="row.required" type="checkbox" /> 必选</label>
-            <UiInput v-model.number="row.minQty" type="number" placeholder="最少" />
-            <UiInput v-model.number="row.maxQty" type="number" placeholder="最多" />
-            <UiInput v-model.number="row.defaultQty" type="number" placeholder="默认" />
+
+        <p class="a-subhead">配件清单</p>
+        <div class="mat-list">
+          <div
+            v-for="item in store.product.accessories || []"
+            :key="item.id"
+            class="mat-item"
+            :class="{ on: !!materialOf(item.id) }"
+          >
+            <label class="mat-head">
+              <input type="checkbox" :checked="!!materialOf(item.id)" @change="toggleMaterial(item)" />
+              <span class="mat-name">{{ item.name }}</span>
+              <span class="mat-price num">{{ yuan(item.purchasePrice) }}/{{ item.unit || '件' }}</span>
+            </label>
+            <div v-if="materialOf(item.id)" class="mat-qty">
+              <UiField label="最少"><UiInput v-model.number="materialOf(item.id).minQty" type="number" /></UiField>
+              <UiField label="最多"><UiInput v-model.number="materialOf(item.id).maxQty" type="number" /></UiField>
+              <UiField label="默认"><UiInput v-model.number="materialOf(item.id).defaultQty" type="number" /></UiField>
+              <UiSwitch v-model="materialOf(item.id).required" label="必选" />
+            </div>
           </div>
+          <p v-if="!(store.product.accessories || []).length" class="a-empty">还没有配件，先到「配件资产」里录入</p>
         </div>
+
+        <p class="a-subhead">成本参数</p>
+        <div class="grid-4">
+          <UiField label="残片成本（元）"><UiInput v-model.number="editing.scrapCost" type="number" step="0.01" /></UiField>
+          <UiField label="包装成本（元）"><UiInput v-model.number="editing.packagingCost" type="number" step="0.01" /></UiField>
+          <UiField label="其他固定费用（元）"><UiInput v-model.number="editing.otherFixedCost" type="number" step="0.01" /></UiField>
+          <UiField label="目标毛利率" hint="0.4 = 40%"><UiInput v-model.number="editing.targetMargin" type="number" step="0.01" /></UiField>
+        </div>
+
+        <p class="a-subhead">售价方式</p>
         <div class="grid-2">
-          <div class="field"><label>残片成本</label><UiInput v-model.number="editing.scrapCost" type="number" step="0.01" /></div>
-          <div class="field"><label>包装成本</label><UiInput v-model.number="editing.packagingCost" type="number" step="0.01" /></div>
-          <div class="field"><label>其他固定费用</label><UiInput v-model.number="editing.otherFixedCost" type="number" step="0.01" /></div>
-          <div class="field"><label>目标毛利率</label><UiInput v-model.number="editing.targetMargin" type="number" step="0.01" /></div>
+          <UiField label="定价模式">
+            <UiInput kind="select" v-model="editing.pricingMode">
+              <option value="auto">自动建议价</option>
+              <option value="fixed">固定售价</option>
+            </UiInput>
+          </UiField>
+          <UiField v-if="editing.pricingMode === 'fixed'" label="固定售价（元）">
+            <UiInput v-model.number="editing.fixedPrice" type="number" step="0.01" />
+          </UiField>
         </div>
-        <div class="field">
-          <label>售价方式</label>
-          <UiInput kind="select" v-model="editing.pricingMode">
-            <option value="auto">自动建议价</option>
-            <option value="fixed">固定售价</option>
-          </UiInput>
-        </div>
-        <div v-if="editing.pricingMode === 'fixed'" class="field">
-          <label>固定售价</label>
-          <UiInput v-model.number="editing.fixedPrice" type="number" step="0.01" />
-        </div>
-        <div v-if="live" class="a-card is-inner">
-          <div>配件成本 {{ yuan(live.accessoryCost) }}</div>
-          <div>单盒成本 {{ yuan(live.boxCost) }}</div>
-          <div>建议售价 {{ yuan(live.suggestedPrice) }}</div>
-          <div>毛利率 {{ live.margin }}%</div>
-          <div v-if="live.warning" class="warn" style="margin-top: 8px">{{ live.warning }}</div>
-        </div>
-        <label class="chip"><input v-model="editing.enabled" type="checkbox" /> 启用</label>
+
+        <template v-if="live">
+          <p class="a-subhead">实时核算</p>
+          <div class="metrics">
+            <div class="metric">
+              <span>配件成本</span>
+              <b class="num">{{ yuan(live.accessoryCost) }}</b>
+            </div>
+            <div class="metric">
+              <span>单盒成本</span>
+              <b class="num">{{ yuan(live.boxCost) }}</b>
+            </div>
+            <div class="metric">
+              <span>建议售价</span>
+              <b class="num">{{ yuan(live.suggestedPrice) }}</b>
+            </div>
+            <div class="metric">
+              <span>毛利率</span>
+              <b class="num"><UiBadge :tone="marginTone">{{ live.margin }}%</UiBadge></b>
+            </div>
+          </div>
+          <p v-if="live.warning" class="warn">{{ live.warning }}</p>
+        </template>
+
+        <p class="a-subhead">状态</p>
+        <UiSwitch v-model="editing.enabled" label="启用方案" hint="关闭后前台不可选该组合" />
       </template>
     </AdminDrawer>
     <RefBlock :refs="blocked" @close="blocked = []" />
   </div>
 </template>
+
+<style scoped>
+.mat-list { display: grid; gap: 8px; }
+.mat-item {
+  border: 1px solid var(--ui-border);
+  border-radius: 10px;
+  background: var(--ui-surface);
+  padding: 10px 12px;
+  display: grid;
+  gap: 10px;
+}
+.mat-item.on { border-color: color-mix(in srgb, var(--ui-primary) 38%, transparent); background: var(--ui-primary-soft); }
+.mat-head { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.mat-name { flex: 1; font-size: 13px; color: var(--ui-text); }
+.mat-price { font-size: 12px; color: var(--ui-text-3); }
+.mat-qty { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 10px; align-items: end; }
+.mat-qty :deep(.ui-switch-row) { padding-bottom: 8px; }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.metric {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-surface-2);
+}
+.metric span { font-size: 11.5px; color: var(--ui-text-3); }
+.metric b { font-size: 17px; font-weight: 650; color: var(--ui-text); }
+@media (max-width: 860px) {
+  .mat-qty { grid-template-columns: 1fr 1fr; }
+  .metrics { grid-template-columns: 1fr 1fr; }
+}
+</style>

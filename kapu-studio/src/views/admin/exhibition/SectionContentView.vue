@@ -1,36 +1,50 @@
 <script setup>
 import { ref, watch } from 'vue'
+import { ArrowDown, ArrowUp, Trash2 } from 'lucide-vue-next'
 import AssetImage from '../../../components/AssetImage.vue'
 import AssetUploader from '../../../components/AssetUploader.vue'
+import AdminSection from '../../../components/admin/AdminSection.vue'
+import AdminStickyBar from '../../../components/admin/AdminStickyBar.vue'
 import { useExhibitionStore } from '../../../stores/exhibitionStore.js'
 import { useToast } from '../../../utils/toast.js'
 import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import UiInput from '../../../components/ui/UiInput.vue'
+import UiSwitch from '../../../components/ui/UiSwitch.vue'
 
 const exhibition = useExhibitionStore()
 const toast = useToast()
 const tab = ref('intro')
 const form = ref(null)
+const saved = ref('')
 
-watch(
-  () => exhibition.exhibition.craft,
-  () => {
-    const next = JSON.parse(
-      JSON.stringify({
-        sections: exhibition.exhibition.sections,
-        historyItems: exhibition.exhibition.historyItems,
-        craft: exhibition.exhibition.craft,
-        map: exhibition.exhibition.map || { image: '', width: 1920, height: 1080, spots: [] }
-      })
-    )
-    for (const section of next.sections || []) {
-      section.scene = section.scene || { image: '', width: 1920, height: 1080 }
-      section.hotspots = section.hotspots || []
-    }
-    form.value = next
-  },
-  { immediate: true }
-)
+const tabs = [
+  ['intro', '导语'],
+  ['history', '历史'],
+  ['craft', '技艺步骤'],
+  ['loom', '织机热点'],
+  ['compare', '手工与机织'],
+  ['video', '视频'],
+  ['space', '空间与热区']
+]
+
+function load() {
+  const next = JSON.parse(
+    JSON.stringify({
+      sections: exhibition.exhibition.sections,
+      historyItems: exhibition.exhibition.historyItems,
+      craft: exhibition.exhibition.craft,
+      map: exhibition.exhibition.map || { image: '', width: 1920, height: 1080, spots: [] }
+    })
+  )
+  for (const section of next.sections || []) {
+    section.scene = section.scene || { image: '', width: 1920, height: 1080 }
+    section.hotspots = section.hotspots || []
+  }
+  form.value = next
+}
+
+watch(() => exhibition.exhibition.craft, load, { immediate: true })
 
 function moveHistory(index, delta) {
   const list = form.value.historyItems
@@ -77,60 +91,83 @@ function save() {
     draft.craft = form.value.craft
     draft.map = form.value.map
   })
+  saved.value = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
   toast.success('展区内容已保存')
+}
+
+function reset() {
+  load()
+  toast.success('已恢复为上次保存的内容')
 }
 </script>
 
 <template>
-  <div v-if="form">
-    <div class="tabs">
-      <UiButton size="sm" :class="{ on: tab === 'intro' }" @click="tab = 'intro'">导语</UiButton>
-      <UiButton size="sm" :class="{ on: tab === 'history' }" @click="tab = 'history'">历史</UiButton>
-      <UiButton size="sm" :class="{ on: tab === 'craft' }" @click="tab = 'craft'">技艺步骤</UiButton>
-      <UiButton size="sm" :class="{ on: tab === 'loom' }" @click="tab = 'loom'">织机热点</UiButton>
-      <UiButton size="sm" :class="{ on: tab === 'compare' }" @click="tab = 'compare'">手工与机织</UiButton>
-      <UiButton size="sm" :class="{ on: tab === 'video' }" @click="tab = 'video'">视频</UiButton>
-      <UiButton size="sm" :class="{ on: tab === 'space' }" @click="tab = 'space'">空间与热区</UiButton>
+  <div v-if="form" class="a-form-page">
+    <div class="a-seg" role="tablist">
+      <button
+        v-for="[key, label] in tabs"
+        :key="key"
+        type="button"
+        role="tab"
+        :aria-selected="tab === key"
+        :class="{ on: tab === key }"
+        @click="tab = key"
+      >
+        {{ label }}
+      </button>
     </div>
-    <div class="a-card is-form" style="display: grid; gap: 12px">
-      <template v-if="tab === 'intro'">
-        <div v-for="item in form.sections" :key="item.id" class="field">
-          <label>{{ item.title }}</label>
+
+    <div class="a-stack">
+      <AdminSection v-if="tab === 'intro'" title="展区导语" description="五区开场文案与技艺总述">
+        <UiField v-for="item in form.sections" :key="item.id" :label="item.title">
           <UiInput kind="textarea" v-model="item.intro" />
-        </div>
-        <div class="field"><label>技艺总述</label><UiInput kind="textarea" v-model="form.craft.intro" /></div>
-      </template>
-      <template v-else-if="tab === 'history'">
-        <div v-for="(item, index) in form.historyItems" :key="item.id" class="a-card is-inner" style="display: grid; gap: 8px">
-          <div class="pagerow">
-            <strong>{{ item.id }}</strong>
-            <UiButton size="sm" @click="moveHistory(index, -1)">上移</UiButton>
-            <UiButton size="sm" @click="moveHistory(index, 1)">下移</UiButton>
-            <label class="chip"><input v-model="item.milestone" type="checkbox" /> 2006 非遗节点</label>
-            <label class="chip"><input v-model="item.enabled" type="checkbox" /> 启用</label>
+        </UiField>
+        <UiField label="技艺总述" hint="技艺档案页顶部的一段总结">
+          <UiInput kind="textarea" v-model="form.craft.intro" />
+        </UiField>
+      </AdminSection>
+
+      <AdminSection v-else-if="tab === 'history'" title="历史时间轴" description="上下移动即调整前台时间顺序">
+        <div v-for="(item, index) in form.historyItems" :key="item.id" class="a-card is-inner">
+          <div class="item-head">
+            <strong class="num">{{ item.id }}</strong>
+            <div class="item-ops">
+              <button type="button" class="icon-btn" title="上移" :disabled="index === 0" @click="moveHistory(index, -1)">
+                <ArrowUp :size="15" />
+              </button>
+              <button type="button" class="icon-btn" title="下移" :disabled="index === form.historyItems.length - 1" @click="moveHistory(index, 1)">
+                <ArrowDown :size="15" />
+              </button>
+            </div>
+            <UiSwitch v-model="item.milestone" label="2006 非遗节点" />
+            <UiSwitch v-model="item.enabled" label="启用" />
           </div>
-          <AssetUploader v-model="item.image" label="图片" />
-          <UiInput v-model="item.title" placeholder="标题" />
-          <UiInput v-model="item.year" placeholder="年份，可留空" />
-          <UiInput kind="textarea" v-model="item.body" />
+          <AssetUploader v-model="item.image" label="配图" />
+          <div class="grid-2">
+            <UiField label="标题"><UiInput v-model="item.title" /></UiField>
+            <UiField label="年份" hint="可留空"><UiInput v-model="item.year" /></UiField>
+          </div>
+          <UiField label="正文"><UiInput kind="textarea" v-model="item.body" /></UiField>
         </div>
-      </template>
-      <template v-else-if="tab === 'craft'">
-        <div v-for="topic in form.craft.topics" :key="topic.id" class="field">
-          <label>{{ topic.title }}</label>
-          <UiInput kind="textarea" v-model="topic.intro" />
+      </AdminSection>
+
+      <AdminSection v-else-if="tab === 'craft'" title="技艺步骤" description="每个主题下按顺序排步骤">
+        <div v-for="topic in form.craft.topics" :key="topic.id" class="a-card is-inner">
+          <UiField :label="topic.title"><UiInput kind="textarea" v-model="topic.intro" /></UiField>
           <div v-for="(step, index) in topic.steps" :key="index" class="grid-2">
-            <UiInput v-model="step.title" />
-            <UiInput v-model="step.body" />
+            <UiField :label="`步骤 ${index + 1} 标题`"><UiInput v-model="step.title" /></UiField>
+            <UiField label="步骤说明"><UiInput v-model="step.body" /></UiField>
           </div>
-          <UiButton size="sm" @click="topic.steps.push({ title: '新步骤', body: '' })">添加步骤</UiButton>
+          <div>
+            <UiButton size="sm" @click="topic.steps.push({ title: '新步骤', body: '' })">添加步骤</UiButton>
+          </div>
         </div>
-      </template>
-      <template v-else-if="tab === 'loom'">
+      </AdminSection>
+
+      <AdminSection v-else-if="tab === 'loom'" title="织机热点" description="点击织机图添加可点部位">
         <AssetUploader v-model="form.craft.loom.image" label="织机图" />
-        <p>点击图片添加热点</p>
         <div class="region-stage" @click="addHotspot">
-          <AssetImage :src="form.craft.loom.image" alt="" style="width: 100%; height: auto" />
+          <AssetImage :src="form.craft.loom.image" alt="" />
           <button
             v-for="spot in form.craft.loom.hotspots"
             :key="spot.id"
@@ -140,36 +177,54 @@ function save() {
             @click.stop
           />
         </div>
-        <div v-for="(spot, index) in form.craft.loom.hotspots" :key="spot.id" class="grid-2">
-          <UiInput v-model="spot.title" />
-          <UiInput v-model="spot.body" />
-          <UiButton size="sm" @click="form.craft.loom.hotspots.splice(index, 1)">删除热点</UiButton>
-        </div>
-      </template>
-      <template v-else-if="tab === 'compare'">
-        <AssetUploader v-model="form.craft.compare.handImage" label="手工图" />
-        <UiInput v-model="form.craft.compare.handTitle" />
-        <UiInput kind="textarea" v-model="form.craft.compare.handBody" />
-        <AssetUploader v-model="form.craft.compare.machineImage" label="机织图" />
-        <UiInput v-model="form.craft.compare.machineTitle" />
-        <UiInput kind="textarea" v-model="form.craft.compare.machineBody" />
-      </template>
-      <template v-else-if="tab === 'video'">
-        <label class="chip"><input v-model="form.craft.video.enabled" type="checkbox" /> 启用视频</label>
-        <AssetUploader v-model="form.craft.video.src" accept="video/*,image/*" label="视频" />
-        <AssetUploader v-model="form.craft.video.poster" label="封面" />
-        <UiInput v-model="form.craft.video.caption" placeholder="说明" />
-      </template>
-      <template v-else-if="tab === 'space'">
-        <AssetUploader v-model="form.map.image" label="鸟瞰总览图" />
-        <div v-for="section in form.sections" :key="section.id" class="a-card is-inner" style="display: grid; gap: 8px">
-          <strong>{{ section.numeral }} · {{ section.plaque || section.title }}</strong>
+        <div v-for="(spot, index) in form.craft.loom.hotspots" :key="spot.id" class="a-card is-inner">
+          <div class="item-head">
+            <strong>热点 {{ index + 1 }}</strong>
+            <button type="button" class="icon-btn" title="删除热点" @click="form.craft.loom.hotspots.splice(index, 1)">
+              <Trash2 :size="14" />
+            </button>
+          </div>
           <div class="grid-2">
-            <UiInput v-model="section.navLabel" placeholder="导航短名" />
-            <UiInput v-model="section.plaque" placeholder="牌匾" />
+            <UiField label="部位名称"><UiInput v-model="spot.title" /></UiField>
+            <UiField label="说明"><UiInput v-model="spot.body" /></UiField>
+          </div>
+        </div>
+      </AdminSection>
+
+      <AdminSection v-else-if="tab === 'compare'" title="手工与机织" description="左右两栏对比内容">
+        <div class="grid-2 compare-grid">
+          <div class="a-card is-inner">
+            <AssetUploader v-model="form.craft.compare.handImage" label="手工图" />
+            <UiField label="手工标题"><UiInput v-model="form.craft.compare.handTitle" /></UiField>
+            <UiField label="手工说明"><UiInput kind="textarea" v-model="form.craft.compare.handBody" /></UiField>
+          </div>
+          <div class="a-card is-inner">
+            <AssetUploader v-model="form.craft.compare.machineImage" label="机织图" />
+            <UiField label="机织标题"><UiInput v-model="form.craft.compare.machineTitle" /></UiField>
+            <UiField label="机织说明"><UiInput kind="textarea" v-model="form.craft.compare.machineBody" /></UiField>
+          </div>
+        </div>
+      </AdminSection>
+
+      <AdminSection v-else-if="tab === 'video'" title="视频" description="技艺纪录片或循环短片">
+        <UiSwitch v-model="form.craft.video.enabled" label="启用视频" hint="关闭后前台不出现视频位" />
+        <div class="grid-2">
+          <AssetUploader v-model="form.craft.video.src" accept="video/*,image/*" label="视频文件" />
+          <AssetUploader v-model="form.craft.video.poster" label="封面" />
+        </div>
+        <UiField label="视频说明"><UiInput v-model="form.craft.video.caption" /></UiField>
+      </AdminSection>
+
+      <AdminSection v-else-if="tab === 'space'" title="空间与热区" description="鸟瞰图与各展区热区坐标">
+        <AssetUploader v-model="form.map.image" label="鸟瞰总览图" />
+        <div v-for="section in form.sections" :key="section.id" class="a-card is-inner">
+          <strong class="section-title">{{ section.numeral }} · {{ section.plaque || section.title }}</strong>
+          <div class="grid-2">
+            <UiField label="导航短名"><UiInput v-model="section.navLabel" /></UiField>
+            <UiField label="牌匾"><UiInput v-model="section.plaque" /></UiField>
           </div>
           <AssetUploader v-model="section.scene.image" label="空间背景" />
-          <p>点击画面放置热区。热区位置相对整张空间图。</p>
+          <p class="tip">点击画面放置热区，坐标相对整张空间图</p>
           <div class="region-stage scene-fit" @click="addSceneSpot(section, $event)">
             <AssetImage :src="section.scene.image" alt="" />
             <span
@@ -179,25 +234,72 @@ function save() {
               :style="{ left: spot.x + '%', top: spot.y + '%', width: spot.w + '%', height: spot.h + '%' }"
             />
           </div>
-          <div v-for="(spot, index) in section.hotspots" :key="spot.id" class="grid-2">
-            <UiInput v-model="spot.label" placeholder="铭牌" />
-            <UiInput kind="select" v-model="spot.panel">
-              <option value="history">历史档案</option>
-              <option value="craft">技艺档案</option>
-              <option value="patterns">纹样档案</option>
-              <option value="products">商品展柜</option>
-              <option value="interactive">互动礼遇</option>
-            </UiInput>
-            <UiInput v-model="spot.to" placeholder="直达路径，留空则打开档案" />
-            <UiInput v-model.number="spot.x" type="number" />
-            <UiInput v-model.number="spot.y" type="number" />
-            <UiInput v-model.number="spot.w" type="number" />
-            <UiInput v-model.number="spot.h" type="number" />
-            <UiButton size="sm" @click="section.hotspots.splice(index, 1)">删除热区</UiButton>
+          <div v-for="(spot, index) in section.hotspots" :key="spot.id" class="a-card is-inner spot-card">
+            <div class="item-head">
+              <strong>热区 {{ index + 1 }}</strong>
+              <button type="button" class="icon-btn" title="删除热区" @click="section.hotspots.splice(index, 1)">
+                <Trash2 :size="14" />
+              </button>
+            </div>
+            <div class="grid-2">
+              <UiField label="铭牌"><UiInput v-model="spot.label" /></UiField>
+              <UiField label="打开面板">
+                <UiInput kind="select" v-model="spot.panel">
+                  <option value="history">历史档案</option>
+                  <option value="craft">技艺档案</option>
+                  <option value="patterns">纹样档案</option>
+                  <option value="products">商品展柜</option>
+                  <option value="interactive">互动礼遇</option>
+                </UiInput>
+              </UiField>
+            </div>
+            <UiField label="直达路径" hint="留空则打开上面选择的面板"><UiInput v-model="spot.to" placeholder="/hall/..." /></UiField>
+            <div class="grid-4">
+              <UiField label="X%"><UiInput v-model.number="spot.x" type="number" /></UiField>
+              <UiField label="Y%"><UiInput v-model.number="spot.y" type="number" /></UiField>
+              <UiField label="宽%"><UiInput v-model.number="spot.w" type="number" /></UiField>
+              <UiField label="高%"><UiInput v-model.number="spot.h" type="number" /></UiField>
+            </div>
           </div>
         </div>
-      </template>
-      <UiButton size="sm" variant="primary" @click="save">保存</UiButton>
+      </AdminSection>
+
+      <AdminStickyBar :hint="saved ? `上次保存：${saved}，切换标签不会丢失未保存修改` : '当前标签的修改会一并保存'">
+        <UiButton @click="reset">重置</UiButton>
+        <UiButton variant="primary" @click="save">保存展区内容</UiButton>
+      </AdminStickyBar>
     </div>
   </div>
 </template>
+
+<style scoped>
+.item-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.item-head strong { font-size: 13px; color: var(--ui-text-2); margin-right: auto; }
+.item-ops { display: inline-flex; gap: 4px; }
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  color: var(--ui-text-3);
+}
+.icon-btn:hover:not(:disabled) { background: var(--ui-surface); color: var(--ui-text); }
+.icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.hotspot {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  border: 2px solid var(--ui-surface);
+  background: var(--ui-primary);
+  box-shadow: 0 0 0 1px var(--ui-primary);
+  cursor: pointer;
+}
+.tip { margin: 0; font-size: 12px; color: var(--ui-text-3); }
+.section-title { font-size: 13.5px; color: var(--ui-text); }
+.spot-card { background: var(--ui-surface); }
+.compare-grid { align-items: start; }
+</style>

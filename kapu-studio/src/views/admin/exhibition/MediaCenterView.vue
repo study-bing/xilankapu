@@ -6,8 +6,11 @@ import { deleteMediaBlob, saveMediaFile } from '../../../engine/mediaStore.js'
 import { findValueUsage } from '../../../engine/platformRepository.js'
 import { useExhibitionStore } from '../../../stores/exhibitionStore.js'
 import { useToast } from '../../../utils/toast.js'
+import UiBadge from '../../../components/ui/UiBadge.vue'
 import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import UiInput from '../../../components/ui/UiInput.vue'
+import UiModal from '../../../components/ui/UiModal.vue'
 
 const exhibition = useExhibitionStore()
 const toast = useToast()
@@ -56,6 +59,10 @@ function usage(ref) {
 
 function open(row) {
   editing.value = { ...row }
+}
+
+function close() {
+  editing.value = null
 }
 
 async function onUpload(event) {
@@ -116,40 +123,60 @@ async function remove(row) {
         <option value="">全部分类</option>
         <option v-for="item in groups" :key="item" :value="item">{{ item }}</option>
       </UiInput>
-      <UiButton variant="primary" @click="fileEl?.click()">上传</UiButton>
+      <UiButton variant="primary" @click="fileEl?.click()">上传素材</UiButton>
       <input ref="fileEl" type="file" accept="image/*,video/*" hidden @change="onUpload" />
     </div>
-    <div class="a-card">
+    <div class="a-card is-table">
       <table class="a-table">
-        <thead><tr><th></th><th>名称</th><th>分类</th><th>引用</th><th></th></tr></thead>
+        <thead>
+          <tr><th></th><th>名称</th><th>分类</th><th>来源</th><th>引用</th><th class="a-col-actions">操作</th></tr>
+        </thead>
         <tbody>
           <tr v-for="row in rows" :key="row.key">
             <td>
               <AssetImage v-if="!row.video" :src="row.ref" alt="" class="thumb" />
-              <span v-else>视频</span>
+              <span v-else class="video-tag">视频</span>
             </td>
             <td>{{ row.title }}</td>
             <td>{{ row.category }}</td>
-            <td>{{ usage(row.ref).length }} 处</td>
             <td>
-              <UiButton size="sm" @click="open(row)">编辑</UiButton>
-              <UiButton size="sm" variant="danger" v-if="!row.builtin" @click="remove(row)">删除</UiButton>
+              <UiBadge :tone="row.builtin ? 'neutral' : 'primary'">{{ row.builtin ? '内置素材' : '后台上传' }}</UiBadge>
+            </td>
+            <td class="num">{{ usage(row.ref).length }} 处</td>
+            <td class="a-col-actions">
+              <div class="a-actions">
+                <UiButton size="sm" @click="open(row)">编辑</UiButton>
+                <UiButton v-if="!row.builtin" size="sm" variant="danger" @click="remove(row)">删除</UiButton>
+              </div>
             </td>
           </tr>
         </tbody>
       </table>
+      <p v-if="!rows.length" class="a-empty">没有匹配的素材</p>
     </div>
-    <div v-if="editing" class="a-modal-mask" @click.self="editing = null">
-      <div class="a-modal">
-        <header><h3>素材信息</h3></header>
-        <div class="body" style="display: grid; gap: 8px">
-          <UiInput v-model="editing.title" />
-          <UiInput v-model="editing.category" />
-          <UiInput kind="textarea" v-model="editing.license" placeholder="授权或来源备注" />
-          <p v-if="usage(editing.ref).length">引用：{{ usage(editing.ref).slice(0, 6).join('、') }}</p>
-          <UiButton size="sm" variant="primary" @click="saveNote">保存</UiButton>
-        </div>
+
+    <UiModal
+      :model-value="!!editing"
+      title="素材信息"
+      subtitle="分类与授权备注会显示在资料库中"
+      width="520"
+      @update:model-value="(v) => !v && close()"
+    >
+      <div v-if="editing" class="modal-form">
+        <UiField label="名称"><UiInput v-model="editing.title" /></UiField>
+        <UiField label="分类"><UiInput v-model="editing.category" /></UiField>
+        <UiField label="授权或来源备注"><UiInput kind="textarea" v-model="editing.license" /></UiField>
+        <p v-if="usage(editing.ref).length" class="warn">当前引用：{{ usage(editing.ref).slice(0, 6).join('、') }}</p>
       </div>
-    </div>
+      <template #footer>
+        <UiButton @click="close">取消</UiButton>
+        <UiButton variant="primary" @click="saveNote">保存</UiButton>
+      </template>
+    </UiModal>
   </div>
 </template>
+
+<style scoped>
+.video-tag { font-size: 12px; color: var(--ui-text-3); }
+.modal-form { display: grid; gap: 14px; padding: 6px 0 4px; }
+</style>

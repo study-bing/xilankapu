@@ -6,8 +6,12 @@ import RefBlock from '../../../components/admin/RefBlock.vue'
 import { useProductStore } from '../../../stores/productStore.js'
 import { useToast } from '../../../utils/toast.js'
 import { yuan } from '../../../utils/format.js'
+import UiBadge from '../../../components/ui/UiBadge.vue'
 import UiButton from '../../../components/ui/UiButton.vue'
+import UiChipGroup from '../../../components/ui/UiChipGroup.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import UiInput from '../../../components/ui/UiInput.vue'
+import UiSwitch from '../../../components/ui/UiSwitch.vue'
 
 const store = useProductStore()
 const toast = useToast()
@@ -56,42 +60,61 @@ function remove(row) {
     <div class="a-toolbar">
       <UiButton variant="primary" @click="editing = blank()">新增配件</UiButton>
     </div>
-    <div class="a-card">
+    <div class="a-card is-table">
       <table class="a-table">
         <thead>
-          <tr><th>编号</th><th>名称</th><th>类别</th><th>采购单价</th><th>可见</th><th>状态</th><th></th></tr>
+          <tr><th>编号</th><th>名称</th><th>类别</th><th>采购单价</th><th>可见图层</th><th>状态</th><th class="a-col-actions">操作</th></tr>
         </thead>
         <tbody>
           <tr v-for="row in store.product.accessories || []" :key="row.id">
-            <td>{{ row.id }}</td>
+            <td class="num">{{ row.id }}</td>
             <td>{{ row.name }}</td>
             <td>{{ row.category }}</td>
-            <td>{{ yuan(row.purchasePrice) }}</td>
-            <td>{{ row.visibleLayer ? '进入画面' : '只入清单' }}</td>
-            <td>{{ row.enabled ? '启用' : '停用' }}</td>
-            <td>
-              <UiButton size="sm" @click="editing = JSON.parse(JSON.stringify(row))">编辑</UiButton>
-              <UiButton size="sm" variant="danger" @click="remove(row)">删除</UiButton>
+            <td class="num">{{ yuan(row.purchasePrice) }}</td>
+            <td><UiBadge :tone="row.visibleLayer ? 'primary' : 'neutral'">{{ row.visibleLayer ? '进入画面' : '只入清单' }}</UiBadge></td>
+            <td><UiBadge :tone="row.enabled ? 'success' : 'neutral'" dot>{{ row.enabled ? '启用' : '停用' }}</UiBadge></td>
+            <td class="a-col-actions">
+              <div class="a-actions">
+                <UiButton size="sm" @click="editing = JSON.parse(JSON.stringify(row))">编辑</UiButton>
+                <UiButton size="sm" variant="danger" @click="remove(row)">删除</UiButton>
+              </div>
             </td>
           </tr>
         </tbody>
       </table>
+      <p v-if="!(store.product.accessories || []).length" class="a-empty">还没有配件，点右上角「新增配件」开始</p>
     </div>
-    <AdminDrawer :open="!!editing" title="配件" @close="editing = null" @save="save">
+
+    <AdminDrawer :open="!!editing" title="配件" subtitle="采购成本与适用规则" @close="editing = null" @save="save">
       <template v-if="editing">
-        <div class="field"><label>名称</label><UiInput v-model="editing.name" /></div>
-        <div class="grid-2">
-          <div class="field"><label>类别</label><UiInput v-model="editing.category" /></div>
-          <div class="field"><label>单位</label><UiInput v-model="editing.unit" /></div>
+        <p class="a-subhead">基本信息</p>
+        <UiField label="名称" required><UiInput v-model="editing.name" /></UiField>
+        <div class="grid-3">
+          <UiField label="类别"><UiInput v-model="editing.category" /></UiField>
+          <UiField label="单位" hint="件 / 个 / 米"><UiInput v-model="editing.unit" /></UiField>
+          <UiField label="供应商"><UiInput v-model="editing.supplier" /></UiField>
         </div>
-        <div class="grid-2">
-          <div class="field"><label>采购单价</label><UiInput v-model.number="editing.purchasePrice" type="number" step="0.01" /></div>
-          <div class="field"><label>供应商</label><UiInput v-model="editing.supplier" /></div>
-        </div>
-        <div class="field"><label>适用产品，用逗号分隔</label><UiInput :value="(editing.productTypes || []).join('，')" @input="editing.productTypes = $event.target.value.split(/[,，]/).map(s => s.trim()).filter(Boolean)" /></div>
-        <label class="chip"><input v-model="editing.visibleLayer" type="checkbox" /> 可见图层</label>
+        <UiField label="采购单价（元）" hint="改价后相关组合的建议售价会自动重算">
+          <UiInput v-model.number="editing.purchasePrice" type="number" step="0.01" />
+        </UiField>
+        <p class="a-subhead">适用范围</p>
+        <UiField label="适用产品类型" hint="换行或逗号分隔，如：挂饰、摆件">
+          <UiInput
+            :value="(editing.productTypes || []).join('，')"
+            @input="editing.productTypes = $event.target.value.split(/[,，\n]/).map((s) => s.trim()).filter(Boolean)"
+          />
+        </UiField>
+        <UiField label="适用残片等级">
+          <UiChipGroup v-model="editing.allowedGrades" :options="['A', 'B', 'C']" />
+        </UiField>
+        <p class="a-subhead">展示与状态</p>
+        <UiSwitch
+          v-model="editing.visibleLayer"
+          label="进入拼贴画面"
+          hint="关闭后只计入清单与成本，不画在成品图上"
+        />
         <AssetUploader v-if="editing.visibleLayer" v-model="editing.image" label="透明或实拍图" />
-        <label class="chip"><input v-model="editing.enabled" type="checkbox" /> 启用</label>
+        <UiSwitch v-model="editing.enabled" label="启用配件" hint="关闭后不出现在组合与前台" />
       </template>
     </AdminDrawer>
     <RefBlock :refs="blocked" @close="blocked = []" />

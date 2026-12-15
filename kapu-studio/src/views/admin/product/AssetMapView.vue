@@ -49,8 +49,18 @@ function exportCsv() {
 
 <template>
   <div>
-    <div class="tabs">
-      <UiButton size="sm" v-for="[key, label] in tabs" :key="key" :class="{ on: tab === key }" @click="tab = key">{{ label }}</UiButton>
+    <div class="a-seg" role="tablist">
+      <button
+        v-for="[key, label] in tabs"
+        :key="key"
+        type="button"
+        role="tab"
+        :aria-selected="tab === key"
+        :class="{ on: tab === key }"
+        @click="tab = key"
+      >
+        {{ label }}
+      </button>
     </div>
     <div class="a-toolbar">
       <UiInput v-model="q" style="max-width: 220px" placeholder="搜索" />
@@ -60,7 +70,7 @@ function exportCsv() {
       </UiInput>
       <UiButton @click="exportCsv">导出当前表</UiButton>
     </div>
-    <div class="a-card">
+    <div class="a-card is-table">
       <table class="a-table">
         <thead>
           <tr><th></th><th>编号</th><th>名称</th><th>补充</th></tr>
@@ -68,9 +78,9 @@ function exportCsv() {
         <tbody>
           <tr v-for="row in rows" :key="row.id">
             <td><AssetImage v-if="row.image || row.cover" :src="row.image || row.cover" alt="" class="thumb" /></td>
-            <td>{{ row.id }}</td>
+            <td class="num">{{ row.id }}</td>
             <td>{{ row.name }}</td>
-            <td>
+            <td class="num">
               <template v-if="tab === 'combos'">
                 成本 {{ yuan(row.pricing?.boxCost) }} · 建议 {{ yuan(row.pricing?.suggestedPrice) }} · 毛利 {{ row.pricing?.margin }}%
                 <div v-if="row.pricing?.warning">{{ row.pricing.warning }}</div>
@@ -82,6 +92,7 @@ function exportCsv() {
           </tr>
         </tbody>
       </table>
+      <p v-if="!rows.length" class="a-empty">当前分类下没有匹配记录</p>
     </div>
   </div>
 </template>

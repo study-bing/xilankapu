@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
+import { Trash2 } from 'lucide-vue-next'
 import AssetImage from '../../../components/AssetImage.vue'
 import AssetUploader from '../../../components/AssetUploader.vue'
 import AdminDrawer from '../../../components/admin/AdminDrawer.vue'
@@ -8,7 +9,9 @@ import SpliceCanvas from '../../../components/SpliceCanvas.vue'
 import { useProductStore } from '../../../stores/productStore.js'
 import { useToast } from '../../../utils/toast.js'
 import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import UiInput from '../../../components/ui/UiInput.vue'
+import UiSwitch from '../../../components/ui/UiSwitch.vue'
 
 const store = useProductStore()
 const toast = useToast()
@@ -119,30 +122,49 @@ function remove(row) {
     <div class="a-toolbar">
       <UiButton variant="primary" @click="editing = blank()">新增底板</UiButton>
     </div>
-    <div class="a-card">
+    <div class="a-card is-table">
       <table class="a-table">
-        <thead><tr><th></th><th>编号</th><th>名称</th><th>类型</th><th>拼接区</th><th></th></tr></thead>
+        <thead>
+          <tr><th></th><th>编号</th><th>名称</th><th>类型</th><th>拼接区</th><th class="a-col-actions">操作</th></tr>
+        </thead>
         <tbody>
           <tr v-for="row in store.product.templates || []" :key="row.id">
             <td><AssetImage :src="row.image" alt="" class="thumb" /></td>
-            <td>{{ row.id }}</td>
+            <td class="num">{{ row.id }}</td>
             <td>{{ row.name }}</td>
             <td>{{ row.productType }}</td>
-            <td>{{ Math.round(row.region.width) }}% × {{ Math.round(row.region.height) }}%</td>
-            <td>
-              <UiButton size="sm" @click="editing = JSON.parse(JSON.stringify(row)); trialLayers = []">编辑</UiButton>
-              <UiButton size="sm" variant="danger" @click="remove(row)">删除</UiButton>
+            <td class="num">{{ Math.round(row.region.width) }}% × {{ Math.round(row.region.height) }}%</td>
+            <td class="a-col-actions">
+              <div class="a-actions">
+                <UiButton size="sm" @click="editing = JSON.parse(JSON.stringify(row)); trialLayers = []">编辑</UiButton>
+                <UiButton size="sm" variant="danger" @click="remove(row)">删除</UiButton>
+              </div>
             </td>
           </tr>
         </tbody>
       </table>
+      <p v-if="!(store.product.templates || []).length" class="a-empty">还没有底板，点右上角「新增底板」开始</p>
     </div>
-    <AdminDrawer :open="!!editing" title="底板规则" @close="editing = null" @save="save">
+
+    <AdminDrawer
+      :open="!!editing"
+      size="lg"
+      title="底板规则"
+      subtitle="底图、可拼接区域与配件锚点"
+      hint="拖动底图可直接框选拼接区"
+      @close="editing = null"
+      @save="save"
+    >
       <template v-if="editing">
+        <p class="a-subhead">图像素材</p>
         <AssetUploader v-model="editing.image" label="底图" />
-        <div class="field"><label>名称</label><UiInput v-model="editing.name" /></div>
-        <div class="field"><label>产品类型</label><UiInput v-model="editing.productType" /></div>
-        <p class="field">在图上拖出可拼接区域</p>
+        <div class="grid-2">
+          <UiField label="名称" required><UiInput v-model="editing.name" /></UiField>
+          <UiField label="产品类型"><UiInput v-model="editing.productType" /></UiField>
+        </div>
+
+        <p class="a-subhead">可拼接区域</p>
+        <p class="tip">在图上按住拖动框选，或直接改下面的百分比</p>
         <div class="region-stage" @pointerdown="onRegionDown" @pointermove="onRegionMove" @pointerup="onRegionUp">
           <AssetImage v-if="editing.image" :src="editing.image" alt="" style="width: 100%; height: auto" />
           <div
@@ -155,36 +177,79 @@ function remove(row) {
             }"
           />
         </div>
-        <div class="grid-2">
-          <div class="field"><label>区域 X%</label><UiInput v-model.number="editing.region.x" type="number" /></div>
-          <div class="field"><label>区域 Y%</label><UiInput v-model.number="editing.region.y" type="number" /></div>
-          <div class="field"><label>区域宽%</label><UiInput v-model.number="editing.region.width" type="number" /></div>
-          <div class="field"><label>区域高%</label><UiInput v-model.number="editing.region.height" type="number" /></div>
+        <div class="grid-4">
+          <UiField label="X%"><UiInput v-model.number="editing.region.x" type="number" /></UiField>
+          <UiField label="Y%"><UiInput v-model.number="editing.region.y" type="number" /></UiField>
+          <UiField label="宽%"><UiInput v-model.number="editing.region.width" type="number" /></UiField>
+          <UiField label="高%"><UiInput v-model.number="editing.region.height" type="number" /></UiField>
         </div>
-        <div class="grid-2">
-          <div class="field"><label>缩放下限</label><UiInput v-model.number="editing.scale.min" type="number" step="0.05" /></div>
-          <div class="field"><label>缩放上限</label><UiInput v-model.number="editing.scale.max" type="number" step="0.05" /></div>
-          <div class="field"><label>旋转下限</label><UiInput v-model.number="editing.rotation.min" type="number" /></div>
-          <div class="field"><label>旋转上限</label><UiInput v-model.number="editing.rotation.max" type="number" /></div>
+
+        <p class="a-subhead">缩放与旋转</p>
+        <div class="grid-4">
+          <UiField label="缩放下限"><UiInput v-model.number="editing.scale.min" type="number" step="0.05" /></UiField>
+          <UiField label="缩放上限"><UiInput v-model.number="editing.scale.max" type="number" step="0.05" /></UiField>
+          <UiField label="旋转下限"><UiInput v-model.number="editing.rotation.min" type="number" /></UiField>
+          <UiField label="旋转上限"><UiInput v-model.number="editing.rotation.max" type="number" /></UiField>
+        </div>
+
+        <p class="a-subhead">配件锚点</p>
+        <div v-for="(anchor, index) in editing.accessoryAnchors" :key="index" class="a-card is-inner anchor-row">
+          <div class="anchor-head">
+            <span>锚点 {{ index + 1 }}</span>
+            <button type="button" class="icon-btn" title="移除锚点" @click="editing.accessoryAnchors.splice(index, 1)">
+              <Trash2 :size="14" />
+            </button>
+          </div>
+          <div class="grid-4">
+            <UiField label="配件">
+              <UiInput kind="select" v-model="anchor.accessoryId">
+                <option v-for="item in store.product.accessories" :key="item.id" :value="item.id">{{ item.name }}</option>
+              </UiInput>
+            </UiField>
+            <UiField label="X%"><UiInput v-model.number="anchor.x" type="number" /></UiField>
+            <UiField label="Y%"><UiInput v-model.number="anchor.y" type="number" /></UiField>
+            <UiField label="宽度%"><UiInput v-model.number="anchor.widthPct" type="number" /></UiField>
+          </div>
         </div>
         <div class="pagerow">
           <UiButton size="sm" @click="addAnchor">添加配件锚点</UiButton>
           <UiButton size="sm" @click="tryPiece">放入纹样试拼</UiButton>
         </div>
-        <div v-for="(anchor, index) in editing.accessoryAnchors" :key="index" class="grid-2">
-          <UiInput kind="select" v-model="anchor.accessoryId">
-            <option v-for="item in store.product.accessories" :key="item.id" :value="item.id">{{ item.name }}</option>
-          </UiInput>
-          <UiInput v-model.number="anchor.x" type="number" placeholder="X%" />
-          <UiInput v-model.number="anchor.y" type="number" placeholder="Y%" />
-          <UiButton size="sm" @click="editing.accessoryAnchors.splice(index, 1)">移除锚点</UiButton>
-        </div>
-        <div v-if="trialLayers.length" class="canvas-frame" style="height: 280px">
-          <SpliceCanvas v-model:layers="trialLayers" :base-src="editing.image" :region="editing.region" :limits="limits" />
-        </div>
-        <label class="chip"><input v-model="editing.enabled" type="checkbox" /> 启用</label>
+
+        <template v-if="trialLayers.length">
+          <p class="a-subhead">试拼预览</p>
+          <div class="canvas-frame" style="height: 300px">
+            <SpliceCanvas v-model:layers="trialLayers" :base-src="editing.image" :region="editing.region" :limits="limits" />
+          </div>
+        </template>
+
+        <p class="a-subhead">状态</p>
+        <UiSwitch v-model="editing.enabled" label="启用底板" hint="关闭后前台不提供该底板" />
       </template>
     </AdminDrawer>
     <RefBlock :refs="blocked" @close="blocked = []" />
   </div>
 </template>
+
+<style scoped>
+.tip { margin: -6px 0 0; font-size: 12px; color: var(--ui-text-3); }
+.anchor-row { gap: 10px; }
+.anchor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ui-text-2);
+}
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  color: var(--ui-text-3);
+}
+.icon-btn:hover { background: var(--danger-soft); color: var(--danger); }
+</style>
