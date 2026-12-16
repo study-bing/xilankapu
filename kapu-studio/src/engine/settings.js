@@ -2,7 +2,7 @@ import { reactive } from 'vue'
 
 /**
  * 展厅偏好设置（讲解、音乐、音效），localStorage 持久化，reactive 供组件联动。
- * 讲解语音默认关闭（调优期间避免自动出声），音乐、音效默认开；需要时在顶栏手动打开讲解。
+ * 讲解、音乐、音效默认开启；受浏览器自动播放策略限制，音频需首次点击/按键手势后才会真正出声。
  */
 function read(key, fallback) {
   try {
@@ -22,7 +22,7 @@ function write(key, value) {
 }
 
 export const settings = reactive({
-  guide: read('xilan_guide', false),
+  guide: read('xilan_guide', true),
   music: read('xilan_music', true),
   sfx: read('xilan_sfx', true),
   /** 性能降级：关掉重毛玻璃、扫光与 3D 粒子循环，供低配一体机使用 */
