@@ -5,6 +5,7 @@ import { resolveAssetUrl } from '../../utils/assetUrl.js'
 const props = defineProps({
   scene: { type: Object, default: () => ({}) },
   hotspots: { type: Array, default: () => [] },
+  activeHotspot: { type: String, default: '' },
   title: { type: String, default: '' }
 })
 const emit = defineEmits(['open'])
@@ -149,7 +150,12 @@ watch(ar, () => measure())
           v-for="spot in hotspots"
           :key="spot.id"
           class="hall-hotspot"
-          :class="{ 'edge-l': spot.x < 12, 'edge-r': spot.x > 86, 'edge-t': spot.y < 14 }"
+          :class="{
+            'edge-l': spot.x < 12,
+            'edge-r': spot.x > 86,
+            'edge-t': spot.y < 14,
+            'is-active': activeHotspot && spot.id === activeHotspot
+          }"
           type="button"
           :style="{ left: spot.x + '%', top: spot.y + '%', width: spot.w + '%', height: spot.h + '%' }"
           :aria-label="spot.label"

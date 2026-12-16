@@ -13,7 +13,34 @@
   height: max(100vh, calc(100vw / var(--ar)));
   transition: transform 0.22s ease-out;
 }
-.hall-stage.dragging .hall-stage-world { transition: none; }
+.hall-hotspot.is-active i {
+  animation: hotspot-pulse 1.4s ease-in-out infinite;
+  box-shadow: 0 0 0 6px rgba(185, 135, 70, 0.28), 0 0 26px rgba(185, 135, 70, 0.6);
+  border-color: #e6c27a;
+}
+.hall-hotspot.is-active span {
+  background: rgba(185, 135, 70, 0.95);
+  color: #2c2622;
+}
+
+/* ---- 场景氛围光：3D 背景自带器物，这里只补两侧柔光与暗角 ---- */
+.hall-stage-world::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 46% at 14% 30%, rgba(143, 48, 73, 0.08), transparent 70%),
+    radial-gradient(50% 40% at 86% 26%, rgba(185, 135, 70, 0.10), transparent 70%),
+    radial-gradient(70% 30% at 50% 100%, rgba(20, 14, 10, 0.24), transparent 75%);
+}
+
+/* 展厅页把智能体悬浮钮挪到左下，右下留给织娘讲解员 */
+.portal-root.is-hall .cw-root {
+  right: auto;
+  left: 22px;
+  align-items: flex-start;
+}
 .hall-stage-plate {
   position: absolute;
   inset: 0;
@@ -174,10 +201,60 @@
 .hall-capsules button.on { background: transparent; color: #fbf9f5; }
 .hall-tools { display: flex; gap: 2px; padding-left: 8px; border-left: 1px solid var(--p-border); }
 
+.hall-sound {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+}
+.hall-sound i {
+  width: 14px;
+  height: 14px;
+  background:
+    radial-gradient(circle at 30% 30%, #f3d9a4, #b98746 70%);
+  clip-path: polygon(0 38%, 32% 38%, 62% 12%, 62% 88%, 32% 62%, 0 62%);
+  transition: 0.25s ease;
+}
+.hall-sound.off i { opacity: 0.35; filter: grayscale(1); }
+.hall-sound:not(.off) i { animation: sound-wave 1.8s ease-in-out infinite; }
+@keyframes sound-wave {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+
+.hall-guide-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+}
+.hall-guide-btn i {
+  width: 13px;
+  height: 13px;
+  border: 1.6px solid var(--p-accent, #b98746);
+  border-radius: 50% 50% 46% 46%;
+  position: relative;
+}
+.hall-guide-btn i::after {
+  content: "";
+  position: absolute;
+  left: 2.5px;
+  top: 5px;
+  width: 6px;
+  height: 4px;
+  background: var(--p-accent, #b98746);
+  clip-path: polygon(0 0, 100% 0, 82% 100%, 18% 100%);
+}
+.hall-guide-btn.off i { opacity: 0.35; filter: grayscale(1); }
+
 .hall-plaque {
   position: absolute;
   left: 0;
-  bottom: 96px;
+  bottom: 150px;
   z-index: 30;
   display: flex;
   gap: 12px;
@@ -258,11 +335,12 @@
   max-height: calc(100% - 12px);
   display: flex;
   flex-direction: column;
-  background: rgba(251, 249, 245, 0.98);
-  border: 1px solid var(--p-border);
-  border-radius: 18px;
-  box-shadow: 0 24px 60px rgba(28, 25, 22, 0.28);
-  animation: archive-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  background:
+    radial-gradient(120% 90% at 50% -10%, rgba(185, 135, 70, 0.10), transparent 55%),
+    rgba(251, 249, 245, 0.98);
+  border: 1px solid rgba(185, 135, 70, 0.45);
+  border-radius: 20px;
+  box-shadow: 0 34px 80px -28px rgba(20, 14, 10, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.5) inset;
 }
 .hall-archive { overflow: hidden; min-height: 0; }
 .hall-archive::before {
@@ -272,8 +350,22 @@
   flex: none;
   background: linear-gradient(90deg, #8f3049 0%, #b98746 48%, #8f3049 100%);
 }
+/* 弹层四角织锦角饰：像展柜铜包角，而不是一张浮起来的白纸 */
+.archive-corner {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  z-index: 2;
+  border: 2px solid rgba(185, 135, 70, 0.7);
+  pointer-events: none;
+}
+.archive-corner.tl { top: 10px; left: 10px; border-right: 0; border-bottom: 0; border-top-left-radius: 12px; }
+.archive-corner.tr { top: 10px; right: 10px; border-left: 0; border-bottom: 0; border-top-right-radius: 12px; }
+.archive-corner.bl { bottom: 10px; left: 10px; border-right: 0; border-top: 0; border-bottom-left-radius: 12px; }
+.archive-corner.br { bottom: 10px; right: 10px; border-left: 0; border-top: 0; border-bottom-right-radius: 12px; }
+.hall-archive { position: relative; }
 @keyframes archive-in {
-  from { opacity: 0; transform: translateY(18px); }
+  from { opacity: 0; transform: translateY(22px) scale(0.97); }
   to { opacity: 1; transform: none; }
 }
 .hall-archive header, .hall-map header, .hall-coupons header {
@@ -297,7 +389,7 @@
   max-height: calc(100vh - 250px);
 }
 .hall-archive .detail-mask { z-index: 80; }
-.hall-map { width: min(980px, 100%); padding-bottom: 16px; }
+.hall-map { width: min(980px, 100%); padding-bottom: 16px; position: relative; }
 .hall-map h2 { padding: 0 18px; }
 .hall-map-board { position: relative; margin: 12px 18px 0; }
 .hall-map-board img { width: 100%; border-radius: 12px; }
@@ -315,7 +407,7 @@
   font-family: var(--p-serif);
 }
 .hall-map-spot.on { background: var(--p-primary); color: #fbf9f5; }
-.hall-coupons { width: min(460px, 100%); padding: 0 18px 18px; }
+.hall-coupons { width: min(460px, 100%); padding: 0 18px 18px; position: relative; }
 .hall-coupons .lead { margin-top: 8px; }
 
 .welcome-gate {
@@ -744,3 +836,232 @@
 .hall-hotspot.edge-r:hover span,
 .hall-hotspot.edge-r:focus-visible span { transform: translateX(0) translateY(-4px); }
 .hall-hotspot.edge-t span { bottom: auto; top: calc(100% - 12px); }
+
+/* ============ 顶栏开关：胶囊质感 ============ */
+.hall-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: var(--p-text-2);
+  background: rgba(255, 255, 255, 0.4);
+  border: 1px solid color-mix(in srgb, var(--p-accent) 22%, transparent);
+  transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease, opacity 0.22s ease;
+}
+.hall-toggle:hover { transform: translateY(-1px); }
+.hall-toggle:not(.off) {
+  color: #fff;
+  background: linear-gradient(135deg, var(--p-primary), color-mix(in srgb, var(--p-primary) 72%, var(--p-accent)));
+  box-shadow: 0 10px 20px -12px color-mix(in srgb, var(--p-primary) 80%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.hall-toggle.off { opacity: 0.72; }
+.toggle-waves {
+  width: 13px;
+  height: 13px;
+  background: currentColor;
+  clip-path: polygon(0 38%, 32% 38%, 62% 12%, 62% 88%, 32% 62%, 0 62%);
+}
+.hall-toggle:not(.off) .toggle-waves { animation: sound-wave 1.8s ease-in-out infinite; }
+.toggle-face {
+  width: 13px;
+  height: 13px;
+  border: 1.6px solid currentColor;
+  border-radius: 50% 50% 46% 46%;
+  position: relative;
+}
+.toggle-face::after {
+  content: "";
+  position: absolute;
+  left: 2.5px;
+  top: 5px;
+  width: 6px;
+  height: 4px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 82% 100%, 18% 100%);
+}
+
+/* ============ 弹窗 3D 策展质感 ============ */
+.hall-modal-mask {
+  backdrop-filter: blur(7px);
+  background: rgba(18, 14, 12, 0.52);
+}
+.hall-archive {
+  background: linear-gradient(180deg, #fffdf9 0%, #f8f1e7 100%);
+  border: 1px solid color-mix(in srgb, var(--p-accent) 34%, var(--p-border));
+}
+.hall-archive header button,
+.hall-map header button,
+.hall-coupons header button {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: var(--p-text-2);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid color-mix(in srgb, var(--p-accent) 28%, var(--p-border));
+  transition: 0.22s ease;
+}
+.hall-archive header button:hover,
+.hall-map header button:hover,
+.hall-coupons header button:hover {
+  color: #fff;
+  background: var(--p-primary);
+  transform: rotate(90deg);
+}
+.hall-archive header h2, .hall-map h2, .hall-coupons h2 {
+  position: relative;
+  padding-right: 10px;
+}
+.hall-archive header h2::after,
+.hall-map h2::after,
+.hall-coupons h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  width: 56px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--p-accent), transparent);
+}
+
+/* ============ 玻璃展柜式 3D 弹窗 ============ */
+.hall-modal-mask {
+  background:
+    radial-gradient(120% 90% at 50% 18%, rgba(185, 135, 70, 0.18), transparent 52%),
+    radial-gradient(120% 100% at 50% 110%, rgba(40, 90, 88, 0.18), transparent 58%),
+    rgba(18, 14, 12, 0.48);
+  backdrop-filter: blur(14px) saturate(1.16);
+  perspective: 1200px;
+}
+.hall-archive,
+.hall-map,
+.hall-coupons {
+  border-radius: 28px;
+  background:
+    radial-gradient(90% 60% at 50% -8%, rgba(255, 255, 255, 0.72), transparent 58%),
+    linear-gradient(155deg, rgba(255, 253, 249, 0.88), rgba(248, 240, 229, 0.82));
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(24px) saturate(1.12);
+  box-shadow:
+    0 54px 110px -36px rgba(24, 18, 14, 0.68),
+    0 0 0 1px rgba(185, 135, 70, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -24px 46px rgba(185, 135, 70, 0.08);
+  transform: rotateX(2deg) translateZ(28px);
+  transform-style: preserve-3d;
+}
+.hall-archive::before {
+  border-radius: 28px 28px 0 0;
+}
+.hall-archive-body {
+  perspective: 900px;
+}
+.hall-archive-body .mat-card,
+.hall-archive-body .meaning-item,
+.hall-archive-body .tl-item {
+  transform: translateZ(12px);
+  transition: transform 0.24s ease, box-shadow 0.24s ease;
+}
+.hall-archive-body .mat-card:hover,
+.hall-archive-body .meaning-item:hover,
+.hall-archive-body .tl-item:hover {
+  transform: translateY(-6px) rotateX(5deg) translateZ(22px);
+  box-shadow: 0 24px 48px -26px rgba(24, 18, 14, 0.55);
+}
+.hall-archive-body .tl-item {
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.76);
+  border-radius: 18px;
+  padding: 16px 18px;
+  margin: 14px 0;
+  box-shadow:
+    0 18px 34px -28px rgba(24, 18, 14, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(12px);
+}
+.hall-archive-body .tl-item img {
+  border-radius: 14px;
+}
+
+/* ============ 档案弹窗：展柜侧栏式排版重构 ============ */
+.hall-archive {
+  width: min(1180px, 94vw);
+  height: min(780px, 88vh);
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  background-color: rgba(250, 245, 237, 0.92);
+  background-image:
+    radial-gradient(90% 60% at 50% -10%, rgba(255, 255, 255, 0.72), transparent 58%),
+    linear-gradient(160deg, rgba(255, 253, 249, 0.88), rgba(248, 240, 229, 0.82));
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(26px) saturate(1.12);
+  box-shadow:
+    0 54px 110px -36px rgba(24, 18, 14, 0.68),
+    0 0 0 1px rgba(185, 135, 70, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -24px 46px rgba(185, 135, 70, 0.08);
+  transform: rotateX(2deg) translateZ(28px);
+  transform-style: preserve-3d;
+  overflow: hidden;
+}
+.hall-archive::before {
+  display: none;
+}
+.hall-archive header {
+  grid-column: 1;
+  grid-row: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 30px 24px 24px;
+  background:
+    radial-gradient(120% 70% at 20% 0%, rgba(185, 135, 70, 0.22), transparent 52%),
+    linear-gradient(180deg, rgba(47, 31, 27, 0.97), rgba(28, 20, 18, 0.94));
+  border-right: 1px solid rgba(185, 135, 70, 0.28);
+  position: relative;
+  color: #f6f2eb;
+}
+.hall-archive header::before {
+  content: "";
+  position: absolute;
+  inset: 18px;
+  border: 1px dashed rgba(216, 181, 126, 0.34);
+  border-radius: 20px;
+  pointer-events: none;
+}
+.hall-archive header p {
+  color: #d8b57e;
+  position: relative;
+  z-index: 1;
+}
+.hall-archive header h2 {
+  color: #fff;
+  font-size: 30px;
+  line-height: 1.35;
+  position: relative;
+  z-index: 1;
+}
+.hall-archive header h2::after {
+  background: linear-gradient(90deg, #d8b57e, transparent);
+}
+.hall-archive header button {
+  margin: auto 0 0;
+  position: relative;
+  z-index: 1;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #f6f2eb;
+}
+.hall-archive-body {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  padding: 24px 28px 28px;
+  perspective: 900px;
+}

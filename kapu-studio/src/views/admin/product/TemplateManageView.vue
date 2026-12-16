@@ -305,7 +305,7 @@ function remove(row) {
 }
 .quad-svg polygon {
   fill: rgba(143, 48, 73, 0.08);
-  stroke: #8f3049;
+  stroke: var(--p-primary, #8f3049);
   stroke-width: 1.4;
   stroke-dasharray: 5 4;
 }
@@ -315,8 +315,8 @@ function remove(row) {
   height: 14px;
   margin: -7px 0 0 -7px;
   border-radius: 50%;
-  background: #fff;
-  border: 2px solid #8f3049;
+  background: var(--p-surface, #fff);
+  border: 2px solid var(--p-primary, #8f3049);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
   cursor: grab;
   touch-action: none;

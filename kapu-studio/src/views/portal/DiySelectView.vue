@@ -36,9 +36,12 @@ const salesText = {
 </script>
 
 <template>
-  <article class="exhibit" style="max-width: 1180px">
-    <h1 class="exhibit-title">定制工坊</h1>
-    <p class="lead">先选一件底板，再选残片等级。等级不同，能用的纹样和售价也不一样。</p>
+  <article class="exhibit diy-exhibit">
+    <header class="diy-hero">
+      <p class="diy-kicker">HANDCRAFT WORKSHOP</p>
+      <h1 class="exhibit-title">定制工坊</h1>
+      <p class="lead">先选一件底板，再选残片等级。等级不同，能用的纹样和售价也不一样。</p>
+    </header>
     <p v-if="wanted && !skus.some((item) => item.id === wanted)" class="lead">刚才那件商品已经下架，请从下面重新选。</p>
     <div class="weave-rule" />
     <div class="card-grid is-tile">

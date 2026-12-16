@@ -12,7 +12,6 @@ const active = ref(null)
 const display = computed(() => exhibition.publicExhibition.patternDisplay || {})
 const section = computed(() => (exhibition.publicExhibition.sections || []).find((item) => item.id === 'patterns'))
 
-const meanings = computed(() => (display.value.meaningIds || []).map((id) => findAsset(id)).filter(Boolean))
 const featured = computed(() =>
   (display.value.featuredIds || [])
     .map((id) => (products.publicProduct.patterns || []).find((item) => item.id === id))
@@ -33,13 +32,7 @@ const splicing = computed(() => (display.value.splicingIds || []).map((id) => fi
     <h1 class="exhibit-title">{{ section?.title || '纹样寓意' }}</h1>
     <p class="lead">{{ section?.intro }}</p>
     <div class="weave-rule" />
-    <div class="meaning-grid">
-      <figure v-for="item in meanings" :key="item.id" class="mat-card">
-        <AssetImage :src="item.path" :alt="item.name" />
-      </figure>
-    </div>
-
-    <h2 class="panel-title" style="margin-top: 36px">精选</h2>
+    <h2 class="panel-title" style="margin-top: 12px">纹样寓意</h2>
     <div class="weave-rule" />
     <div class="card-grid">
       <article v-for="item in featured" :key="item.id" class="mat-card">

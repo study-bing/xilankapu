@@ -96,7 +96,7 @@ function chooseBase(item) {
       {
         id: 'fragment',
         kind: 'pattern',
-        src: fragment.value.image,
+        src: item.coatImage || fragment.value.image,
         x: item.region.x + item.region.width / 2,
         y: item.region.y + item.region.height / 2,
         width,
@@ -128,7 +128,9 @@ async function stitch() {
 }
 
 async function makePoster() {
-  const after = await canvasRef.value?.exportPng()
+  const after = base.value?.finalImage
+    ? await resolveAssetUrl(base.value.finalImage)
+    : await canvasRef.value?.exportPng()
   const before = await resolveAssetUrl(base.value?.image)
   const frame = rebirth.value.poster?.frame ? await resolveAssetUrl(rebirth.value.poster.frame) : ''
   const link = rebirth.value.poster?.link || window.location.href
@@ -207,7 +209,14 @@ onBeforeUnmount(() => {
             <button class="p-btn p-btn-ghost" type="button" :disabled="stitching" @click="stitch">缝一针</button>
           </div>
           <div class="canvas-frame rebirth-stage">
+            <AssetImage
+              v-if="base.finalImage"
+              class="rebirth-final"
+              :src="base.finalImage"
+              :alt="base.name"
+            />
             <SpliceCanvas
+              v-else
               ref="canvasRef"
               :layers="state.layers"
               :base-src="base.image"

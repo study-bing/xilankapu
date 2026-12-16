@@ -1,8 +1,10 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import AssetImage from '../../components/AssetImage.vue'
 import SpliceCanvas from '../../components/SpliceCanvas.vue'
 import { useWorkSessionStore } from '../../stores/workSessionStore.js'
+import { resolveAssetUrl } from '../../utils/assetUrl.js'
 import { yuan } from '../../utils/format.js'
 import { useToast } from '../../utils/toast.js'
 
@@ -15,7 +17,9 @@ const design = computed(() => session.session.design)
 const linkOk = computed(() => /^https?:\/\//.test(design.value?.purchaseUrl || ''))
 
 async function download() {
-  const url = await canvasRef.value?.exportPng()
+  const url = design.value?.finalImage
+    ? await resolveAssetUrl(design.value.finalImage)
+    : await canvasRef.value?.exportPng()
   if (!url) return
   const link = document.createElement('a')
   link.href = url
@@ -55,11 +59,13 @@ function reserve() {
             :show-region="false"
           />
         </div>
-        <figcaption>底板 · 空白香囊</figcaption>
+        <figcaption>底板 · {{ design.productType || '素坯' }}</figcaption>
       </figure>
       <figure class="preview-card">
         <div class="preview-media canvas-frame">
+          <AssetImage v-if="design.finalImage" class="final-photo" :src="design.finalImage" :alt="design.skuName" />
           <SpliceCanvas
+            v-else
             ref="canvasRef"
             :layers="design.layers"
             :base-src="design.baseSrc"
@@ -70,7 +76,7 @@ function reserve() {
             :show-region="false"
           />
         </div>
-        <figcaption>本次作品 · 织片已缝上</figcaption>
+        <figcaption>本次作品 · 织片与配件已铺好</figcaption>
       </figure>
     </div>
     <div class="preview-summary">

@@ -8,6 +8,10 @@ import HallDock from '../../components/hall/HallDock.vue'
 import HallMapModal from '../../components/hall/HallMapModal.vue'
 import HallArchiveModal from '../../components/hall/HallArchiveModal.vue'
 import MyCouponsModal from '../../components/hall/MyCouponsModal.vue'
+import DocentGuide from '../../components/hall/DocentGuide.vue'
+import { scriptForHall } from '../../data/guideScript.js'
+import { settings } from '../../engine/settings.js'
+import { bgm } from '../../engine/bgmEngine.js'
 import { useExhibitionStore } from '../../stores/exhibitionStore.js'
 import HistoryView from './HistoryView.vue'
 import CraftView from './CraftView.vue'
@@ -33,6 +37,7 @@ const mapOpen = ref(false)
 const couponsOpen = ref(false)
 const drawer = ref(false)
 const archive = ref(null)
+const guideHotspot = ref('')
 
 const view = computed(() => exhibition.publicExhibition || {})
 const base = computed(() => view.value.base || {})
@@ -43,6 +48,11 @@ const hall = computed(() => {
   const key = String(route.params.hallKey || '')
   return halls.value.find((item) => item.id === key) || halls.value[0] || null
 })
+const guideSteps = computed(() => scriptForHall(hall.value?.id || ''))
+
+function onGuideNavigate(direction) {
+  if (direction === 'next-hall' && nextHall.value) go(nextHall.value)
+}
 const index = computed(() => Math.max(0, halls.value.findIndex((item) => item.id === hall.value?.id)))
 const prevHall = computed(() => halls.value[index.value - 1] || null)
 const nextHall = computed(() => halls.value[index.value + 1] || null)
@@ -63,6 +73,7 @@ let switchTimer = 0
 
 function opening() {
   revealing.value = true
+  bgm.setEnabled(settings.music)
   window.clearTimeout(revealTimer)
   revealTimer = window.setTimeout(() => {
     revealing.value = false
@@ -136,8 +147,18 @@ watch(
       v-if="hall"
       :scene="hall.scene"
       :hotspots="hall.hotspots || []"
+      :active-hotspot="guideHotspot"
       :title="hall.plaque || hall.title"
       @open="openSpot"
+    />
+
+    <DocentGuide
+      v-if="settings.guide && hall && guideSteps.length"
+      :hall-id="hall.id"
+      :steps="guideSteps"
+      :active-hotspot="guideHotspot"
+      @highlight="(id) => (guideHotspot = id)"
+      @navigate="onGuideNavigate"
     />
 
     <HallTopBar

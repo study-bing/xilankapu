@@ -1,7 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { resolveAssetUrl } from '../../utils/assetUrl.js'
-import { bgm } from '../../engine/bgmEngine.js'
 
 const props = defineProps({
   brand: { type: String, default: '西兰卡普' },
@@ -243,7 +242,6 @@ function onLeave() {
 
 function enter() {
   if (leaving.value) return
-  bgm.unlock()
   emit('opening')
   if (reduce.value) {
     emit('enter')

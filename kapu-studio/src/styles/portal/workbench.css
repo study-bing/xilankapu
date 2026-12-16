@@ -400,7 +400,22 @@
 .ticket-tip { margin: 8px 0 0; font-size: 11px; color: #a2967f; opacity: 0; transition: 0.2s; }
 
 /* 预览页使用的旧容器 */
-.canvas-frame { position: relative; flex: 1; min-height: 420px; background: #f3ede3; border-radius: 12px; overflow: hidden; }
+.canvas-frame {
+  position: relative;
+  flex: 1;
+  min-height: 420px;
+  background:
+    radial-gradient(90% 60% at 50% -10%, rgba(255, 255, 255, 0.72), transparent 58%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(243, 237, 227, 0.86));
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow:
+    0 30px 60px -34px rgba(28, 25, 22, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(12px);
+  perspective: 1000px;
+}
 .canvas-frame.rebirth-stage { height: min(460px, 58vh); min-height: 280px; flex: none; }
 .canvas-frame canvas { width: 100%; height: 100%; touch-action: none; display: block; }
 .tool-row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
@@ -444,11 +459,54 @@
   display: flex;
   flex-direction: column;
   margin: 0;
-  background: #fffdf8;
-  border: 1px solid var(--bench-line);
-  border-radius: 18px;
+  background:
+    radial-gradient(90% 60% at 50% -10%, rgba(255, 255, 255, 0.78), transparent 58%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.78), rgba(255, 253, 248, 0.62));
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 22px;
   overflow: hidden;
-  box-shadow: 0 30px 60px -52px rgba(28, 25, 22, 0.65);
+  backdrop-filter: blur(18px) saturate(1.1);
+  box-shadow:
+    0 34px 64px -38px rgba(28, 25, 22, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82);
+  transform-style: preserve-3d;
+  transition: transform 0.24s ease, box-shadow 0.24s ease;
+}
+.preview-card:hover {
+  transform: translateY(-6px) rotateX(3deg);
+  box-shadow:
+    0 40px 74px -36px rgba(28, 25, 22, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.86);
+}
+.final-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 30px;
+  background:
+    radial-gradient(70% 56% at 50% 38%, rgba(255, 255, 255, 0.72), transparent 64%),
+    radial-gradient(480px 220px at 50% 100%, rgba(185, 135, 70, 0.12), transparent 64%);
+}
+.final-stage .final-photo {
+  max-width: min(100%, 560px);
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 28px 28px rgba(28, 25, 22, 0.28));
+}
+.final-badge {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  z-index: 2;
+  padding: 8px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(10px);
+  color: #6b4a2f;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  box-shadow: 0 12px 24px -18px rgba(28, 25, 22, 0.55);
 }
 .preview-media {
   position: relative;
@@ -518,4 +576,49 @@
   object-fit: cover;
   object-position: center;
   background: #f3ede3;
+}
+
+/* 工作台纵深：侧架/工单抬离背景，残片卡悬浮 */
+.shelf,
+.ticket {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(250, 246, 239, 0.88));
+  border: 1px solid color-mix(in srgb, var(--p-accent) 24%, var(--p-border));
+  border-radius: 22px;
+  box-shadow: 0 28px 50px -30px rgba(60, 40, 24, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.scrap-card {
+  border-radius: 16px;
+  transform-style: preserve-3d;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+}
+.scrap-card:hover {
+  transform: translateY(-4px) rotateX(3deg);
+  box-shadow: 0 20px 32px -22px rgba(60, 40, 24, 0.5);
+}
+.bench-stage {
+  position: relative;
+  border-radius: 24px;
+}
+.bench-stage::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  width: 72%;
+  height: 36px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, rgba(60, 40, 24, 0.22), transparent 70%);
+  filter: blur(8px);
+  z-index: 0;
+  pointer-events: none;
+}
+.splice-canvas { position: relative; z-index: 1; }
+.bench-tools button {
+  border-radius: 999px;
+  box-shadow: 0 10px 18px -16px rgba(60, 40, 24, 0.6);
+}
+.preview-media {
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 28px 46px -30px rgba(60, 40, 24, 0.5);
 }

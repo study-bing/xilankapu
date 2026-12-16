@@ -1,5 +1,7 @@
 <script setup>
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { settings } from '../../engine/settings.js'
+import { bgm } from '../../engine/bgmEngine.js'
 
 const props = defineProps({
   brand: { type: String, default: '西兰卡普' },
@@ -10,6 +12,19 @@ const emit = defineEmits(['go', 'map', 'coupons'])
 
 const navEl = ref(null)
 const thumb = ref({ left: 0, top: 0, width: 0, height: 0, ready: false })
+const musicOn = ref(settings.music)
+const guideOn = ref(settings.guide)
+
+function toggleMusic() {
+  settings.toggleMusic()
+  bgm.setEnabled(settings.music)
+  musicOn.value = settings.music
+}
+
+function toggleGuide() {
+  settings.toggleGuide()
+  guideOn.value = settings.guide
+}
 
 function place() {
   const nav = navEl.value
@@ -66,6 +81,26 @@ watch(
       <router-link to="/portal/rebirth">重生挑战</router-link>
       <button type="button" @click="emit('map')">地图</button>
       <button type="button" @click="emit('coupons')">礼遇</button>
+      <button
+        type="button"
+        class="hall-toggle"
+        :class="{ off: !musicOn }"
+        :title="musicOn ? '关闭背景音乐' : '打开背景音乐'"
+        @click="toggleMusic"
+      >
+        <i class="toggle-waves" aria-hidden="true" />
+        <span>音乐</span>
+      </button>
+      <button
+        type="button"
+        class="hall-toggle"
+        :class="{ off: !guideOn }"
+        :title="guideOn ? '关闭讲解员' : '开启讲解员'"
+        @click="toggleGuide"
+      >
+        <i class="toggle-face" aria-hidden="true" />
+        <span>讲解</span>
+      </button>
     </div>
   </header>
 </template>

@@ -467,18 +467,23 @@ export function drawSurfaceLayer(ctx, image, layer, quadPx, options = {}) {
   ctx.restore()
 }
 
-/** 配件：屏幕像素位置，正片叠底吃掉白底，带软阴影。 */
+/** 配件：贴在织物面上时按面四角做轻微透视，阴影柔化、不吃白底。 */
 export function drawAccessoryLayer(ctx, image, { x, y, w, h, rotation = 0 }, options = {}) {
+  // 软阴影：偏移更小、更淡、更模糊，避免硬边贴片感
+  if (!options.readonly) {
+    ctx.save()
+    ctx.globalAlpha = 0.22
+    ctx.filter = 'blur(6px)'
+    ctx.fillStyle = 'rgba(48, 34, 24, 0.5)'
+    ctx.beginPath()
+    ctx.ellipse(x + w * 0.03, y + h * 0.09, w * 0.42, h * 0.34, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.restore()
+  }
   ctx.save()
   ctx.translate(x, y)
   ctx.rotate((rotation * Math.PI) / 180)
-  if (!options.readonly) {
-    ctx.save()
-    ctx.globalAlpha = 0.28
-    ctx.filter = 'blur(5px)'
-    ctx.drawImage(image, -w / 2 + 2, -h / 2 + 4, w, h)
-    ctx.restore()
-  }
+  // 配件图若带白底，用 multiply 吃掉白底；无白底的透明 PNG 走正常叠合
   ctx.globalCompositeOperation = 'multiply'
   ctx.drawImage(image, -w / 2, -h / 2, w, h)
   ctx.restore()

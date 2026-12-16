@@ -18,6 +18,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 <template>
   <div class="hall-modal-mask" @click.self="emit('close')">
     <section class="hall-archive" role="dialog" :aria-label="title">
+      <i class="archive-corner tl" aria-hidden="true" />
+      <i class="archive-corner tr" aria-hidden="true" />
+      <i class="archive-corner bl" aria-hidden="true" />
+      <i class="archive-corner br" aria-hidden="true" />
       <header>
         <p>{{ eyebrow }}</p>
         <h2>{{ title }}</h2>

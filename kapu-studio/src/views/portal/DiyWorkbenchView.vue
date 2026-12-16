@@ -32,6 +32,7 @@ const grades = computed(() =>
 )
 const combo = computed(() => grades.value.find((item) => item.grade === grade.value) || grades.value[0] || null)
 const template = computed(() => (products.publicProduct.templates || []).find((item) => item.id === sku.value?.templateId))
+const hasFinal = computed(() => !!template.value?.finalImage)
 const quad = computed(() => (template.value?.quad?.length === 4 ? template.value.quad : null))
 const accessories = computed(() => products.publicProduct.accessories || [])
 const scraps = computed(() => (products.publicProduct.scraps || []).filter((item) => item.grade === combo.value?.grade))
@@ -213,9 +214,11 @@ function remember() {
   session.setDesign({
     skuId: sku.value.id,
     skuName: sku.value.name,
+    productType: sku.value.productType,
     grade: combo.value.grade,
     comboId: combo.value.id,
     baseSrc: template.value.image,
+    finalImage: template.value.finalImage || '',
     region: template.value.region,
     quad: quad.value,
     limits: limits.value,
@@ -287,8 +290,8 @@ onMounted(() => {
 
 function preview() {
   if (scanning.value) return
-  if (!pattern.value) {
-    toast.error('先从左边的残片架挑一块织片')
+  if (!pattern.value && accessoryCount.value === 0) {
+    toast.error('先挑一块织片，或确认衣帽配件已选中')
     return
   }
   remember()
@@ -358,8 +361,12 @@ function preview() {
 
       <section class="bench">
         <div class="bench-stage" :class="{ scanning }">
+          <div v-if="hasFinal" class="final-stage">
+            <AssetImage class="final-photo" :src="template.finalImage" :alt="sku.name" />
+            <div class="final-badge">原件 + 配件 · 真实成品样例</div>
+          </div>
           <SpliceCanvas
-            v-if="template"
+            v-else-if="template"
             ref="canvasRef"
             v-model:layers="layers"
             :base-src="template.image"
@@ -371,16 +378,16 @@ function preview() {
             @select="selected = $event?.id || ''"
           />
           <i v-if="scanning" class="weave-scan" />
-          <div v-if="!pattern" class="bench-empty">
-            <p>挑一块织片，放到香囊面上</p>
+          <div v-if="!hasFinal && !pattern && accessoryCount === 0" class="bench-empty">
+            <p>挑一块织片，放到玩偶或面料面上</p>
             <small>拖动可以挪位置，滚轮或者拉角可以改大小</small>
           </div>
-          <div class="bench-zoom">
+          <div v-if="!hasFinal" class="bench-zoom">
             <button type="button" title="缩小" @click="nudgeZoom(-0.06)">−</button>
             <button type="button" title="放大" @click="nudgeZoom(0.06)">＋</button>
           </div>
         </div>
-        <div class="bench-tools">
+        <div v-if="!hasFinal" class="bench-tools">
           <div class="tool-group">
             <button type="button" @click="canvasRef?.undo()">撤销</button>
             <button type="button" @click="canvasRef?.redo()">重做</button>
@@ -391,6 +398,7 @@ function preview() {
           </div>
           <p class="bench-hint">
             <template v-if="pattern">拖织片挪位置 · 拉四角改大小 · 顶上圆点转角度</template>
+            <template v-else-if="accessoryCount">衣帽配件已铺好，也可以再从左侧加一块织片</template>
             <template v-else>从左侧残片架点一块织片开始</template>
           </p>
         </div>

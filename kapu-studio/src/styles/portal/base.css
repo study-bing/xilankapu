@@ -364,3 +364,164 @@
   .hall-root.is-gated .hall-stage-plate,
   .hall-root.is-revealing .hall-stage-plate { transform: none; filter: none; }
 }
+
+/* ============ 主题刷新：暖金 3D 展陈风，覆盖旧卡片/按钮/弹窗内部 ============ */
+
+.portal-root .p-btn-primary {
+  background: linear-gradient(135deg, var(--p-primary) 0%, color-mix(in srgb, var(--p-primary) 78%, #000) 100%);
+  color: #fff;
+  box-shadow: 0 12px 24px -14px color-mix(in srgb, var(--p-primary) 80%, transparent);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+.portal-root .p-btn-primary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow: 0 16px 28px -14px color-mix(in srgb, var(--p-primary) 85%, transparent);
+}
+.portal-root .p-btn-ghost {
+  border-color: color-mix(in srgb, var(--p-accent) 45%, var(--p-border));
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--p-text-2);
+}
+.portal-root .p-btn-ghost:hover { border-color: var(--p-accent); color: var(--p-text); }
+
+.portal-root .zone-card,
+.portal-root .mat-card,
+.portal-root .soft-card {
+  background: linear-gradient(168deg, rgba(255, 255, 255, 0.92), rgba(250, 245, 236, 0.92));
+  border: 1px solid color-mix(in srgb, var(--p-accent) 28%, var(--p-border));
+  border-radius: 18px;
+  box-shadow: 0 18px 36px -26px rgba(60, 40, 24, 0.45);
+  backdrop-filter: blur(14px);
+  transform-style: preserve-3d;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.portal-root .card-grid,
+.portal-root .zone-grid { perspective: 1000px; }
+.portal-root .zone-card:hover,
+.portal-root .mat-card:hover {
+  transform: translateY(-6px) rotateX(4deg) translateZ(10px);
+  border-color: color-mix(in srgb, var(--p-accent) 55%, transparent);
+  box-shadow: 0 26px 48px -26px rgba(60, 40, 24, 0.5);
+}
+.portal-root .mat-body { padding: 16px 18px 18px; }
+.portal-root .mat-body h3 { color: var(--p-text); }
+.portal-root .mat-body p { color: var(--p-text-2); }
+.portal-root .price { color: var(--p-primary); }
+
+.portal-root .exhibit-title { letter-spacing: 0.05em; }
+.portal-root .lead { color: var(--p-text-2); }
+.portal-root .weave-rule { opacity: 0.7; }
+
+/* 档案弹窗内部：时间线、步骤、热区说明、问答、券 */
+.portal-root .detail-card {
+  background: linear-gradient(170deg, var(--p-surface) 0%, #fbf5ec 100%);
+  border: 1px solid color-mix(in srgb, var(--p-accent) 30%, var(--p-border));
+  border-radius: 20px;
+  box-shadow: 0 34px 70px -30px rgba(30, 20, 12, 0.5);
+}
+.portal-root .tl-item { border-top-color: color-mix(in srgb, var(--p-accent) 24%, var(--p-border)); }
+.portal-root .tl-item img {
+  background: #fff;
+  border: 1px solid color-mix(in srgb, var(--p-accent) 25%, var(--p-border));
+  border-radius: 12px;
+  box-shadow: 0 10px 22px -16px rgba(60, 40, 24, 0.5);
+}
+.portal-root .step,
+.portal-root .hot-card {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid color-mix(in srgb, var(--p-accent) 24%, var(--p-border));
+  border-radius: 14px;
+}
+.portal-root .quiz-opt {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid color-mix(in srgb, var(--p-accent) 24%, var(--p-border));
+  border-radius: 12px;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+.portal-root .quiz-opt:hover { transform: translateX(2px); border-color: var(--p-accent); }
+.portal-root .coupon {
+  background: linear-gradient(160deg, var(--p-accent-soft), rgba(255, 255, 255, 0.6));
+  border: 1px dashed color-mix(in srgb, var(--p-accent) 65%, var(--p-border));
+  border-radius: 18px;
+}
+.portal-root .search-row input,
+.portal-root .field input,
+.portal-root .field textarea,
+.portal-root .field select {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid color-mix(in srgb, var(--p-accent) 26%, var(--p-border));
+  border-radius: 12px;
+}
+.portal-root .search-row input:focus,
+.portal-root .field input:focus,
+.portal-root .field textarea:focus,
+.portal-root .field select:focus {
+  outline: none;
+  border-color: var(--p-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-accent) 22%, transparent);
+}
+.portal-root .meaning-grid img { background: #fff; border-radius: 12px; }
+
+/* ============ 定制选品页：3D 展柜卡片 ============ */
+.diy-exhibit { max-width: 1180px; }
+.diy-hero { text-align: center; padding: 26px 16px 22px; }
+.diy-kicker {
+  margin: 0 0 10px;
+  color: var(--p-accent);
+  letter-spacing: 0.32em;
+  font-size: 12px;
+  font-weight: 600;
+}
+.diy-hero .lead { margin: 10px auto 0; }
+.card-grid.is-tile { gap: 22px; perspective: 1200px; }
+.card-grid.is-tile .mat-card {
+  border-radius: 22px;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+}
+.card-grid.is-tile .mat-card:hover {
+  transform: translateY(-10px) rotateX(5deg) rotateY(-3deg);
+  box-shadow: 0 34px 58px -28px rgba(60, 40, 24, 0.55);
+}
+.card-grid.is-tile .mat-card img {
+  border-bottom: 1px solid color-mix(in srgb, var(--p-accent) 22%, var(--p-border));
+}
+.card-grid.is-tile .mat-body { padding: 18px 20px 20px; }
+.card-grid.is-tile .tool-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.card-grid.is-tile .tool-row .p-btn {
+  border-radius: 999px;
+  padding: 9px 16px;
+  font-size: 13px;
+}
+
+/* ============ 非展厅页：背景层次与卡片 3D 纵深 ============ */
+.portal-root {
+  background:
+    radial-gradient(1000px 520px at 12% -10%, rgba(185, 135, 70, 0.13), transparent 62%),
+    radial-gradient(900px 520px at 106% 18%, rgba(40, 90, 88, 0.1), transparent 62%),
+    radial-gradient(760px 480px at 50% 115%, rgba(185, 135, 70, 0.08), transparent 60%),
+    var(--p-bg);
+}
+.portal-root .tl-item,
+.portal-root .soft-card,
+.portal-root .detail-card,
+.portal-root .poster-sheet {
+  transform-style: preserve-3d;
+}
+.portal-root .tl-item {
+  border: 1px solid color-mix(in srgb, var(--p-accent) 22%, var(--p-border));
+  box-shadow: 0 22px 38px -28px rgba(60, 40, 24, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+}
+.portal-root .tl-item:hover {
+  transform: translateY(-5px) rotateX(3deg);
+  box-shadow: 0 30px 46px -28px rgba(60, 40, 24, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.portal-root .panel-title {
+  letter-spacing: 0.08em;
+}
+.portal-root .exhibit-title {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}

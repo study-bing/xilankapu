@@ -356,7 +356,7 @@ async function draw() {
     } else if (layer.kind === 'accessory') {
       const c = project({ x: layer.x, y: layer.y })
       const size = sizePct({ x: layer.width, y: layer.height })
-      drawAccessoryLayer(ctx, image, { x: c.x, y: c.y, w: size.x, h: size.y, rotation: layer.rotation || 0 }, { readonly: props.readonly })
+      drawAccessoryLayer(ctx, image, { x: c.x, y: c.y, w: size.x, h: size.y, rotation: layer.rotation || 0 }, { readonly: props.readonly, quad: props.quad ? quadPx() : null })
     } else {
       drawLayer(ctx, image, layer, flatFrame())
     }
