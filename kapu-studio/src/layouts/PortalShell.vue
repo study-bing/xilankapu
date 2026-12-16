@@ -2,10 +2,12 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ChatWidget from '../components/ChatWidget.vue'
+import MuseumFrame from '../components/hall/MuseumFrame.vue'
 import { useAgentStore } from '../stores/agentStore.js'
 import { useChatStore } from '../stores/chatStore.js'
 import { useExhibitionStore } from '../stores/exhibitionStore.js'
 import { useToast } from '../utils/toast.js'
+import { sound } from '../engine/soundEngine.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -26,12 +28,18 @@ const view = computed(() => exhibition.publicExhibition || {})
 const base = computed(() => view.value.base || {})
 const themeStyle = computed(() => {
   const theme = base.value.theme || {}
-  return {
+  const style = {
     '--p-bg': theme.background || '#F6F2EB',
     '--p-primary': theme.primary || '#8F3049',
     '--p-secondary': theme.secondary || '#285A58',
     '--p-accent': theme.accent || '#B98746'
   }
+  // 暗金博物馆：黑曜石底 / 毛玻璃 / 文字令牌锁定不动，只把后台配的主色与强调色
+  // 接到 --m-crimson 与 --m-gold 上（派生色阶在 tokens.css 里用 color-mix 跟着算）。
+  // 后台没配就留空，样式表里的朱砂红与鎏金兜底。
+  if (theme.primary) style['--m-crimson'] = theme.primary
+  if (theme.accent) style['--m-gold'] = theme.accent
+  return style
 })
 
 const agent = computed(() => {
@@ -86,6 +94,7 @@ function markInteract() {
 }
 
 function closePopup() {
+  if (popupOn.value) sound.playClose()
   popupOn.value = false
   sessionStorage.setItem('xilan_popup_seen', '1')
 }
@@ -106,6 +115,10 @@ function onMessagesUpdate(next) {
 }
 
 watch(() => agent.value?.id, loadMessages)
+
+watch(showPopup, (on) => {
+  if (on) sound.playOpen()
+})
 
 watch(
   () => route.fullPath,
@@ -138,7 +151,9 @@ onBeforeUnmount(() => {
     <header v-if="!isHall" class="p-nav" :class="{ 'is-scrolled': scrolled }">
       <router-link class="p-brand" to="/portal">{{ base.brand || '西兰卡普' }}</router-link>
       <nav class="p-links">
-        <router-link to="/portal">返回展厅</router-link>
+        <!-- /portal 是父路由，前缀匹配会让它在所有 /portal/* 子页都亮起；
+             这里关掉前缀激活，只在精确停在展厅首页时才高亮。 -->
+        <router-link to="/portal" active-class="" :class="{ 'router-link-active': route.path === '/portal' }">返回展厅</router-link>
         <router-link to="/portal/diy">定制工坊</router-link>
         <router-link to="/portal/rebirth">重生挑战</router-link>
       </nav>
@@ -147,7 +162,7 @@ onBeforeUnmount(() => {
     <div v-if="menu && !isHall" class="p-drawer-mask" @click.self="menu = false">
       <nav class="p-drawer">
         <button class="p-btn p-btn-ghost" type="button" @click="menu = false">关闭</button>
-        <router-link to="/portal" @click="menu = false">返回展厅</router-link>
+        <router-link to="/portal" active-class="" :class="{ 'router-link-active': route.path === '/portal' }" @click="menu = false">返回展厅</router-link>
         <router-link to="/portal/diy" @click="menu = false">定制工坊</router-link>
         <router-link to="/portal/rebirth" @click="menu = false">重生挑战</router-link>
       </nav>
@@ -160,15 +175,16 @@ onBeforeUnmount(() => {
       {{ base.footer || '西兰卡普数字化平台' }}
     </footer>
 
-    <div v-if="showPopup" class="detail-mask" @click.self="closePopup">
-      <div class="soft-card" style="width: min(420px, 100%); padding: 22px">
-        <h2 class="panel-title">{{ view.popup.title }}</h2>
-        <p class="lead">{{ view.popup.body }}</p>
-        <div class="hero-actions">
-          <button class="p-btn p-btn-primary" type="button" @click="goPopup">{{ view.popup.actionLabel || '去看看' }}</button>
-          <button class="p-btn p-btn-ghost" type="button" @click="closePopup">稍后再说</button>
+    <div v-if="showPopup" class="ritual-mask" data-museum="1" @click.self="closePopup">
+      <MuseumFrame as="section" class="ritual-pop" role="dialog" aria-label="馆内活动">
+        <p class="ritual-eyebrow">馆内活动</p>
+        <h2 class="ritual-title">{{ view.popup.title }}</h2>
+        <p class="ritual-body">{{ view.popup.body }}</p>
+        <div class="ritual-actions">
+          <button class="m-btn m-btn-primary gold-sheen" type="button" @click="goPopup">{{ view.popup.actionLabel || '去看看' }}</button>
+          <button class="m-btn m-btn-ghost" type="button" @click="closePopup">稍后再说</button>
         </div>
-      </div>
+      </MuseumFrame>
     </div>
 
     <ChatWidget

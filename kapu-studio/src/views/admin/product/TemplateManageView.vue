@@ -6,6 +6,7 @@ import AssetUploader from '../../../components/AssetUploader.vue'
 import AdminDrawer from '../../../components/admin/AdminDrawer.vue'
 import RefBlock from '../../../components/admin/RefBlock.vue'
 import SpliceCanvas from '../../../components/SpliceCanvas.vue'
+import { useExhibitionStore } from '../../../stores/exhibitionStore.js'
 import { useProductStore } from '../../../stores/productStore.js'
 import { useToast } from '../../../utils/toast.js'
 import UiButton from '../../../components/ui/UiButton.vue'
@@ -14,13 +15,24 @@ import UiInput from '../../../components/ui/UiInput.vue'
 import UiSwitch from '../../../components/ui/UiSwitch.vue'
 
 const store = useProductStore()
+const exhibition = useExhibitionStore()
 const toast = useToast()
 const editing = ref(null)
 const blocked = ref([])
 const trialLayers = ref([])
+const previewDark = ref(true)
 let regionDrag = null
 let cornerDrag = null
 const corners = computed(() => editing.value?.quad || [])
+
+const previewTone = computed(() => {
+  const theme = exhibition.exhibition.base?.theme || {}
+  const valid = (value) => (/^#[0-9a-f]{6}$/i.test(value || '') ? value : undefined)
+  return {
+    gold: valid(theme.accent),
+    crimson: valid(theme.primary)
+  }
+})
 
 const limits = computed(() => ({
   rotMin: editing.value?.rotation?.min ?? -30,
@@ -254,8 +266,8 @@ function remove(row) {
         <div v-for="(anchor, index) in editing.accessoryAnchors" :key="index" class="a-card is-inner anchor-row">
           <div class="anchor-head">
             <span>锚点 {{ index + 1 }}</span>
-            <button type="button" class="icon-btn" title="移除锚点" @click="editing.accessoryAnchors.splice(index, 1)">
-              <Trash2 :size="14" />
+            <button type="button" class="a-icon-btn is-danger" title="移除锚点" aria-label="移除锚点" @click="editing.accessoryAnchors.splice(index, 1)">
+              <Trash2 :size="14" aria-hidden="true" />
             </button>
           </div>
           <div class="grid-4">
@@ -275,14 +287,36 @@ function remove(row) {
         </div>
 
         <template v-if="trialLayers.length">
-          <p class="a-subhead">试拼预览</p>
-          <div class="canvas-frame" style="height: 300px">
+          <div class="preview-head">
+            <p class="a-subhead preview-subhead">试拼预览</p>
+            <div class="a-seg is-compact" role="group" aria-label="试拼预览底色">
+              <button
+                type="button"
+                :class="{ on: previewDark }"
+                :aria-pressed="previewDark"
+                @click="previewDark = true"
+              >
+                暗金展厅底
+              </button>
+              <button
+                type="button"
+                :class="{ on: !previewDark }"
+                :aria-pressed="!previewDark"
+                @click="previewDark = false"
+              >
+                浅色校验底
+              </button>
+            </div>
+          </div>
+          <div class="canvas-frame" :class="{ 'is-dark-preview': previewDark }" style="height: 300px">
             <SpliceCanvas
               v-model:layers="trialLayers"
               :base-src="editing.image"
               :region="editing.region"
               :quad="editing.quad"
               :limits="limits"
+              :dark="previewDark"
+              :tone="previewTone"
             />
           </div>
         </template>
@@ -304,10 +338,11 @@ function remove(row) {
   pointer-events: none;
 }
 .quad-svg polygon {
-  fill: rgba(143, 48, 73, 0.08);
-  stroke: var(--p-primary, #8f3049);
-  stroke-width: 1.4;
+  fill: color-mix(in srgb, var(--a-gold) 12%, transparent);
+  stroke: var(--ui-primary);
+  stroke-width: 1.6;
   stroke-dasharray: 5 4;
+  filter: drop-shadow(0 0 1px var(--a-gold)) drop-shadow(0 0 2px var(--a-gold));
 }
 .quad-handle {
   position: absolute;
@@ -315,31 +350,29 @@ function remove(row) {
   height: 14px;
   margin: -7px 0 0 -7px;
   border-radius: 50%;
-  background: var(--p-surface, #fff);
-  border: 2px solid var(--p-primary, #8f3049);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  background: var(--ui-surface);
+  border: 2px solid var(--ui-primary);
+  box-shadow:
+    0 0 0 1px var(--a-gold),
+    0 0 0 3px color-mix(in srgb, var(--a-gold) 45%, transparent),
+    0 1px 4px color-mix(in srgb, var(--a-side-bg) 35%, transparent);
   cursor: grab;
   touch-action: none;
 }
 .pagerow .tip { margin: 0; }
 .tip { margin: -6px 0 0; font-size: 12px; color: var(--ui-text-3); }
 .anchor-row { gap: 10px; }
-.anchor-head {
+.preview-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--ui-text-2);
+  gap: 10px;
+  flex-wrap: wrap;
 }
-.icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  color: var(--ui-text-3);
+.preview-subhead {
+  flex: 1;
+  min-width: 120px;
+  margin: 0;
 }
-.icon-btn:hover { background: var(--danger-soft); color: var(--danger); }
+.preview-subhead::after { display: none; }
 </style>

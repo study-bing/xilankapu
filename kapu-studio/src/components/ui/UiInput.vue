@@ -71,11 +71,15 @@ function onInput(event) {
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.ui-input::placeholder { color: var(--chat-placeholder, var(--ui-text-3)); }
+.ui-input::placeholder { color: var(--ui-placeholder, var(--ui-text-3)); }
 .ui-input:hover { border-color: var(--ui-text-3); }
 .ui-input:focus {
   border-color: var(--ui-primary);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-primary) 16%, transparent);
+}
+.ui-input:focus-visible {
+  outline: 2px solid var(--a-gold, var(--ui-primary));
+  outline-offset: 1px;
 }
 .ui-input:disabled { opacity: 0.55; cursor: not-allowed; }
 .is-area {
@@ -92,5 +96,8 @@ function onInput(event) {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238B90A0' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 10px center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-input { transition: none; }
 }
 </style>

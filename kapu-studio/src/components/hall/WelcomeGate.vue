@@ -1,317 +1,218 @@
 <script setup>
+/**
+ * 迎宾序幕：暗墨丝绸帷幕上，Canvas 实时绘制流动的鎏金与朱砂丝线经纬网。
+ *
+ * - 主按钮「推开织锦之门」：播放锦匣开启 + 梭子声，丝绸帷幕向两侧拉开（1.1s）后进入大屏；
+ * - 右上角「直接入馆」：不播帷幕，直接进入；
+ * - 系统开了「减少动态效果」或性能降级时，只画一帧静态丝线，不起循环；
+ * - 底图与热点都不在这里，大屏底图仍由 HallStage 提供。
+ */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { resolveAssetUrl } from '../../utils/assetUrl.js'
+import { sound } from '../../engine/soundEngine.js'
+import { settings } from '../../engine/settings.js'
 
 const props = defineProps({
   brand: { type: String, default: '西兰卡普' },
-  welcome: { type: Object, default: () => ({}) },
-  image: { type: String, default: '' }
+  welcome: { type: Object, default: () => ({}) }
 })
 const emit = defineEmits(['enter', 'opening'])
 
-const bg = ref('')
-const leaving = ref(false)
-const reduce = ref(false)
-const ready = ref(false)
-const bgCanvas = ref(null)
-const scrimCanvas = ref(null)
 const rootEl = ref(null)
-const tilt = ref({ x: 0, y: 0 })
+const canvasEl = ref(null)
+const leaving = ref(false)
 
-let image = null
-let progress = 0
-let raf = 0
-let startAt = 0
-let pointer = { x: 0, y: 0, active: false }
-let dpr = 1
-let size = { w: 0, h: 0 }
-let needsScrim = false
-let scrimRaf = 0
-
-const warpLines = Array.from({ length: 42 }, (_, i) => i)
-const motifs = ['八瓣花', '凤穿牡丹', '台台虎', '阳雀花', '金勾莲', '梭罗花', '蝴蝶花', '小龙花']
-
+const title = computed(() => props.welcome.title || props.brand)
 const verse = computed(() => props.welcome.verse || '经线不断，纬线成花。\n一块铺盖，盖过百年日子。')
 
-onMounted(async () => {
-  reduce.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  bg.value = props.image ? await resolveAssetUrl(props.image) : ''
-  if (bg.value) {
-    image = await loadImage(bg.value)
-  }
-  if (reduce.value) {
-    progress = 1
-    ready.value = true
-  }
-  resize()
-  window.addEventListener('resize', resize)
-  window.addEventListener('pointermove', onPointer, { passive: true })
-  window.addEventListener('pointerleave', onLeave)
-  if (!reduce.value) {
-    startAt = performance.now()
-    raf = requestAnimationFrame(loop)
-  } else {
-    paint()
-  }
-})
+let raf = 0
+let timer = 0
+let dpr = 1
+let size = { w: 0, h: 0 }
+let reduce = false
+let threads = []
 
-function loadImage(src) {
-  return new Promise((resolve) => {
-    const img = new Image()
-    img.onload = () => resolve(img)
-    img.onerror = () => resolve(null)
-    img.src = src
-  })
+function build() {
+  const { w, h } = size
+  const warp = Math.max(18, Math.round(w / 46))
+  const weft = Math.max(10, Math.round(h / 52))
+  threads = []
+  for (let i = 0; i < warp; i += 1) {
+    threads.push({ axis: 'x', at: ((i + 0.5) / warp) * w, amp: 5 + (i % 5) * 1.6, phase: i * 0.7, crimson: false, speed: 26 + (i % 7) * 9 })
+  }
+  for (let i = 0; i < weft; i += 1) {
+    threads.push({ axis: 'y', at: ((i + 0.5) / weft) * h, amp: 4 + (i % 4) * 1.4, phase: i * 1.1, crimson: i % 3 === 1, speed: 18 + (i % 5) * 7 })
+  }
+}
+
+function threadPath(ctx, thread, t) {
+  const { w, h } = size
+  const step = 36
+  ctx.beginPath()
+  if (thread.axis === 'x') {
+    for (let y = -step; y <= h + step; y += step) {
+      const x = thread.at + Math.sin(y * 0.006 + t * 0.5 + thread.phase) * thread.amp
+      if (y === -step) ctx.moveTo(x, y)
+      else ctx.lineTo(x, y)
+    }
+  } else {
+    for (let x = -step; x <= w + step; x += step) {
+      const y = thread.at + Math.sin(x * 0.005 + t * 0.4 + thread.phase) * thread.amp
+      if (x === -step) ctx.moveTo(x, y)
+      else ctx.lineTo(x, y)
+    }
+  }
+}
+
+/** 中央八瓣花：两个错开 45° 的方框 + 八片花瓣 + 同心圆，全部用细金线勾勒。 */
+function rosette(ctx, t) {
+  const { w, h } = size
+  const cx = w / 2
+  const cy = h * 0.47
+  const r = Math.min(w, h) * 0.36
+  ctx.save()
+  ctx.translate(cx, cy)
+  ctx.rotate(t * 0.02)
+  ctx.lineWidth = 1
+  for (let k = 0; k < 2; k += 1) {
+    ctx.save()
+    ctx.rotate((k * Math.PI) / 4)
+    ctx.strokeStyle = 'rgba(217, 178, 111, 0.2)'
+    ctx.strokeRect(-r * 0.72, -r * 0.72, r * 1.44, r * 1.44)
+    ctx.restore()
+  }
+  ctx.strokeStyle = 'rgba(166, 44, 59, 0.28)'
+  for (let i = 0; i < 8; i += 1) {
+    ctx.save()
+    ctx.rotate((i * Math.PI) / 4)
+    ctx.beginPath()
+    ctx.ellipse(r * 0.5, 0, r * 0.5, r * 0.17, 0, 0, Math.PI * 2)
+    ctx.stroke()
+    ctx.restore()
+  }
+  ctx.strokeStyle = 'rgba(245, 223, 169, 0.16)'
+  for (const k of [0.3, 0.52, 0.98]) {
+    ctx.beginPath()
+    ctx.arc(0, 0, r * k, 0, Math.PI * 2)
+    ctx.stroke()
+  }
+  ctx.restore()
+}
+
+function paint(now) {
+  const canvas = canvasEl.value
+  if (!canvas) return
+  const ctx = canvas.getContext('2d')
+  const t = (now || 0) / 1000
+  const { w, h } = size
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.clearRect(0, 0, w, h)
+
+  // 经纬底线
+  ctx.lineWidth = 1
+  for (const thread of threads) {
+    threadPath(ctx, thread, t)
+    ctx.strokeStyle = thread.crimson ? 'rgba(166, 44, 59, 0.26)' : 'rgba(217, 178, 111, 0.13)'
+    ctx.stroke()
+  }
+  // 沿丝线流动的高光：像梭子带着一段亮线划过
+  for (const thread of threads) {
+    threadPath(ctx, thread, t)
+    ctx.setLineDash([70, 260])
+    ctx.lineDashOffset = -t * thread.speed
+    ctx.strokeStyle = thread.crimson ? 'rgba(201, 59, 77, 0.6)' : 'rgba(245, 223, 169, 0.5)'
+    ctx.stroke()
+  }
+  ctx.setLineDash([])
+  rosette(ctx, t)
+}
+
+function frame(now) {
+  raf = requestAnimationFrame(frame)
+  paint(now)
 }
 
 function resize() {
   const root = rootEl.value
-  if (!root) return
+  const canvas = canvasEl.value
+  if (!root || !canvas) return
   dpr = Math.min(window.devicePixelRatio || 1, 2)
   size = { w: root.clientWidth, h: root.clientHeight }
-  for (const canvas of [bgCanvas.value, scrimCanvas.value]) {
-    if (!canvas) continue
-    canvas.width = Math.round(size.w * dpr)
-    canvas.height = Math.round(size.h * dpr)
-    canvas.style.width = `${size.w}px`
-    canvas.style.height = `${size.h}px`
-  }
-  paint()
+  canvas.width = Math.round(size.w * dpr)
+  canvas.height = Math.round(size.h * dpr)
+  build()
+  paint(performance.now())
 }
 
-function paint() {
-  paintBg()
-  paintScrim()
-}
-
-function paintBg() {
-  const canvas = bgCanvas.value
-  if (!canvas) return
-  const ctx = canvas.getContext('2d')
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-  ctx.clearRect(0, 0, size.w, size.h)
-  if (!image) {
-    ctx.fillStyle = '#1c1916'
-    ctx.fillRect(0, 0, size.w, size.h)
-    return
-  }
-  const scale = Math.max(size.w / image.width, size.h / image.height)
-  const w = image.width * scale
-  const h = image.height * scale
-  ctx.drawImage(image, (size.w - w) / 2, (size.h - h) / 2, w, h)
-}
-
-function noise(x, y) {
-  const v = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453
-  return v - Math.floor(v)
-}
-
-function paintScrim() {
-  const canvas = scrimCanvas.value
-  if (!canvas) return
-  const ctx = canvas.getContext('2d')
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-  ctx.clearRect(0, 0, size.w, size.h)
-  // 暗场
-  const grad = ctx.createLinearGradient(0, 0, size.w * 0.4, size.h)
-  grad.addColorStop(0, 'rgba(22, 17, 14, 0.9)')
-  grad.addColorStop(0.55, 'rgba(22, 17, 14, 0.82)')
-  grad.addColorStop(1, 'rgba(16, 12, 10, 0.94)')
-  ctx.fillStyle = grad
-  ctx.fillRect(0, 0, size.w, size.h)
-
-  // 经线
-  ctx.save()
-  for (let i = 0; i < warpLines.length; i += 1) {
-    const x = ((i + 0.5) / warpLines.length) * size.w
-    const a = 0.05 + (i % 5) * 0.012
-    ctx.strokeStyle = `rgba(214, 176, 108, ${a})`
-    ctx.lineWidth = 1
-    ctx.beginPath()
-    ctx.moveTo(x, 0)
-    ctx.lineTo(x, size.h)
-    ctx.stroke()
-  }
-  ctx.restore()
-
-  // 织造进度：一格格把暗场挖开（留一层薄纱，避免掀开后台词糊在照片上）
-  const cols = 46
-  const rows = 26
-  const cw = size.w / cols
-  const ch = size.h / rows
-  ctx.save()
-  ctx.globalCompositeOperation = 'destination-out'
-  const p = progress
-  for (let c = 0; c < cols; c += 1) {
-    for (let r = 0; r < rows; r += 1) {
-      const wave = (c / cols) * 0.78 + (r / rows) * 0.16 + noise(c, r) * 0.1
-      if (p * 1.05 < wave) continue
-      const alpha = Math.min(1, (p * 1.05 - wave) * 6) * 0.78
-      ctx.fillStyle = `rgba(0,0,0,${alpha})`
-      ctx.fillRect(c * cw - 0.5, r * ch - 0.5, cw + 1, ch + 1)
-    }
-  }
-  ctx.restore()
-
-  // 静态压暗：中央椭光、上下渐层，保证标题与印章始终立得住
-  ctx.save()
-  const vg = ctx.createRadialGradient(size.w * 0.5, size.h * 0.46, size.w * 0.05, size.w * 0.5, size.h * 0.5, size.w * 0.78)
-  vg.addColorStop(0, 'rgba(16, 12, 10, 0.42)')
-  vg.addColorStop(0.55, 'rgba(14, 10, 9, 0.2)')
-  vg.addColorStop(1, 'rgba(9, 7, 6, 0.62)')
-  ctx.fillStyle = vg
-  ctx.fillRect(0, 0, size.w, size.h)
-
-  const top = ctx.createLinearGradient(0, 0, 0, size.h * 0.3)
-  top.addColorStop(0, 'rgba(12, 9, 8, 0.62)')
-  top.addColorStop(1, 'rgba(12, 9, 8, 0)')
-  ctx.fillStyle = top
-  ctx.fillRect(0, 0, size.w, size.h * 0.3)
-
-  const bottom = ctx.createLinearGradient(0, size.h * 0.58, 0, size.h)
-  bottom.addColorStop(0, 'rgba(10, 7, 6, 0)')
-  bottom.addColorStop(1, 'rgba(9, 6, 5, 0.78)')
-  ctx.fillStyle = bottom
-  ctx.fillRect(0, size.h * 0.58, size.w, size.h * 0.42)
-  ctx.restore()
-
-  // 指针处的一盏灯：随鼠标走，暖光提亮局部
-  if (pointer.active) {
-    ctx.save()
-    ctx.globalCompositeOperation = 'destination-out'
-    const r = Math.min(size.w, size.h) * 0.3
-    const g = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, r)
-    g.addColorStop(0, 'rgba(0,0,0,0.55)')
-    g.addColorStop(0.5, 'rgba(0,0,0,0.26)')
-    g.addColorStop(1, 'rgba(0,0,0,0)')
-    ctx.fillStyle = g
-    ctx.beginPath()
-    ctx.arc(pointer.x, pointer.y, r, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.restore()
-
-    ctx.save()
-    ctx.globalCompositeOperation = 'lighter'
-    const glow = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, r * 1.15)
-    glow.addColorStop(0, 'rgba(236, 200, 126, 0.22)')
-    glow.addColorStop(0.45, 'rgba(214, 150, 96, 0.08)')
-    glow.addColorStop(1, 'rgba(232, 196, 122, 0)')
-    ctx.fillStyle = glow
-    ctx.fillRect(pointer.x - r * 1.2, pointer.y - r * 1.2, r * 2.4, r * 2.4)
-    ctx.restore()
-  }
-}
-
-function loop(now) {
-  const t = Math.min(1, (now - startAt) / 2400)
-  progress = 1 - Math.pow(1 - t, 2.2)
-  paintScrim()
-  if (t >= 1) {
-    ready.value = true
+function sync() {
+  if (raf) {
+    cancelAnimationFrame(raf)
     raf = 0
-    return
   }
-  raf = requestAnimationFrame(loop)
-}
-
-function scheduleScrim() {
-  if (scrimRaf) return
-  scrimRaf = requestAnimationFrame(() => {
-    scrimRaf = 0
-    paintScrim()
-  })
-}
-
-function onPointer(event) {
-  if (leaving.value) return
-  const rect = rootEl.value?.getBoundingClientRect()
-  if (!rect) return
-  pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top, active: true }
-  tilt.value = {
-    x: ((event.clientX - rect.left) / rect.width - 0.5) * -6,
-    y: ((event.clientY - rect.top) / rect.height - 0.5) * 5
-  }
-  scheduleScrim()
-}
-
-function onLeave() {
-  pointer.active = false
-  tilt.value = { x: 0, y: 0 }
-  scheduleScrim()
+  if (reduce || settings.liteFx) return
+  raf = requestAnimationFrame(frame)
 }
 
 function enter() {
   if (leaving.value) return
+  leaving.value = true
   emit('opening')
-  if (reduce.value) {
+  sound.playUnbox()
+  sound.playShuttle()
+  if (reduce) {
     emit('enter')
     return
   }
-  leaving.value = true
-  pointer.active = false
-  startAt = performance.now()
-  const from = progress
-  const dur = 720
-  const finish = (now) => {
-    const t = Math.min(1, (now - startAt) / dur)
-    progress = from + (1 - from) * t
-    paintScrim()
-    if (t < 1) requestAnimationFrame(finish)
-  }
-  requestAnimationFrame(finish)
-  window.setTimeout(() => emit('enter'), 1120)
+  timer = window.setTimeout(() => emit('enter'), 1100)
 }
 
+function skip() {
+  if (leaving.value) return
+  leaving.value = true
+  emit('opening')
+  sound.playShuttle()
+  emit('enter')
+}
+
+onMounted(() => {
+  reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  resize()
+  window.addEventListener('resize', resize)
+  sync()
+})
+
 onBeforeUnmount(() => {
-  cancelAnimationFrame(raf)
-  cancelAnimationFrame(scrimRaf)
+  if (raf) cancelAnimationFrame(raf)
+  window.clearTimeout(timer)
   window.removeEventListener('resize', resize)
-  window.removeEventListener('pointermove', onPointer)
-  window.removeEventListener('pointerleave', onLeave)
 })
 </script>
 
 <template>
-  <section
-    ref="rootEl"
-    class="gate"
-    :class="{ leaving, ready }"
-    aria-label="展厅入口"
-  >
-    <canvas ref="bgCanvas" class="gate-bg" />
-    <canvas ref="scrimCanvas" class="gate-scrim" />
-
-    <div class="gate-warp" aria-hidden="true">
-      <i v-for="n in warpLines" :key="n" :style="{ left: ((n - 0.5) / warpLines.length) * 100 + '%', transitionDelay: (n % 12) * 0.03 + 's' }" />
+  <section ref="rootEl" class="gate" :class="{ leaving }" aria-label="展厅入口">
+    <div class="gate-doors" aria-hidden="true">
+      <div class="gate-door left" />
+      <div class="gate-door right" />
     </div>
+    <canvas ref="canvasEl" class="gate-threads" aria-hidden="true" />
 
-    <div class="gate-copy" :style="{ transform: `rotateX(${tilt.y}deg) rotateY(${tilt.x}deg)` }">
+    <button class="gate-skip" type="button" @click="skip">直接入馆</button>
+
+    <div class="gate-copy">
+      <div class="gate-seal" aria-hidden="true">西兰</div>
       <p class="gate-kicker">
         <span class="gate-kicker-line" />
         {{ welcome.kicker || '土家织锦 · 国家级非物质文化遗产' }}
+        <span class="gate-kicker-line is-right" />
       </p>
       <h1 class="gate-title">
-        <span v-for="(ch, i) in (welcome.title || brand).split('')" :key="i" :style="{ animationDelay: 0.32 + i * 0.09 + 's' }">{{ ch }}</span>
+        <span v-for="(ch, i) in title.split('')" :key="i" :style="{ animationDelay: 0.3 + i * 0.09 + 's' }">{{ ch }}</span>
       </h1>
       <p class="gate-verse">{{ verse }}</p>
       <div class="gate-actions">
-        <button class="gate-enter" type="button" @click="enter">
-          <span class="gate-enter-ico" aria-hidden="true">
-            <i /><i /><i />
-          </span>
-          {{ welcome.button || '织锦启门 · 入厅参观' }}
+        <button class="gate-enter m-btn m-btn-primary gold-sheen" type="button" @click="enter">
+          {{ welcome.button || '推开织锦之门' }}
         </button>
-        <span class="gate-hint">{{ welcome.hint || '拖动鼠标，光会跟着梭子走' }}</span>
-      </div>
-    </div>
-
-    <div class="gate-side" aria-hidden="true">西兰卡普 · 花铺盖</div>
-
-    <div class="gate-seal" aria-hidden="true">西兰</div>
-
-    <div class="gate-motifs" aria-hidden="true">
-      <div class="gate-motifs-track">
-        <span v-for="(m, i) in [...motifs, ...motifs]" :key="i">{{ m }}<i>◆</i></span>
+        <span class="gate-hint">{{ welcome.hint || '五厅漫游 · 纹样定制 · 残片重生' }}</span>
       </div>
     </div>
 

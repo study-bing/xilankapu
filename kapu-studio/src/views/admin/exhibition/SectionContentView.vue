@@ -40,6 +40,10 @@ function load() {
   for (const section of next.sections || []) {
     section.scene = section.scene || { image: '', width: 1920, height: 1080 }
     section.hotspots = section.hotspots || []
+    for (const spot of section.hotspots) {
+      spot.body = spot.body || ''
+      spot.image = spot.image || ''
+    }
   }
   form.value = next
 }
@@ -66,6 +70,8 @@ function addSceneSpot(section, event) {
     label: '展项',
     panel: section.id,
     to: '',
+    body: '',
+    image: '',
     x: Math.max(0, Math.round((x - 8) * 10) / 10),
     y: Math.max(0, Math.round((y - 10) * 10) / 10),
     w: 16,
@@ -132,11 +138,11 @@ function reset() {
           <div class="item-head">
             <strong class="num">{{ item.id }}</strong>
             <div class="item-ops">
-              <button type="button" class="icon-btn" title="上移" :disabled="index === 0" @click="moveHistory(index, -1)">
-                <ArrowUp :size="15" />
+              <button type="button" class="a-icon-btn" title="上移" aria-label="上移" :disabled="index === 0" @click="moveHistory(index, -1)">
+                <ArrowUp :size="15" aria-hidden="true" />
               </button>
-              <button type="button" class="icon-btn" title="下移" :disabled="index === form.historyItems.length - 1" @click="moveHistory(index, 1)">
-                <ArrowDown :size="15" />
+              <button type="button" class="a-icon-btn" title="下移" aria-label="下移" :disabled="index === form.historyItems.length - 1" @click="moveHistory(index, 1)">
+                <ArrowDown :size="15" aria-hidden="true" />
               </button>
             </div>
             <UiSwitch v-model="item.milestone" label="2006 非遗节点" />
@@ -180,8 +186,8 @@ function reset() {
         <div v-for="(spot, index) in form.craft.loom.hotspots" :key="spot.id" class="a-card is-inner">
           <div class="item-head">
             <strong>热点 {{ index + 1 }}</strong>
-            <button type="button" class="icon-btn" title="删除热点" @click="form.craft.loom.hotspots.splice(index, 1)">
-              <Trash2 :size="14" />
+            <button type="button" class="a-icon-btn is-danger" title="删除热点" aria-label="删除热点" @click="form.craft.loom.hotspots.splice(index, 1)">
+              <Trash2 :size="14" aria-hidden="true" />
             </button>
           </div>
           <div class="grid-2">
@@ -237,8 +243,8 @@ function reset() {
           <div v-for="(spot, index) in section.hotspots" :key="spot.id" class="a-card is-inner spot-card">
             <div class="item-head">
               <strong>热区 {{ index + 1 }}</strong>
-              <button type="button" class="icon-btn" title="删除热区" @click="section.hotspots.splice(index, 1)">
-                <Trash2 :size="14" />
+              <button type="button" class="a-icon-btn is-danger" title="删除热区" aria-label="删除热区" @click="section.hotspots.splice(index, 1)">
+                <Trash2 :size="14" aria-hidden="true" />
               </button>
             </div>
             <div class="grid-2">
@@ -254,6 +260,10 @@ function reset() {
               </UiField>
             </div>
             <UiField label="直达路径" hint="留空则打开上面选择的面板"><UiInput v-model="spot.to" placeholder="/hall/..." /></UiField>
+            <AssetUploader v-model="spot.image" label="配图" />
+            <UiField label="正文" hint="填了正文或配图，前台只显示这个热区自己的内容；都留空才打开整厅面板">
+              <UiInput kind="textarea" v-model="spot.body" />
+            </UiField>
             <div class="grid-4">
               <UiField label="X%"><UiInput v-model.number="spot.x" type="number" /></UiField>
               <UiField label="Y%"><UiInput v-model.number="spot.y" type="number" /></UiField>
@@ -273,29 +283,19 @@ function reset() {
 </template>
 
 <style scoped>
-.item-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.item-head strong { font-size: 13px; color: var(--ui-text-2); margin-right: auto; }
-.item-ops { display: inline-flex; gap: 4px; }
-.icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  color: var(--ui-text-3);
-}
-.icon-btn:hover:not(:disabled) { background: var(--ui-surface); color: var(--ui-text); }
-.icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 .hotspot {
   position: absolute;
   width: 14px;
   height: 14px;
   margin: -7px 0 0 -7px;
   border-radius: 50%;
-  border: 2px solid var(--ui-surface);
+  border: 2px solid var(--a-gold);
   background: var(--ui-primary);
-  box-shadow: 0 0 0 1px var(--ui-primary);
+  box-shadow:
+    inset 0 0 0 1px var(--ui-primary),
+    0 0 0 1px var(--ui-surface),
+    0 0 0 3px color-mix(in srgb, var(--a-gold) 55%, transparent),
+    0 2px 8px color-mix(in srgb, var(--a-side-bg) 45%, transparent);
   cursor: pointer;
 }
 .tip { margin: 0; font-size: 12px; color: var(--ui-text-3); }

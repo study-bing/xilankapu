@@ -82,7 +82,7 @@ function remove(tag) {
 }
 .tag-input:focus-within {
   border-color: var(--ui-primary);
-  box-shadow: 0 0 0 3px rgba(78, 70, 229, 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-primary) 12%, transparent);
 }
 .tag-item {
   display: inline-flex;
@@ -91,7 +91,8 @@ function remove(tag) {
   height: 24px;
   padding: 0 4px 0 8px;
   border-radius: 6px;
-  background: var(--primary-soft);
+  border: 1px solid color-mix(in srgb, var(--a-gold) 30%, transparent);
+  background: var(--ui-primary-soft);
   color: var(--ui-primary);
   font-size: 12px;
   line-height: 1;
@@ -99,6 +100,7 @@ function remove(tag) {
 .tone-danger .tag-item {
   background: var(--danger-soft);
   color: var(--danger-ink);
+  border-color: color-mix(in srgb, var(--danger) 26%, transparent);
 }
 .tag-x {
   display: inline-flex;
@@ -109,7 +111,7 @@ function remove(tag) {
 }
 .tag-x:hover {
   opacity: 1;
-  background: rgba(0, 0, 0, 0.06);
+  background: color-mix(in srgb, currentColor 12%, transparent);
 }
 .tag-field {
   flex: 1;

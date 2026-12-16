@@ -173,3 +173,102 @@
 .chat.chat-widget .composer-hint {
   display: none;
 }
+/* ===== 展厅态：暗金博物馆黑曜石磨砂（Phase 2） =====
+   ChatWidget 的 scoped 样式把 .cw-root.is-guide[data-v-*] 抬到 (0,3,0)，
+   这里用 .portal-root.is-hall .cw-root.is-guide.is-guide 抬到 (0,4,0) 才能稳定压过它。
+   只在展厅路由（.portal-root.is-hall）生效，其它门户页的向导仍是浅色。 */
+.portal-root.is-hall .cw-root.is-guide.is-guide {
+  --ui-surface: var(--m-glass-strong);
+  --ui-surface-2: var(--m-surface);
+  --ui-border: var(--m-gold-line);
+  --ui-border-strong: var(--m-gold);
+  --ui-line-soft: var(--m-surface-2);
+  --ui-primary: var(--m-crimson);
+  --ui-primary-soft: var(--m-crimson-soft);
+  --ui-accent: var(--m-gold);
+  --ui-on-primary: var(--m-ink-1);
+  --border: var(--m-gold-line);
+  --border-strong: var(--m-gold);
+  --primary-hover: var(--m-crimson-bright);
+  --primary-soft: var(--m-crimson-soft);
+  --primary-soft-2: var(--m-surface-2);
+  --text: var(--m-ink-1);
+  --text-2: var(--m-ink-2);
+  --text-3: var(--m-ink-3);
+  --chat-canvas: transparent;
+  --chat-bubble: var(--m-surface-2);
+  --chat-panel: var(--m-surface);
+  --chat-line: var(--m-gold-line);
+  --chat-line-strong: var(--m-gold);
+  --chat-soft-border: var(--m-gold-line);
+  --chat-soft-hover: var(--m-surface-2);
+  --chat-warn-bg: var(--m-surface);
+  --chat-warn-border: var(--m-gold-line);
+  --chat-warn-fill: var(--m-surface-2);
+  --chat-warn-deep: var(--m-gold-light);
+  --chat-gold: var(--m-gold);
+  --chat-placeholder: var(--m-ink-3);
+  --chat-fab: var(--m-crimson);
+  --chat-stop: var(--m-surface-2);
+  --chat-meta: var(--m-ink-3);
+  --chat-meta-bg: var(--m-surface-2);
+  --chat-dash: var(--m-gold-line);
+  --chat-faint: var(--m-ink-3);
+  --chat-ink: var(--m-ink-2);
+  --chat-link: var(--m-gold-light);
+  --chat-rule: var(--m-gold-line);
+  /* 语义色在暗底上提亮，保证可读 */
+  --success-ink: color-mix(in srgb, var(--success) 65%, #fff);
+  --warn-ink: color-mix(in srgb, var(--warn) 70%, #fff);
+  --danger-ink: color-mix(in srgb, var(--danger) 75%, #fff);
+  --danger-soft: var(--m-crimson-soft);
+}
+.portal-root.is-hall .cw-root.is-guide .cw-fab.is-open {
+  background: var(--m-glass-strong);
+  border-color: var(--m-gold-line);
+  color: var(--m-ink-2);
+  box-shadow: inset 0 0 0 1px var(--m-gold-line), 0 12px 24px -16px rgba(0, 0, 0, 0.9);
+}
+.portal-root.is-hall .cw-root.is-guide .cw-unread {
+  box-shadow: 0 0 0 2px var(--m-surface);
+}
+.portal-root.is-hall .cw-root.is-guide .cw-head {
+  background: linear-gradient(180deg, rgba(217, 178, 111, 0.12), transparent);
+  border-bottom-color: var(--m-gold-line);
+}
+.portal-root.is-hall .cw-root.is-guide .cw-panel {
+  border-color: var(--m-gold-line);
+  background: var(--m-glass-strong);
+  backdrop-filter: var(--m-blur);
+  -webkit-backdrop-filter: var(--m-blur);
+  box-shadow: 0 34px 70px -30px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(245, 223, 169, 0.12);
+}
+.portal-root.is-hall .cw-root.is-guide .cw-tip {
+  background: var(--m-glass-strong);
+  border-color: var(--m-gold-line);
+  color: var(--m-ink-2);
+  box-shadow: 0 14px 30px -20px rgba(0, 0, 0, 0.9);
+}
+.portal-root.is-hall .cw-root.is-guide .cw-tip:hover { color: var(--m-ink-1); }
+/* 面板根节点没有显式 color，标题（.cw-name / .welcome-name）会继承 .portal-root 的浅色主题字色，
+   在暗底上几乎看不见；这里把面板默认字色钉回暖白。 */
+.portal-root.is-hall .cw-root.is-guide .cw-panel,
+.portal-root.is-hall .cw-root.is-guide .chat {
+  color: var(--m-ink-1);
+}
+.portal-root.is-hall .cw-root.is-guide .welcome-desc { color: var(--m-ink-2); }
+/* 用户气泡与发送键：底色是朱砂，字要回到暖白，不能跟着 --ui-surface 变黑 */
+.portal-root.is-hall .cw-root.is-guide .bubble.user,
+.portal-root.is-hall .cw-root.is-guide .send-btn {
+  color: var(--m-ink-1);
+  box-shadow: none;
+}
+.portal-root.is-hall .cw-root.is-guide .chat.chat-widget .composer,
+.portal-root.is-hall .cw-root.is-guide .chat.chat-widget .composer-box {
+  background: transparent;
+  border-color: var(--m-gold-line);
+}
+html[data-lite-fx='1'] .portal-root.is-hall .cw-root.is-guide .cw-panel {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}

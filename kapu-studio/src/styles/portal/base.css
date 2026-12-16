@@ -23,32 +23,51 @@
   gap: 28px;
   height: 72px;
   padding: 0 32px;
-  background: rgba(246, 242, 235, 0.88);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid transparent;
+  /* 暗金博物馆：黑曜石毛玻璃，不再用浅米白半透明底 */
+  background: var(--m-glass);
+  backdrop-filter: var(--m-blur);
+  -webkit-backdrop-filter: var(--m-blur);
+  border-bottom: 1px solid rgba(217, 178, 111, 0.14);
+  color: var(--m-ink-1);
+  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
-.p-nav.is-scrolled { border-bottom-color: rgba(185, 135, 70, 0.45); }
+.p-nav.is-scrolled {
+  background: var(--m-glass-strong);
+  border-bottom-color: var(--m-gold-line);
+  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.9), inset 0 -1px 0 rgba(217, 178, 111, 0.12);
+}
 .p-brand {
-  font-family: var(--p-serif);
+  font-family: var(--m-serif);
+  color: var(--m-ink-1);
   font-weight: 600;
   letter-spacing: 0.14em;
   font-size: 20px;
   white-space: nowrap;
+  transition: color 0.2s ease;
 }
+.p-brand:hover { color: var(--m-gold-light); }
 .p-links { display: flex; gap: 4px; flex: 1; min-width: 0; }
 .p-links a {
   padding: 8px 12px;
   border-radius: 999px;
-  color: var(--p-text-2);
+  border: 1px solid transparent;
+  color: var(--m-ink-2);
   font-size: 14px;
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
 }
-.p-links a.router-link-active { color: var(--p-primary); background: var(--p-primary-soft); }
+.p-links a:hover { color: var(--m-ink-1); background: rgba(217, 178, 111, 0.08); }
+.p-links a.router-link-active {
+  color: var(--m-gold-light);
+  background: var(--m-gold-soft);
+  border-color: var(--m-gold-line);
+}
 .p-menu-btn, .p-drawer, .p-drawer-mask { display: none; }
 
 .p-main { min-height: calc(100vh - 72px); }
 .p-footer {
   padding: 28px 32px 88px;
-  color: var(--p-text-3);
+  color: var(--m-ink-3);
+  background: transparent;
   font-size: 13px;
 }
 .weave-rule {
@@ -317,13 +336,40 @@
   .hero, .zone-grid, .card-grid, .compare, .steps, .detail-card, .workbench, .meaning-grid, .split { grid-template-columns: 1fr; }
   .zone-grid { grid-template-columns: 1fr 1fr; }
   .p-links { display: none; }
-  .p-menu-btn { display: inline-flex; margin-left: auto; border: 1px solid var(--p-border); background: transparent; border-radius: 999px; padding: 8px 12px; }
+  .p-menu-btn {
+    display: inline-flex; margin-left: auto; border-radius: 999px; padding: 8px 12px;
+    border: 1px solid var(--m-gold-line); background: var(--m-glass); color: var(--m-ink-1);
+  }
   .p-drawer-mask { display: block; }
   .p-drawer {
     display: flex; flex-direction: column; gap: 8px;
     position: fixed; inset: 0 0 0 auto; width: min(320px, 86vw);
-    background: var(--p-bg); padding: 24px; z-index: 70;
+    background: var(--m-surface); padding: 24px; z-index: 70;
+    border-left: 1px solid var(--m-gold-line);
+    color: var(--m-ink-1);
   }
+  /* 抽屉内链接与 .p-links a 保持同一套暗金配色 */
+  .p-drawer a {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    color: var(--m-ink-2);
+    font-size: 14px;
+    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+  .p-drawer a:hover { color: var(--m-ink-1); background: rgba(217, 178, 111, 0.08); }
+  .p-drawer a.router-link-active {
+    color: var(--m-gold-light);
+    background: var(--m-gold-soft);
+    border-color: var(--m-gold-line);
+  }
+  /* 带上 .portal-root 前缀：压过后面 `.portal-root .p-btn-ghost` 的 (0,2,0) */
+  .portal-root .p-drawer .p-btn-ghost {
+    border-color: var(--m-gold-line);
+    background: var(--m-glass);
+    color: var(--m-ink-2);
+  }
+  .portal-root .p-drawer .p-btn-ghost:hover { border-color: var(--m-gold); color: var(--m-ink-1); }
   .tl-item { grid-template-columns: 96px 1fr; }
   .quote-rail, .rail { border: 0; }
 }
@@ -411,7 +457,8 @@
 
 .portal-root .exhibit-title { letter-spacing: 0.05em; }
 .portal-root .lead { color: var(--p-text-2); }
-.portal-root .weave-rule { opacity: 0.7; }
+/* 暗底上织纹线压低透明度，避免金色菱形在黑曜石底上抢眼 */
+.portal-root .weave-rule { opacity: 0.45; }
 
 /* 档案弹窗内部：时间线、步骤、热区说明、问答、券 */
 .portal-root .detail-card {
@@ -497,12 +544,14 @@
 }
 
 /* ============ 非展厅页：背景层次与卡片 3D 纵深 ============ */
+/* 暗金黑曜石底：导航上方、页脚下方与页面回弹时都不再露浅米白。
+   展厅路由由 hall.css 的 `.portal-root.is-hall`（更高优先级）接管，不受影响。 */
 .portal-root {
   background:
-    radial-gradient(1000px 520px at 12% -10%, rgba(185, 135, 70, 0.13), transparent 62%),
-    radial-gradient(900px 520px at 106% 18%, rgba(40, 90, 88, 0.1), transparent 62%),
-    radial-gradient(760px 480px at 50% 115%, rgba(185, 135, 70, 0.08), transparent 60%),
-    var(--p-bg);
+    radial-gradient(1000px 520px at 12% -10%, rgba(217, 178, 111, 0.08), transparent 62%),
+    radial-gradient(900px 520px at 106% 18%, rgba(35, 75, 82, 0.14), transparent 62%),
+    var(--m-bg);
+  color: var(--m-ink-1);
 }
 .portal-root .tl-item,
 .portal-root .soft-card,
@@ -525,3 +574,280 @@
 .portal-root .exhibit-title {
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
 }
+
+/* ============ 暗金博物馆基座（Phase 1） ============
+   只提供通用材质与按钮，不改任何现有页面的观感；哪个区域开始改造，
+   就在它的根节点挂 data-museum="1"（令牌见 tokens.css）。
+   硬件降级：html[data-lite-fx="1"] 时关掉毛玻璃与扫光，粒子循环由 JS 读同一标志。 */
+
+[data-museum='1'],
+.m-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(217, 178, 111, 0.45) transparent;
+}
+[data-museum='1']::-webkit-scrollbar,
+.m-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+[data-museum='1']::-webkit-scrollbar-thumb,
+.m-scroll::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 99px;
+  background: linear-gradient(180deg, rgba(217, 178, 111, 0.6), rgba(143, 104, 48, 0.6)) padding-box;
+}
+[data-museum='1']::-webkit-scrollbar-track,
+.m-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 黑曜石毛玻璃：弹窗、顶栏、底栏、浮卡的统一表面 */
+.museum-glass {
+  background: var(--m-glass);
+  backdrop-filter: var(--m-blur);
+  -webkit-backdrop-filter: var(--m-blur);
+  border: 1px solid var(--m-gold-line);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(232, 197, 128, 0.14);
+}
+
+/* 展柜顶光灯锥：宿主需要是定位元素（弹窗、展台、卡片都满足） */
+.museum-spotlight {
+  position: relative;
+}
+.museum-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 46%;
+  background: var(--m-spot);
+  pointer-events: none;
+}
+
+/* 动态香槟金高光扫过：丝绸与金属铭牌的反光 */
+.gold-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.gold-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 36%, rgba(245, 223, 169, 0.26) 50%, transparent 64%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+.gold-sheen:hover::after,
+.gold-sheen:focus-visible::after {
+  animation: m-sheen 0.85s var(--m-ease-out);
+}
+@keyframes m-sheen {
+  to { transform: translateX(120%); }
+}
+
+/* 暗金按钮 */
+.m-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  transition: transform 0.2s var(--m-ease-out), border-color 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+.m-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
+}
+/* 带 .portal-root 前缀：压过第 11 行 `.portal-root button { color: inherit }` 的 (0,1,1)，
+   否则暗金按钮在朱砂/鎏金底上会继承浅色主题的深字。 */
+.portal-root .m-btn-primary {
+  background: linear-gradient(135deg, var(--m-crimson-bright) 0%, var(--m-crimson) 55%, var(--m-crimson-deep) 100%);
+  border-color: rgba(217, 178, 111, 0.55);
+  color: var(--m-ink-1);
+  box-shadow: 0 14px 28px -16px rgba(166, 44, 59, 0.9), inset 0 1px 0 rgba(245, 223, 169, 0.25);
+}
+.portal-root .m-btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  border-color: var(--m-gold-light);
+}
+.portal-root .m-btn-gold {
+  background: linear-gradient(135deg, rgba(217, 178, 111, 0.18), rgba(217, 178, 111, 0.05));
+  border-color: var(--m-gold-line);
+  color: var(--m-gold-light);
+}
+.portal-root .m-btn-gold:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--m-gold);
+  box-shadow: 0 12px 24px -18px rgba(217, 178, 111, 0.8);
+}
+.portal-root .m-btn-ghost {
+  background: var(--m-glass);
+  backdrop-filter: var(--m-blur);
+  -webkit-backdrop-filter: var(--m-blur);
+  border-color: rgba(217, 178, 111, 0.18);
+  color: var(--m-ink-2);
+}
+.portal-root .m-btn-ghost:hover:not(:disabled) {
+  color: var(--m-ink-1);
+  border-color: var(--m-gold-line);
+}
+
+/* 硬件降级：低配一体机关掉重毛玻璃与扫光动画 */
+html[data-lite-fx='1'] .museum-glass,
+html[data-lite-fx='1'] .m-btn-ghost {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-lite-fx='1'] .museum-glass {
+  background: var(--m-glass-strong);
+}
+/* 导航栏同样降级：去掉毛玻璃，直接用不透明度更高的黑曜石底 */
+html[data-lite-fx='1'] .p-nav {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: var(--m-glass-strong);
+}
+html[data-lite-fx='1'] .gold-sheen::after {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gold-sheen::after { animation: none; }
+  .m-btn { transition: none; }
+}
+
+/* ============ 暗金仪式浮层：30 秒活动弹窗（Phase 2） ============
+   只换外壳与质感；延迟秒数、防游戏打断、单会话不重复的逻辑仍在 PortalShell 里未动。 */
+.ritual-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(120% 90% at 50% 20%, rgba(217, 178, 111, 0.12), transparent 55%),
+    rgba(6, 5, 4, 0.66);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: ritual-fade 0.3s ease;
+}
+.portal-root .ritual-pop.museum-frame {
+  width: min(440px, 100%);
+  padding: 36px 30px 26px;
+  border-radius: 20px;
+  text-align: center;
+  animation: ritual-rise 0.5s var(--m-ease-out) both;
+}
+.ritual-eyebrow {
+  position: relative;
+  margin: 0 0 10px;
+  font-size: 12px;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  color: var(--m-gold);
+}
+.ritual-title {
+  position: relative;
+  margin: 0 0 12px;
+  font-family: var(--m-serif);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  color: var(--m-ink-1);
+}
+.ritual-body {
+  position: relative;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--m-ink-2);
+}
+.ritual-actions {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+@keyframes ritual-fade {
+  from { opacity: 0; }
+}
+@keyframes ritual-rise {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+}
+html[data-lite-fx='1'] .ritual-mask { backdrop-filter: none; -webkit-backdrop-filter: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ritual-mask, .portal-root .ritual-pop.museum-frame { animation: none; }
+}
+
+/* ============ 暗金作用域内的旧组件兜底（过渡期） ============
+   五大展区视图要到 Phase 3 才逐个重做；在此之前展柜弹窗里的旧内容已经通过
+   [data-museum='1'] 拿到暗金令牌，这里只把 base.css 里写死的浅色底换成黑曜石表面，
+   避免「暖白字压在暖白底上」。全部限定在 [data-museum='1'] 子树内，不影响其它页面。 */
+[data-museum='1'] .zone-card,
+[data-museum='1'] .mat-card,
+[data-museum='1'] .soft-card,
+[data-museum='1'] .poster-sheet {
+  background: linear-gradient(168deg, var(--m-surface-2), var(--m-surface));
+  border-color: var(--m-gold-line);
+  box-shadow: 0 18px 36px -26px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(245, 223, 169, 0.08);
+}
+[data-museum='1'] .mat-card::after { display: none; }
+[data-museum='1'] .step,
+[data-museum='1'] .hot-card,
+[data-museum='1'] .quiz-opt {
+  background: var(--m-surface-2);
+  border-color: var(--m-gold-line);
+}
+[data-museum='1'] .quiz-opt.on { background: var(--m-indigo-soft); border-color: var(--m-gold); }
+[data-museum='1'] .quiz-opt.bad { background: var(--m-crimson-soft); border-color: var(--m-crimson-bright); }
+[data-museum='1'] .detail-card {
+  background: linear-gradient(170deg, var(--m-surface-2), var(--m-surface));
+  border-color: var(--m-gold-line);
+}
+[data-museum='1'] .tl-item {
+  background: var(--m-surface);
+  border-color: var(--m-gold-line);
+  box-shadow: 0 22px 38px -28px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(245, 223, 169, 0.08);
+}
+[data-museum='1'] .mat-card img,
+[data-museum='1'] .meaning-grid img,
+[data-museum='1'] .tl-item img,
+[data-museum='1'] .detail-card img,
+[data-museum='1'] .hero-frame img,
+[data-museum='1'] .loom img {
+  background: var(--m-bg-deep);
+  border-color: var(--m-gold-line);
+}
+[data-museum='1'] .search-row input,
+[data-museum='1'] .field input,
+[data-museum='1'] .field textarea,
+[data-museum='1'] .field select {
+  background: var(--m-bg-deep);
+  border-color: var(--m-gold-line);
+  color: var(--m-ink-1);
+}
+[data-museum='1'] .p-btn-ghost {
+  background: var(--m-glass);
+  border-color: var(--m-gold-line);
+  color: var(--m-ink-2);
+}
+[data-museum='1'] .p-btn-ghost:hover { color: var(--m-ink-1); border-color: var(--m-gold); }
+[data-museum='1'] .coupon {
+  background: linear-gradient(160deg, var(--m-crimson-deep), var(--m-surface));
+  border-color: var(--m-gold-line);
+}
+[data-museum='1'] .exhibit-title { text-shadow: none; }
+[data-museum='1'] .cinnabar-seal { background: var(--m-glass-strong); }
+[data-museum='1'] .detail-mask { background: rgba(6, 5, 4, 0.72); }
+[data-museum='1'] .video-box { border: 1px solid var(--m-gold-line); }

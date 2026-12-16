@@ -76,4 +76,13 @@ function onChange(event) {
 .ui-switch.on .knob { transform: translateX(16px); }
 .ui-switch.is-disabled { opacity: 0.5; }
 .ui-switch-row:hover .ui-switch:not(.is-disabled) { filter: brightness(0.97); }
+.ui-switch input:focus-visible + .knob {
+  box-shadow: 0 0 0 2px var(--ui-surface), 0 0 0 4px var(--a-gold, var(--ui-primary));
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-switch,
+  .ui-switch .knob {
+    transition: none;
+  }
+}
 </style>

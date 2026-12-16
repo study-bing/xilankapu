@@ -72,8 +72,3 @@ function save() {
     </div>
   </div>
 </template>
-
-<style scoped>
-.work-head { display: flex; align-items: center; gap: 16px; }
-.work-head strong { font-size: 13.5px; color: var(--ui-text); margin-right: auto; }
-</style>

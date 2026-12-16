@@ -135,10 +135,11 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+/* 暗金博物馆：黑曜石磨砂气泡 + 鎏金描边。令牌来自 HallView 根节点的 data-museum="1"。 */
 .docent {
   position: absolute;
   right: 22px;
-  bottom: 18px;
+  bottom: 78px;
   z-index: 24;
   display: flex;
   align-items: flex-end;
@@ -148,23 +149,25 @@ onBeforeUnmount(() => {
 .docent-bubble {
   position: relative;
   width: min(360px, 46vw);
-  background: linear-gradient(165deg, rgba(255, 255, 255, 0.97), rgba(250, 246, 239, 0.96));
-  border: 1px solid rgba(185, 135, 70, 0.45);
+  background: var(--m-glass-strong);
+  border: 1px solid var(--m-gold-line);
   border-radius: 18px;
   padding: 14px 16px 12px;
-  box-shadow: 0 22px 44px -22px rgba(20, 14, 10, 0.45);
+  box-shadow: 0 22px 44px -22px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(245, 223, 169, 0.12);
+  backdrop-filter: var(--m-blur);
+  -webkit-backdrop-filter: var(--m-blur);
 }
 /* 气泡尾尖：指向右下的织娘 */
 .docent-bubble::after {
   content: "";
   position: absolute;
-  right: -11px;
+  right: -9px;
   bottom: 26px;
-  width: 18px;
-  height: 18px;
-  background: inherit;
-  border-right: 1px solid rgba(185, 135, 70, 0.45);
-  border-top: 1px solid rgba(185, 135, 70, 0.45);
+  width: 16px;
+  height: 16px;
+  background: var(--m-glass-strong);
+  border-right: 1px solid var(--m-gold-line);
+  border-top: 1px solid var(--m-gold-line);
   transform: rotate(45deg);
 }
 .docent-head {
@@ -176,15 +179,19 @@ onBeforeUnmount(() => {
 .docent-step {
   flex: 0 0 auto;
   font-size: 11px;
-  color: var(--p-primary, #8f3049);
-  background: rgba(143, 48, 73, 0.1);
+  letter-spacing: 0.08em;
+  color: var(--m-gold-light);
+  background: var(--m-crimson-soft);
+  border: 1px solid var(--m-gold-line);
   border-radius: 8px;
   padding: 2px 8px;
 }
 .docent-head strong {
   flex: 1;
+  font-family: var(--m-serif);
   font-size: 14px;
-  color: var(--p-text, #2c2622);
+  letter-spacing: 0.06em;
+  color: var(--m-ink-1);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -192,20 +199,20 @@ onBeforeUnmount(() => {
 .docent-tts {
   flex: 0 0 auto;
   font-size: 11px;
-  border: 1px solid rgba(143, 48, 73, 0.35);
-  color: var(--p-primary, #8f3049);
+  border: 1px solid var(--m-gold-line);
+  color: var(--m-gold-light);
   background: transparent;
   border-radius: 999px;
   padding: 3px 10px;
 }
 .docent-tts.on {
-  background: var(--p-primary, #8f3049);
-  color: var(--p-surface, #fff);
+  background: var(--m-crimson);
+  color: var(--m-ink-1);
 }
 .docent-speech {
   font-size: 13px;
   line-height: 1.75;
-  color: var(--p-text-2, #45403a);
+  color: var(--m-ink-2);
   min-height: 56px;
 }
 .docent-foot {
@@ -216,11 +223,17 @@ onBeforeUnmount(() => {
 }
 .docent-foot button {
   font-size: 12px;
-  color: var(--p-primary, #8f3049);
-  background: rgba(143, 48, 73, 0.08);
+  color: var(--m-gold-light);
+  background: rgba(217, 178, 111, 0.1);
+  border: 1px solid var(--m-gold-line);
   border-radius: 10px;
   padding: 6px 10px;
   white-space: nowrap;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.docent-foot button:hover:not(:disabled) {
+  border-color: var(--m-gold);
+  background: rgba(217, 178, 111, 0.18);
 }
 .docent-foot button:disabled {
   opacity: 0.35;
@@ -229,14 +242,14 @@ onBeforeUnmount(() => {
   flex: 1;
   height: 5px;
   border-radius: 999px;
-  background: rgba(143, 48, 73, 0.12);
+  background: var(--m-surface-2);
   overflow: hidden;
 }
 .docent-progress i {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--p-primary, #8f3049), var(--p-accent, #b98746));
+  background: linear-gradient(90deg, var(--m-crimson), var(--m-gold));
   transition: width 0.35s ease;
 }
 .docent-mascot {
@@ -254,15 +267,15 @@ onBeforeUnmount(() => {
   width: 96px;
   height: auto;
   display: block;
-  filter: drop-shadow(0 12px 16px rgba(20, 14, 10, 0.35));
+  filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.55));
 }
 .docent-name {
   margin-top: 2px;
   font-size: 11.5px;
   letter-spacing: 0.04em;
-  color: var(--p-accent-soft, #f3e6cf);
-  background: rgba(20, 14, 10, 0.5);
-  border: 1px solid rgba(185, 135, 70, 0.4);
+  color: var(--m-gold-light);
+  background: var(--m-glass-strong);
+  border: 1px solid var(--m-gold-line);
   padding: 2px 10px;
   border-radius: 999px;
   white-space: nowrap;
@@ -272,7 +285,7 @@ onBeforeUnmount(() => {
   50% { transform: translateY(-5px); }
 }
 @media (max-width: 900px) {
-  .docent { right: 12px; bottom: 12px; }
+  .docent { right: 12px; bottom: 72px; }
   .docent-bubble { width: 52vw; }
   .docent-mascot, .docent-mascot img { width: 72px; }
 }

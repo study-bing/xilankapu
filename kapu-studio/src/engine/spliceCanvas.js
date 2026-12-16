@@ -349,7 +349,7 @@ export function drawTextureQuad(ctx, image, destQuad, { grid = 8, srcRect } = {}
 let scratch = null
 
 /** 生成一块织片纹理（毛边 + 内阴影），返回 canvas。texW/texH 为纹理像素尺寸。 */
-function makePatchTexture(image, texW, texH, { seed = 1, inset = 0.012, ragged = 0.02 } = {}) {
+export function makePatchTexture(image, texW, texH, { seed = 1, inset = 0.012, ragged = 0.02 } = {}) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
   const W = Math.max(8, Math.ceil(texW))
   const H = Math.max(8, Math.ceil(texH))

@@ -1,21 +1,35 @@
 <script setup>
+/**
+ * 大屏舞台：底图 + 热点 + 3D 氛围三层。
+ *
+ * 1. 底图与后台配置的热点坐标完全沿用（spot.x/y/w/h 百分比），拖拽平移、鼠标视差也保留；
+ * 2. 微 3D 透视：鼠标移动时舞台按 perspective(1400px) 轻微倾斜，限制在 ±1.5° 以内，触屏不倾斜；
+ * 3. 粒子层交给 HallParticles3D；热点换成「地面光环 + 垂直光柱 + 黑曜石铭牌」，悬停触发微交互音效；
+ * 4. 有弹窗打开时（focus）镜头微推近 scale(1.06) 并压暗虚化，关闭后回弹。
+ */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { resolveAssetUrl } from '../../utils/assetUrl.js'
+import { resolveAssetUrl, publicPath } from '../../utils/assetUrl.js'
+import HallParticles3D from './HallParticles3D.vue'
+import { sound } from '../../engine/soundEngine.js'
 
 const props = defineProps({
   scene: { type: Object, default: () => ({}) },
   hotspots: { type: Array, default: () => [] },
   activeHotspot: { type: String, default: '' },
-  title: { type: String, default: '' }
+  title: { type: String, default: '' },
+  hallKey: { type: String, default: '' },
+  /** 有弹窗打开：暂停粒子循环 */
+  paused: { type: Boolean, default: false },
+  /** 有弹窗打开：镜头微推近 + 暗角虚化 */
+  focus: { type: Boolean, default: false }
 })
 const emit = defineEmits(['open'])
-
-const DUST = [7, 15, 23, 31, 40, 49, 58, 66, 74, 82, 90, 96]
 
 const bg = ref('')
 const stageEl = ref(null)
 const offset = ref({ x: 0, y: 0 })
 const parallax = ref({ x: 0, y: 0 })
+const tilt = ref({ x: 0, y: 0 })
 const torch = ref({ x: 50, y: 45 })
 const world = ref({ width: 0, height: 0 })
 const dragging = ref(false)
@@ -23,18 +37,28 @@ const coarse = ref(false)
 let origin = null
 let observer = null
 
+const TILT_LIMIT = 1.5
+
 const ar = computed(() => {
   const width = Number(props.scene?.width) || 1280
   const height = Number(props.scene?.height) || 720
   return width / height
 })
 
-const worldStyle = computed(() => ({
-  '--ar': ar.value,
-  width: world.value.width ? `${world.value.width}px` : undefined,
-  height: world.value.height ? `${world.value.height}px` : undefined,
-  transform: `translate(calc(-50% + ${offset.value.x + parallax.value.x}px), calc(-50% + ${offset.value.y + parallax.value.y}px))`
-}))
+const worldStyle = computed(() => {
+  const transform = [
+    `translate(calc(-50% + ${offset.value.x + parallax.value.x}px), calc(-50% + ${offset.value.y + parallax.value.y}px))`,
+    `perspective(1400px)`,
+    `rotateX(${tilt.value.y}deg)`,
+    `rotateY(${tilt.value.x}deg)`
+  ].join(' ')
+  return {
+    '--ar': ar.value,
+    width: world.value.width ? `${world.value.width}px` : undefined,
+    height: world.value.height ? `${world.value.height}px` : undefined,
+    transform
+  }
+})
 
 watch(
   () => props.scene?.image,
@@ -42,6 +66,7 @@ watch(
     bg.value = src ? await resolveAssetUrl(src) : ''
     offset.value = { x: 0, y: 0 }
     parallax.value = { x: 0, y: 0 }
+    tilt.value = { x: 0, y: 0 }
   },
   { immediate: true }
 )
@@ -103,6 +128,10 @@ function onMove(event) {
     x: px * world.value.width * -0.024,
     y: py * world.value.height * -0.024
   }
+  tilt.value = {
+    x: Math.max(-TILT_LIMIT, Math.min(TILT_LIMIT, px * TILT_LIMIT * 2)),
+    y: Math.max(-TILT_LIMIT, Math.min(TILT_LIMIT, -py * TILT_LIMIT * 2))
+  }
 }
 
 function onUp() {
@@ -111,7 +140,14 @@ function onUp() {
 }
 
 function onLeave() {
-  if (!dragging.value) parallax.value = { x: 0, y: 0 }
+  if (!dragging.value) {
+    parallax.value = { x: 0, y: 0 }
+    tilt.value = { x: 0, y: 0 }
+  }
+}
+
+function hover() {
+  sound.playHover()
 }
 
 onMounted(() => {
@@ -136,7 +172,7 @@ watch(ar, () => measure())
   <div
     ref="stageEl"
     class="hall-stage"
-    :class="{ dragging }"
+    :class="{ dragging, 'is-focused': focus }"
     :style="{ '--tx': torch.x + '%', '--ty': torch.y + '%' }"
     @pointerdown="onDown"
     @pointermove="onMove"
@@ -145,40 +181,36 @@ watch(ar, () => measure())
     @pointerleave="onLeave"
   >
     <div class="hall-stage-world" :style="worldStyle">
-      <div class="hall-stage-plate" :style="{ backgroundImage: bg ? `url(${bg})` : 'none' }">
-        <button
-          v-for="spot in hotspots"
-          :key="spot.id"
-          class="hall-hotspot"
-          :class="{
-            'edge-l': spot.x < 12,
-            'edge-r': spot.x > 86,
-            'edge-t': spot.y < 14,
-            'is-active': activeHotspot && spot.id === activeHotspot
-          }"
-          type="button"
-          :style="{ left: spot.x + '%', top: spot.y + '%', width: spot.w + '%', height: spot.h + '%' }"
-          :aria-label="spot.label"
-          @pointerdown.stop
-          @click.stop="emit('open', spot)"
-        >
-          <i />
-          <span>{{ spot.label }}</span>
-        </button>
+      <div class="hall-stage-zoom">
+        <div class="hall-stage-plate" :style="{ backgroundImage: bg ? `url(${bg})` : 'none' }">
+          <button
+            v-for="spot in hotspots"
+            :key="spot.id"
+            class="hall-hotspot"
+            :class="{
+              'edge-l': spot.x < 12,
+              'edge-r': spot.x > 86,
+              'edge-t': spot.y < 14,
+              'is-active': activeHotspot && spot.id === activeHotspot
+            }"
+            type="button"
+            :style="{ left: spot.x + '%', top: spot.y + '%', width: spot.w + '%', height: spot.h + '%' }"
+            :aria-label="spot.label"
+            @pointerdown.stop
+            @pointerenter="hover"
+            @focus="hover"
+            @click.stop="emit('open', spot)"
+          >
+            <img v-if="spot.media" class="hotspot-media" :src="publicPath(spot.media)" :alt="spot.label" loading="lazy" aria-hidden="true" />
+            <i class="hotspot-ring" aria-hidden="true" />
+            <i class="hotspot-beam" aria-hidden="true" />
+            <span class="hotspot-plate">{{ spot.label }}</span>
+          </button>
+        </div>
       </div>
     </div>
+    <HallParticles3D :hall-key="hallKey" :paused="paused" />
     <div class="hall-vignette" aria-hidden="true" />
     <div class="hall-torch" aria-hidden="true" />
-    <div class="hall-dust" aria-hidden="true">
-      <i
-        v-for="(left, index) in DUST"
-        :key="index"
-        :style="{
-          left: left + '%',
-          animationDelay: -index * 0.85 + 's',
-          animationDuration: 8 + (index % 5) + 's'
-        }"
-      />
-    </div>
   </div>
 </template>

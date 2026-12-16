@@ -283,40 +283,42 @@ function backToList() {
   </div>
 
   <div v-else class="studio-root flex h-screen flex-col overflow-hidden bg-ui-bg" data-theme="studio">
-    <header class="z-10 flex h-[54px] shrink-0 items-center gap-[9px] border-b border-ui-border bg-ui-surface px-3.5">
-      <button class="icon-btn h-[30px] w-[30px]" title="返回工作空间" type="button" @click="backToList">
-        <ArrowLeft :size="17" />
+    <header class="editor-topbar z-10 flex h-[58px] shrink-0 items-center gap-[9px] px-3.5">
+      <button class="topbar-back" title="返回工作空间" type="button" @click="backToList">
+        <ArrowLeft :size="15" />
+        <span>返回工作空间</span>
       </button>
+      <span class="topbar-divider" aria-hidden="true" />
       <AgentAvatar :avatar="agent.avatar" :size="30" />
       <input
         v-model="nameDraft"
-        class="h-[30px] w-[200px] rounded-[7px] border border-transparent bg-transparent px-[7px] text-[14px] font-semibold tracking-[-0.01em] outline-none hover:bg-[var(--ui-hover)] focus:border-ui-primary focus:bg-ui-surface focus:shadow-[0_0_0_3px_rgba(78,70,229,0.1)]"
+        class="topbar-name"
         maxlength="30"
         @blur="commitName"
         @keydown.enter="$event.target.blur()"
       />
       <UiBadge :tone="statusBadge.tone" dot>{{ statusBadge.text }}</UiBadge>
-      <span v-if="isPrimary" class="inline-flex h-[19px] shrink-0 items-center gap-[3px] rounded-[5px] bg-ui-primary/10 px-[7px] text-[10.5px] font-medium text-ui-primary"><Star :size="10" />前台客服</span>
-      <span class="ml-0.5 text-[11px] text-ui-text-3">{{ savedHint }}</span>
+      <span v-if="isPrimary" class="topbar-primary"><Star :size="10" />前台客服</span>
+      <span class="topbar-hint">{{ savedHint }}</span>
 
-      <div class="ml-auto flex items-center gap-[7px]">
-        <UiButton size="sm" @click="openPortalPreview">
-          <ExternalLink :size="13" />预览前台
-        </UiButton>
-        <UiButton size="sm" @click="saveDraft">
+      <div class="ml-auto flex shrink-0 items-center gap-[7px]">
+        <button type="button" class="topbar-action" @click="openPortalPreview">
+          <ExternalLink :size="13" />展厅预览
+        </button>
+        <button type="button" class="topbar-action" @click="saveDraft">
           <Save :size="13" />保存
-        </UiButton>
-        <UiButton size="sm" variant="primary" @click="publishOpen = true">
+        </button>
+        <button type="button" class="topbar-action is-primary" @click="publishOpen = true">
           <Rocket :size="13" />发布
-        </UiButton>
+        </button>
       </div>
     </header>
 
     <div class="flex min-h-0 flex-1 gap-2.5 overflow-x-auto overflow-y-hidden px-3 pt-2.5 pb-3">
       <section class="scroll-thin flex w-[29%] min-w-[300px] shrink-0 flex-col gap-2.5 overflow-y-auto pr-0.5 max-[1280px]:w-[27%] max-[1280px]:min-w-[280px]">
-        <div class="rounded-[11px] border border-ui-border bg-ui-surface shadow-[var(--shadow-sm)]">
+        <div class="editor-card">
           <div class="flex w-full items-center gap-2 border-b border-[var(--ui-line-soft)] px-[13px] py-[11px] text-left">
-            <span class="inline-flex items-center gap-1.5 text-[12.5px] font-semibold whitespace-nowrap text-ui-text [&_svg]:text-ui-text-3"><Sparkles :size="14" />人设与回复逻辑</span>
+            <span class="inline-flex items-center gap-1.5 text-[12.5px] font-semibold whitespace-nowrap text-ui-text [&_svg]:text-[var(--a-gold-ink)]"><Sparkles :size="14" />人设与回复逻辑</span>
           </div>
           <div class="space-y-3 px-[13px] pt-3 pb-[13px]">
             <div>
@@ -367,9 +369,9 @@ function backToList() {
           </div>
         </div>
 
-        <div class="rounded-[11px] border border-ui-border bg-ui-surface shadow-[var(--shadow-sm)]">
+        <div class="editor-card">
           <div class="flex w-full items-center gap-2 border-b border-[var(--ui-line-soft)] px-[13px] py-[11px] text-left">
-            <span class="inline-flex items-center gap-1.5 text-[12.5px] font-semibold whitespace-nowrap text-ui-text [&_svg]:text-ui-text-3"><Info :size="14" />回复引擎参数</span>
+            <span class="inline-flex items-center gap-1.5 text-[12.5px] font-semibold whitespace-nowrap text-ui-text [&_svg]:text-[var(--a-gold-ink)]"><Info :size="14" />回复引擎参数</span>
             <span class="ml-auto"><UiBadge tone="neutral">标准引擎</UiBadge></span>
           </div>
           <div class="space-y-3 px-[13px] pt-3 pb-[13px]">
@@ -411,9 +413,9 @@ function backToList() {
 
       <!-- 中栏：技能与知识配置 -->
       <section class="scroll-thin flex min-w-[340px] flex-1 flex-col gap-2.5 overflow-y-auto pr-0.5">
-        <div class="rounded-[11px] border border-ui-border bg-ui-surface shadow-[var(--shadow-sm)]">
+        <div class="editor-card">
           <button class="flex w-full items-center gap-2 border-b border-[var(--ui-line-soft)] px-[13px] py-[11px] text-left hover:bg-ui-surface-2" @click="toggleSection('qa')">
-            <span class="inline-flex items-center gap-1.5 text-[12.5px] font-semibold whitespace-nowrap text-ui-text [&_svg]:text-ui-text-3"><BookOpen :size="14" />QA 知识库</span>
+            <span class="inline-flex items-center gap-1.5 text-[12.5px] font-semibold whitespace-nowrap text-ui-text [&_svg]:text-[var(--a-gold-ink)]"><BookOpen :size="14" />QA 知识库</span>
             <UiBadge tone="primary">{{ enabledQaCount }}/{{ qaList.length }} 启用</UiBadge>
             <ChevronDown :size="15" class="ml-auto text-ui-text-3 transition-transform" :class="{ '-rotate-90': !sections.qa }" />
           </button>
@@ -428,7 +430,7 @@ function backToList() {
               </UiButton>
             </div>
 
-            <div class="mt-2.5 flex h-8 items-center gap-1.5 rounded-lg border border-ui-border-strong bg-ui-surface px-[9px] text-ui-text-3 focus-within:border-ui-primary focus-within:shadow-[0_0_0_3px_rgba(78,70,229,0.1)]">
+            <div class="qa-search mt-2.5 flex h-8 items-center gap-1.5 rounded-lg border border-ui-border-strong bg-ui-surface px-[9px] text-ui-text-3">
               <Search :size="13" />
               <input v-model="qaKeyword" class="min-w-0 flex-1 border-0 bg-transparent text-[12px] outline-none" placeholder="搜索问题、关键词或分类" />
               <button v-if="qaKeyword" class="text-[10.5px] text-ui-text-3 hover:text-ui-primary" type="button" @click="qaKeyword = ''">清除</button>
@@ -439,7 +441,7 @@ function backToList() {
                 <div
                   v-for="qa in filteredQa"
                   :key="qa.id"
-                  class="group flex cursor-pointer items-start gap-[9px] rounded-lg border border-transparent px-2 py-2 transition hover:border-[#eef0f4] hover:bg-[#f8f9fb]"
+                  class="qa-item group flex cursor-pointer items-start gap-[9px] rounded-lg px-2 py-2 transition"
                   :class="{ 'opacity-55': qa.enabled === false }"
                   @click="openEditQa(qa)"
                 >
@@ -479,9 +481,9 @@ function backToList() {
           </div>
         </div>
 
-        <div class="rounded-[11px] border border-ui-border bg-ui-surface shadow-[var(--shadow-sm)]">
+        <div class="editor-card">
           <button class="flex w-full items-center gap-2 border-b border-[var(--ui-line-soft)] px-[13px] py-[11px] text-left hover:bg-ui-surface-2" @click="toggleSection('opening')">
-            <span class="inline-flex items-center gap-1.5 text-[12.5px] font-semibold whitespace-nowrap text-ui-text [&_svg]:text-ui-text-3"><MessageSquareText :size="14" />开场白与推荐问题</span>
+            <span class="inline-flex items-center gap-1.5 text-[12.5px] font-semibold whitespace-nowrap text-ui-text [&_svg]:text-[var(--a-gold-ink)]"><MessageSquareText :size="14" />开场白与推荐问题</span>
             <UiBadge tone="neutral">{{ suggestedQuestions.length }}/6</UiBadge>
             <ChevronDown :size="15" class="ml-auto text-ui-text-3 transition-transform" :class="{ '-rotate-90': !sections.opening }" />
           </button>
@@ -533,9 +535,9 @@ function backToList() {
           </div>
         </div>
 
-        <div class="rounded-[11px] border border-ui-border bg-ui-surface shadow-[var(--shadow-sm)]">
+        <div class="editor-card">
           <button class="flex w-full items-center gap-2 border-b border-[var(--ui-line-soft)] px-[13px] py-[11px] text-left hover:bg-ui-surface-2" @click="toggleSection('rules')">
-            <span class="inline-flex items-center gap-1.5 text-[12.5px] font-semibold whitespace-nowrap text-ui-text [&_svg]:text-ui-text-3"><ShieldAlert :size="14" />兜底与红线规则</span>
+            <span class="inline-flex items-center gap-1.5 text-[12.5px] font-semibold whitespace-nowrap text-ui-text [&_svg]:text-[var(--a-gold-ink)]"><ShieldAlert :size="14" />兜底与红线规则</span>
             <UiBadge tone="warn">{{ redlineKeywords.length }} 红线</UiBadge>
             <ChevronDown :size="15" class="ml-auto text-ui-text-3 transition-transform" :class="{ '-rotate-90': !sections.rules }" />
           </button>
@@ -577,8 +579,8 @@ function backToList() {
 
       <!-- 右栏：预览与调试 -->
       <section class="flex w-[34%] min-w-[350px] shrink-0 flex-col max-[1280px]:w-[33%] max-[1280px]:min-w-[320px]">
-        <div class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[11px] border border-ui-border bg-ui-surface shadow-[var(--shadow-sm)]">
-          <div class="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--ui-line-soft)] py-2 pr-2.5 pl-[13px]">
+        <div class="editor-card flex min-h-0 flex-1 flex-col overflow-hidden">
+          <div class="preview-head flex shrink-0 items-center justify-between gap-2 border-b border-[var(--ui-line-soft)] py-2 pr-2.5 pl-[13px]">
             <div class="flex min-w-0 items-center gap-2">
               <span class="text-[12.5px] font-semibold whitespace-nowrap text-ui-text">预览与调试</span>
               <span class="rounded bg-[var(--success-soft)] px-[5px] py-px text-[10px] text-[var(--success-ink)]">读取草稿</span>
@@ -638,12 +640,174 @@ function backToList() {
 </template>
 
 <style scoped>
+.editor-topbar {
+  background:
+    radial-gradient(
+      120% 180% at 12% 0%,
+      color-mix(in srgb, var(--studio-top-gold) 12%, transparent),
+      transparent 56%
+    ),
+    var(--studio-top-bg);
+  color: var(--studio-top-text);
+  border-bottom: 1px solid var(--studio-top-line);
+  box-shadow: 0 10px 28px -22px rgba(0, 0, 0, 0.7);
+}
+.topbar-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--studio-top-border);
+  border-radius: 8px;
+  background: var(--studio-top-surface);
+  color: var(--studio-top-text);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+.topbar-back:hover {
+  background: var(--studio-top-surface-hover);
+  border-color: color-mix(in srgb, var(--studio-top-gold) 48%, var(--studio-top-border));
+  color: var(--studio-top-gold);
+}
+.topbar-divider {
+  flex: 0 0 auto;
+  width: 1px;
+  height: 20px;
+  background: var(--studio-top-border);
+}
+.topbar-name {
+  width: 200px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--studio-top-text);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  outline: none;
+  transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.topbar-name:hover {
+  background: var(--studio-top-surface);
+  border-color: var(--studio-top-border);
+}
+.topbar-name:focus {
+  background: var(--studio-top-surface);
+  border-color: color-mix(in srgb, var(--studio-top-gold) 72%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--studio-top-gold) 18%, transparent);
+}
+.topbar-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 21px;
+  padding: 0 7px;
+  border: 1px solid color-mix(in srgb, var(--studio-top-gold) 42%, transparent);
+  border-radius: 6px;
+  background: var(--studio-top-gold-soft);
+  color: var(--studio-top-gold);
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.topbar-hint {
+  margin-left: 2px;
+  color: var(--studio-top-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.topbar-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--studio-top-border);
+  border-radius: 8px;
+  background: var(--studio-top-surface);
+  color: var(--studio-top-text);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease,
+    transform 0.16s ease;
+}
+.topbar-action:hover {
+  background: var(--studio-top-surface-hover);
+  border-color: color-mix(in srgb, var(--studio-top-gold) 48%, var(--studio-top-border));
+  color: var(--studio-top-gold);
+}
+.topbar-action:active {
+  transform: translateY(0.5px);
+}
+.topbar-action.is-primary {
+  border-color: color-mix(in srgb, var(--studio-top-gold) 55%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ui-primary) 82%, var(--studio-top-gold)) 0%,
+    var(--ui-primary) 100%
+  );
+  color: var(--ui-on-primary);
+  box-shadow:
+    0 6px 16px -10px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.topbar-action.is-primary:hover {
+  border-color: var(--studio-top-gold);
+  background: var(--ui-primary-hover);
+  color: var(--ui-on-primary);
+}
+.editor-topbar :deep(.ui-badge) {
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+.topbar-back:focus-visible,
+.topbar-name:focus-visible,
+.topbar-action:focus-visible {
+  outline: 2px solid var(--studio-top-gold);
+  outline-offset: 2px;
+}
+.editor-card {
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: 11px;
+  box-shadow: var(--shadow-sm);
+}
+.preview-head {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--a-gold-soft) 68%, var(--ui-surface)) 0%,
+    var(--ui-surface) 100%
+  );
+}
+.qa-search {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.qa-search input::placeholder {
+  color: var(--ui-placeholder);
+}
+.qa-search:focus-within {
+  border-color: var(--ui-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-primary) 12%, transparent);
+}
+.qa-item {
+  border: 1px solid transparent;
+}
+.qa-item:hover {
+  border-color: color-mix(in srgb, var(--a-gold) 38%, var(--ui-border));
+  background: var(--ui-hover);
+}
 .range {
   width: 100%;
   height: 4px;
   border-radius: 99px;
   appearance: none;
-  background: var(--ui-line-soft);
+  background: color-mix(in srgb, var(--ui-primary) 16%, var(--ui-line-soft));
   accent-color: var(--ui-primary);
   cursor: pointer;
 }
@@ -654,7 +818,7 @@ function backToList() {
   border-radius: 50%;
   background: var(--ui-surface);
   border: 2px solid var(--ui-primary);
-  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.2);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--ui-text) 22%, transparent);
 }
 .qa-fade { position: relative; }
 .qa-fade::after {
@@ -666,5 +830,10 @@ function backToList() {
   height: 18px;
   pointer-events: none;
   background: linear-gradient(to bottom, transparent, var(--ui-surface));
+}
+@media (max-width: 1080px) {
+  .topbar-hint {
+    display: none;
+  }
 }
 </style>

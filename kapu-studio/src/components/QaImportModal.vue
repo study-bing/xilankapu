@@ -220,6 +220,7 @@ function confirm() {
   font-size: 11.5px;
   color: var(--text-2);
   background: var(--ui-surface-2);
+  border: 1px solid var(--ui-border);
   border-radius: 6px;
   padding: 3px 8px;
 }
@@ -248,7 +249,7 @@ function confirm() {
 .preview thead th {
   position: sticky;
   top: 0;
-  background: var(--ui-surface-2);
+  background: color-mix(in srgb, var(--a-gold-soft) 55%, var(--ui-surface-2));
   text-align: left;
   font-weight: 500;
   color: var(--text-3);
@@ -279,7 +280,7 @@ function confirm() {
   line-height: 1.5;
 }
 .kw {
-  color: var(--chat-link);
+  color: var(--a-gold-ink);
   font-size: 11.5px;
 }
 .preview-more {

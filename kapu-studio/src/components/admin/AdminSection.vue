@@ -25,6 +25,7 @@ defineProps({
   background: var(--ui-surface);
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-card);
+  box-shadow: var(--shadow-sm, none);
   overflow: hidden;
 }
 .admin-section-head {
@@ -40,4 +41,8 @@ defineProps({
 .admin-section-head p { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ui-text-3); }
 .admin-section-head .ops { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 .admin-section-body { display: grid; gap: 16px; padding: 18px 24px 22px; }
+@media (max-width: 720px) {
+  .admin-section-head { padding: 14px 16px 10px; flex-wrap: wrap; }
+  .admin-section-body { padding: 14px 16px 18px; gap: 14px; }
+}
 </style>

@@ -74,8 +74,8 @@ function save() {
         <div v-for="(item, index) in form.games.quiz.questions" :key="item.id" class="a-card is-inner">
           <div class="q-head">
             <strong>第 {{ index + 1 }} 题</strong>
-            <button type="button" class="icon-btn" title="删除题目" @click="form.games.quiz.questions.splice(index, 1)">
-              <Trash2 :size="14" />
+            <button type="button" class="a-icon-btn is-danger" title="删除题目" aria-label="删除题目" @click="form.games.quiz.questions.splice(index, 1)">
+              <Trash2 :size="14" aria-hidden="true" />
             </button>
           </div>
           <UiField label="题目"><UiInput v-model="item.question" /></UiField>
@@ -116,18 +116,3 @@ function save() {
     </div>
   </div>
 </template>
-
-<style scoped>
-.q-head { display: flex; align-items: center; justify-content: space-between; }
-.q-head strong { font-size: 13px; color: var(--ui-text-2); }
-.icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  color: var(--ui-text-3);
-}
-.icon-btn:hover { background: var(--danger-soft); color: var(--danger); }
-</style>

@@ -5,12 +5,33 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   base: './',
   plugins: [vue(), tailwindcss()],
+  // three 与 three/addons 必须共用同一份实例：否则开发态会打出
+  // "Multiple instances of Three.js being imported"，两套实例还会各占一份内存
+  resolve: {
+    dedupe: ['three']
+  },
+  optimizeDeps: {
+    include: ['three', 'three/addons/environments/RoomEnvironment.js']
+  },
   server: {
     port: 5273,
     host: '127.0.0.1'
   },
   build: {
     outDir: 'dist',
-    assetsDir: 'assets'
+    assetsDir: 'assets',
+    rollupOptions: {
+      output: {
+        // three 单独成包：它被大屏粒子、3D 检视器、成品预览、锦匣共用，
+        // 混在公共 chunk 里会把那个 chunk 顶过 500 kB 的告警线。
+        // three 自己就分 core 与 module 两个入口文件，顺着这个边界再拆一层，
+        // 两个包各自都在告警线以内（合在一起约 580 kB，拆开各 200~400 kB）。
+        manualChunks(id) {
+          if (!/node_modules[\\/]three[\\/]/.test(id)) return
+          if (/three[\\/]build[\\/]three\.core/.test(id)) return 'three-core'
+          return 'three'
+        }
+      }
+    }
   }
 })

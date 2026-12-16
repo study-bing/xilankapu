@@ -6,8 +6,10 @@ const props = defineProps({
 })
 const emit = defineEmits(['update:modelValue'])
 
-// 色块只认真实色值；输入框允许半途中英文，失焦时统一成 #RRGGBB
-const swatch = computed(() => (/^#[0-9a-f]{6}$/i.test(props.modelValue) ? props.modelValue : '#000000'))
+// 色块只认真实色值；无效输入不再兜底成误导性的纯黑，而是显示透明占位纹理。
+// 输入框允许半途中英文，失焦时统一成 #RRGGBB。
+const swatch = computed(() => (/^#[0-9a-f]{6}$/i.test(props.modelValue) ? props.modelValue.toUpperCase() : ''))
+const pickerValue = computed(() => swatch.value || '#000000')
 
 function commit(value) {
   emit('update:modelValue', value)
@@ -28,10 +30,24 @@ function onBlur(event) {
 
 <template>
   <div class="ui-color">
-    <label class="ui-color-swatch" :style="{ background: swatch }" :title="modelValue">
-      <input type="color" :value="swatch" @input="onPick" />
+    <label
+      class="ui-color-swatch"
+      :class="{ 'is-invalid': !swatch }"
+      :style="swatch ? { background: swatch } : undefined"
+      :title="swatch ? modelValue : '颜色值无效，点击重新选择'"
+    >
+      <input type="color" :value="pickerValue" aria-label="选择颜色" @input="onPick" />
     </label>
-    <input class="ui-color-hex" :value="modelValue" spellcheck="false" maxlength="7" @input="onType" @blur="onBlur" />
+    <input
+      class="ui-color-hex"
+      :value="modelValue"
+      aria-label="颜色十六进制值"
+      placeholder="#RRGGBB"
+      spellcheck="false"
+      maxlength="7"
+      @input="onType"
+      @blur="onBlur"
+    />
   </div>
 </template>
 
@@ -58,6 +74,18 @@ function onBlur(event) {
   opacity: 0;
   cursor: pointer;
 }
+.ui-color-swatch.is-invalid {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--ui-surface-2) 0 6px,
+    var(--ui-border-strong) 6px 7px
+  );
+}
+.ui-color-swatch:has(input:focus-visible),
+.ui-color-swatch:focus-within {
+  outline: 2px solid var(--a-gold, var(--ui-primary));
+  outline-offset: 2px;
+}
 .ui-color-hex {
   flex: 1;
   min-width: 0;
@@ -77,5 +105,12 @@ function onBlur(event) {
 .ui-color-hex:focus {
   border-color: var(--ui-primary);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-primary) 16%, transparent);
+}
+.ui-color-hex:focus-visible {
+  outline: 2px solid var(--a-gold, var(--ui-primary));
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-color-hex { transition: none; }
 }
 </style>

@@ -30,4 +30,8 @@ defineProps({
   border-color: var(--ui-border-strong);
   box-shadow: var(--shadow-card, 0 12px 28px -20px rgba(16, 24, 40, 0.28));
 }
+@media (prefers-reduced-motion: reduce) {
+  .is-hover { transition: none; }
+  .is-hover:hover { transform: none; }
+}
 </style>

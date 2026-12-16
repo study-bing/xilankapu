@@ -1,18 +1,24 @@
 <script setup>
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+/**
+ * 极简悬浮顶栏：左侧馆徽 + 当前展厅编号与名称，右侧黑曜石胶囊按钮组。
+ * 展厅之间的切换交给底部 Dock，这里只放工具。
+ */
+import { ref } from 'vue'
+import { Gauge, Hammer, Map, MessageCircle, Music, RotateCcw, Settings, Ticket, Volume2, VolumeX } from 'lucide-vue-next'
 import { settings } from '../../engine/settings.js'
 import { bgm } from '../../engine/bgmEngine.js'
+import { sound } from '../../engine/soundEngine.js'
 
-const props = defineProps({
+defineProps({
   brand: { type: String, default: '西兰卡普' },
-  halls: { type: Array, default: () => [] },
-  currentId: { type: String, default: '' }
+  current: { type: Object, default: null },
+  index: { type: Number, default: 1 }
 })
-const emit = defineEmits(['go', 'map', 'coupons'])
+const emit = defineEmits(['home', 'map', 'coupons'])
 
-const navEl = ref(null)
-const thumb = ref({ left: 0, top: 0, width: 0, height: 0, ready: false })
 const musicOn = ref(settings.music)
+const sfxOn = ref(settings.sfx)
+const liteOn = ref(settings.liteFx)
 const guideOn = ref(settings.guide)
 
 function toggleMusic() {
@@ -21,86 +27,77 @@ function toggleMusic() {
   musicOn.value = settings.music
 }
 
+function toggleSfx() {
+  settings.toggleSfx()
+  sfxOn.value = settings.sfx
+  if (sfxOn.value) sound.playShuttle()
+}
+
+function toggleLite() {
+  settings.toggleLiteFx()
+  liteOn.value = settings.liteFx
+}
+
 function toggleGuide() {
   settings.toggleGuide()
   guideOn.value = settings.guide
 }
-
-function place() {
-  const nav = navEl.value
-  if (!nav) return
-  const current = nav.querySelector('button.on')
-  if (!current) {
-    thumb.value = { ...thumb.value, ready: false }
-    return
-  }
-  const navBox = nav.getBoundingClientRect()
-  const box = current.getBoundingClientRect()
-  thumb.value = {
-    left: box.left - navBox.left + nav.scrollLeft,
-    top: box.top - navBox.top,
-    width: box.width,
-    height: box.height,
-    ready: true
-  }
-}
-
-onMounted(() => {
-  nextTick(place)
-  window.addEventListener('resize', place)
-})
-onBeforeUnmount(() => window.removeEventListener('resize', place))
-watch(
-  () => [props.currentId, props.halls.length],
-  () => nextTick(place)
-)
 </script>
 
 <template>
   <header class="hall-top">
-    <button class="hall-brand" type="button" @click="emit('go', halls[0])">{{ brand }}</button>
-    <nav ref="navEl" class="hall-capsules" aria-label="展厅">
-      <i
-        class="hall-thumb"
-        :class="{ ready: thumb.ready }"
-        :style="{ left: thumb.left + 'px', top: thumb.top + 'px', width: thumb.width + 'px', height: thumb.height + 'px' }"
-      />
-      <button
-        v-for="hall in halls"
-        :key="hall.id"
-        type="button"
-        :class="{ on: hall.id === currentId }"
-        @click="emit('go', hall)"
-      >
-        <em>{{ hall.numeral }}</em>
-        {{ hall.navLabel || hall.title }}
-      </button>
-    </nav>
+    <button class="hall-brand" type="button" title="回到第一厅" @click="emit('home')">
+      <span class="hall-crest" aria-hidden="true">西</span>
+      <span class="hall-brand-text">
+        <b>{{ brand }}</b>
+        <span>HALL {{ String(index).padStart(2, '0') }} · {{ current?.navLabel || current?.title || '展厅' }}</span>
+      </span>
+    </button>
+
     <div class="hall-tools">
-      <router-link to="/portal/diy">定制工坊</router-link>
-      <router-link to="/portal/rebirth">重生挑战</router-link>
-      <button type="button" @click="emit('map')">地图</button>
-      <button type="button" @click="emit('coupons')">礼遇</button>
+      <button class="hall-tool" type="button" @click="emit('map')"><Map :size="15" />导览图</button>
+      <button class="hall-tool" type="button" @click="emit('coupons')"><Ticket :size="15" />礼遇券</button>
+      <i class="hall-tool-sep" aria-hidden="true" />
       <button
+        class="hall-tool"
+        :class="musicOn ? 'is-on' : 'is-off'"
         type="button"
-        class="hall-toggle"
-        :class="{ off: !musicOn }"
         :title="musicOn ? '关闭背景音乐' : '打开背景音乐'"
         @click="toggleMusic"
       >
-        <i class="toggle-waves" aria-hidden="true" />
-        <span>音乐</span>
+        <Music :size="15" />音乐
       </button>
       <button
+        class="hall-tool"
+        :class="sfxOn ? 'is-on' : 'is-off'"
         type="button"
-        class="hall-toggle"
-        :class="{ off: !guideOn }"
+        :title="sfxOn ? '关闭音效' : '打开音效'"
+        @click="toggleSfx"
+      >
+        <Volume2 v-if="sfxOn" :size="15" /><VolumeX v-else :size="15" />音效
+      </button>
+      <button
+        class="hall-tool"
+        :class="guideOn ? 'is-on' : 'is-off'"
+        type="button"
         :title="guideOn ? '关闭讲解员' : '开启讲解员'"
         @click="toggleGuide"
       >
-        <i class="toggle-face" aria-hidden="true" />
-        <span>讲解</span>
+        <MessageCircle :size="15" />讲解
       </button>
+      <button
+        class="hall-tool"
+        :class="liteOn ? 'is-on' : 'is-off'"
+        type="button"
+        :title="liteOn ? '已开启性能降级（关闭毛玻璃与粒子循环）' : '开启性能降级'"
+        @click="toggleLite"
+      >
+        <Gauge :size="15" />降级
+      </button>
+      <i class="hall-tool-sep" aria-hidden="true" />
+      <router-link class="hall-tool" to="/portal/diy"><Hammer :size="15" />定制工坊</router-link>
+      <router-link class="hall-tool" to="/portal/rebirth"><RotateCcw :size="15" />重生挑战</router-link>
+      <router-link class="hall-tool" to="/admin"><Settings :size="15" />后台</router-link>
     </div>
   </header>
 </template>

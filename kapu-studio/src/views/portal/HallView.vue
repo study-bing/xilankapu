@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import AssetImage from '../../components/AssetImage.vue'
 import WelcomeGate from '../../components/hall/WelcomeGate.vue'
 import HallTopBar from '../../components/hall/HallTopBar.vue'
 import HallStage from '../../components/hall/HallStage.vue'
@@ -12,6 +13,7 @@ import DocentGuide from '../../components/hall/DocentGuide.vue'
 import { scriptForHall } from '../../data/guideScript.js'
 import { settings } from '../../engine/settings.js'
 import { bgm } from '../../engine/bgmEngine.js'
+import { sound } from '../../engine/soundEngine.js'
 import { useExhibitionStore } from '../../stores/exhibitionStore.js'
 import HistoryView from './HistoryView.vue'
 import CraftView from './CraftView.vue'
@@ -57,7 +59,20 @@ const index = computed(() => Math.max(0, halls.value.findIndex((item) => item.id
 const prevHall = computed(() => halls.value[index.value - 1] || null)
 const nextHall = computed(() => halls.value[index.value + 1] || null)
 const panel = computed(() => (archive.value ? PANELS[archive.value.panel] || null : null))
-const welcomeImage = computed(() => halls.value[0]?.scene?.image || '')
+/** 热区自己填了正文或配图：只显示热区自己的内容；都没填才回落到整厅面板 */
+const spotContent = computed(() => {
+  const spot = archive.value
+  if (!spot || (!spot.body && !spot.image)) return null
+  return {
+    image: spot.image || '',
+    paragraphs: String(spot.body || '')
+      .split(/\n+/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+  }
+})
+/** 有弹窗打开：粒子循环暂停；热点弹窗打开：镜头微推近 */
+const modalOpen = computed(() => Boolean(archive.value) || mapOpen.value || couponsOpen.value)
 
 function go(target) {
   if (!target) return
@@ -121,10 +136,11 @@ watch(
     drawer.value = false
     if (!prev || !id || prev === id || gate.value) return
     switching.value = true
+    sound.playShuttle()
     window.clearTimeout(switchTimer)
     switchTimer = window.setTimeout(() => {
       switching.value = false
-    }, 720)
+    }, 550)
   }
 )
 
@@ -142,15 +158,19 @@ watch(
 </script>
 
 <template>
-  <div class="hall-root" :class="{ 'is-gated': gate, 'is-revealing': revealing, 'is-switching': switching }">
+  <div class="hall-root" data-museum="1" :class="{ 'is-gated': gate, 'is-revealing': revealing, 'is-switching': switching }">
     <HallStage
       v-if="hall"
       :scene="hall.scene"
       :hotspots="hall.hotspots || []"
       :active-hotspot="guideHotspot"
       :title="hall.plaque || hall.title"
+      :hall-key="hall.id"
+      :paused="modalOpen"
+      :focus="Boolean(archive)"
       @open="openSpot"
     />
+    <div class="hall-sweep" aria-hidden="true" />
 
     <DocentGuide
       v-if="settings.guide && hall && guideSteps.length"
@@ -163,9 +183,9 @@ watch(
 
     <HallTopBar
       :brand="base.brand || '西兰卡普'"
-      :halls="halls"
-      :current-id="hall?.id || ''"
-      @go="go"
+      :current="hall"
+      :index="index + 1"
+      @home="go(halls[0])"
       @map="mapOpen = true"
       @coupons="couponsOpen = true"
     />
@@ -180,8 +200,8 @@ watch(
     </aside>
 
     <HallDock
-      :index="index + 1"
-      :total="halls.length"
+      :halls="halls"
+      :current-id="hall?.id || ''"
       :prev="prevHall"
       :next="nextHall"
       @go="go"
@@ -202,7 +222,15 @@ watch(
       :title="archive.label"
       @close="archive = null"
     >
-      <component :is="panel" v-if="panel" />
+      <div v-if="spotContent" class="spot-detail" :class="{ 'has-figure': spotContent.image }">
+        <figure v-if="spotContent.image" class="spot-figure">
+          <AssetImage :src="spotContent.image" :alt="archive.label" />
+        </figure>
+        <div class="spot-text">
+          <p v-for="(line, index) in spotContent.paragraphs" :key="index" class="lead">{{ line }}</p>
+        </div>
+      </div>
+      <component :is="panel" v-else-if="panel" />
       <p v-else class="lead">{{ hall?.intro }}</p>
     </HallArchiveModal>
 
@@ -221,7 +249,6 @@ watch(
       v-if="gate"
       :brand="base.brand || '西兰卡普'"
       :welcome="base.welcome || {}"
-      :image="welcomeImage"
       @opening="opening"
       @enter="enter"
     />

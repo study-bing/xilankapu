@@ -449,7 +449,7 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   max-width: 420px;
   text-align: left;
   background: var(--ui-surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--chat-line);
   border-radius: 10px;
   padding: 10px 12px;
   box-shadow: var(--shadow-sm);
@@ -549,13 +549,13 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   border: 1px solid var(--border);
   border-top-left-radius: 4px;
   color: var(--text);
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
+  box-shadow: 0 1px 2px rgba(20, 17, 14, 0.04);
 }
 .bubble.user {
   background: var(--ui-primary);
-  color: var(--ui-surface);
+  color: var(--ui-on-primary);
   border-bottom-right-radius: 4px;
-  box-shadow: 0 4px 12px -8px rgba(78, 70, 229, 0.9);
+  box-shadow: 0 4px 12px -8px color-mix(in srgb, var(--ui-primary) 62%, transparent);
 }
 .bubble-error {
   border-style: dashed;
@@ -735,7 +735,7 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .composer-box:focus-within {
-  border-color: var(--ui-border-strong);
+  border-color: color-mix(in srgb, var(--ui-primary) 48%, var(--ui-border-strong));
   box-shadow:
     0 0 0 3px color-mix(in srgb, var(--ui-primary) 10%, transparent),
     var(--shadow-sm);
@@ -759,7 +759,7 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   height: 30px;
   border-radius: 8px;
   background: var(--ui-primary);
-  color: var(--ui-surface);
+  color: var(--ui-on-primary);
   display: flex;
   align-items: center;
   justify-content: center;

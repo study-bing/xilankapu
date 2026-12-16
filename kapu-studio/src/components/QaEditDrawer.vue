@@ -225,7 +225,7 @@ function save() {
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 9px;
-  background: var(--surface-2);
+  background: color-mix(in srgb, var(--ui-surface-2) 82%, var(--ui-primary-soft));
 }
 .switch-title {
   font-size: 12.5px;

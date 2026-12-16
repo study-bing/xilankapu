@@ -1,153 +1,583 @@
-.stage-dark,
-.stage-light {
+/* ==========================================================================
+   重生挑战 · 暗金剧场（Phase 5）
+   R-01 开场悬念 / R-02 鎏金锦匣盲盒 / R-03 旧物缝合台 / R-04 杂志级海报
+   全部类名带 rb- 前缀，只在 [data-museum="1"] 子树里生效，颜色只用 --m-* 令牌。
+   ========================================================================== */
+
+.rb-root {
   position: relative;
   min-height: calc(100vh - 72px);
+  padding: 40px clamp(20px, 4vw, 56px) 56px;
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--m-gold) 12%, transparent), transparent 62%),
+    var(--m-bg);
+  color: var(--m-ink-1);
+  overflow: hidden;
+}
+.rb-root.is-step-1 { padding: 0; }
+
+/* ---------- 通用 ---------- */
+.rb-draw,
+.rb-sew,
+.rb-poster {
+  display: grid;
+  gap: 28px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.rb-head {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  text-align: center;
+}
+.rb-kicker {
+  font-size: 12px;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--m-gold-light);
+}
+.rb-title {
+  font-family: var(--m-serif);
+  font-size: clamp(30px, 3.6vw, 52px);
+  line-height: 1.24;
+  color: var(--m-ink-1);
+  text-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  /* 中文标题优先在标点处换行（不把「等待」拆成两行），实在放不下才任意断行 */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+.rb-body {
+  max-width: 640px;
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--m-ink-2);
+}
+.rb-h {
+  margin: 0 0 10px;
+  font-family: var(--m-serif);
+  font-size: 16px;
+  color: var(--m-gold-light);
+}
+.rb-note {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--m-ink-3);
+}
+.rb-actions {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
   justify-content: center;
-  padding: 32px 16px 72px;
 }
-.stage-dark { background: #1e1c1a; color: #f6f2eb; }
-.stage-light { background: #f6f2eb; color: #252523; }
-.stage-light .stage-card p { color: var(--p-text-2); }
-.rebirth-sky { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.rebirth-sky i {
+
+/* ==========================================================================
+   R-01 开场悬念
+   ========================================================================== */
+.rb-opening {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  min-height: calc(100vh - 72px);
+  padding: 40px clamp(20px, 4vw, 56px) 64px;
+  text-align: center;
+  isolation: isolate;
+  perspective: 1200px;
+}
+.rb-opening-bg {
   position: absolute;
-  bottom: -6px;
-  width: 3px;
-  height: 3px;
+  inset: 0;
+  z-index: -3;
+  overflow: hidden;
+}
+.rb-opening-bg img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.92) brightness(0.72);
+}
+.rb-opening-veil {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(180deg, rgba(11, 10, 9, 0.66) 0%, rgba(11, 10, 9, 0.44) 45%, rgba(11, 10, 9, 0.92) 100%);
+}
+.rb-dust {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.rb-dust i {
+  position: absolute;
+  left: var(--x);
+  bottom: -12px;
+  width: var(--s);
+  height: var(--s);
   border-radius: 50%;
-  background: #f6e7c8;
-  box-shadow: 0 0 8px #b98746;
-  animation: star-rise 8s linear infinite;
+  background: radial-gradient(circle, var(--m-gold-light), transparent 70%);
+  opacity: 0;
+  animation: rb-float var(--t) linear var(--d) infinite;
 }
-@keyframes star-rise {
-  0% { transform: translateY(0); opacity: 0; }
-  14% { opacity: 0.9; }
-  100% { transform: translateY(-72vh); opacity: 0; }
+@keyframes rb-float {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  12% { opacity: 0.75; }
+  80% { opacity: 0.35; }
+  100% { transform: translate3d(26px, -78vh, 0); opacity: 0; }
 }
-.flip-scene { perspective: 900px; margin: 14px 0; }
-.flip-card { position: relative; transform-style: preserve-3d; transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
-.flip-scene.on .flip-card { transform: rotateY(180deg); }
-.flip-face { backface-visibility: hidden; border-radius: 12px; }
-.flip-front { transform: rotateY(180deg); }
-.flip-back {
+.rb-halo {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  z-index: -1;
+  width: min(70vw, 720px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--m-gold) 26%, transparent) 0%, transparent 62%);
+  filter: blur(24px);
+  pointer-events: none;
+  animation: rb-breathe 5.2s ease-in-out infinite;
+}
+@keyframes rb-breathe {
+  0%, 100% { opacity: 0.55; transform: translate(-50%, -50%) scale(0.92); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+}
+.rb-opening-copy {
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+  max-width: 880px;
+  animation: rb-rise 1.1s var(--m-ease-out) both;
+}
+@keyframes rb-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+.portal-root [data-museum="1"] .rb-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 34px;
+  padding: 16px 34px;
+  border: 1px solid var(--m-gold-line);
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--m-crimson-bright) 0%, var(--m-crimson) 55%, var(--m-crimson-deep) 100%);
+  color: var(--m-ink-1);
+  font-size: 16px;
+  letter-spacing: 0.12em;
+  box-shadow: 0 22px 44px -22px rgba(166, 44, 59, 0.95), inset 0 1px 0 rgba(245, 223, 169, 0.28);
+  transition: transform 0.2s var(--m-ease-out), filter 0.2s ease;
+}
+.portal-root [data-museum="1"] .rb-cta:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+.portal-root [data-museum="1"] .rb-skip {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  padding: 8px 16px;
+  border: 1px solid var(--m-gold-line);
+  border-radius: 999px;
+  background: var(--m-glass-strong);
+  color: var(--m-ink-2);
+  font-size: 13px;
+}
+/* 残片腾空跃出：三片鎏金薄片依次跃起、翻正、淡出 */
+.rb-leap {
+  position: absolute;
+  left: 50%;
+  bottom: 10%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  perspective: 900px;
+}
+.rb-leap i {
+  position: absolute;
+  left: -90px;
+  bottom: 0;
+  width: 180px;
+  height: 240px;
+  border-radius: 14px;
+  background: linear-gradient(140deg, var(--m-gold-light), var(--m-gold) 45%, var(--m-crimson) 120%);
+  box-shadow: 0 0 60px color-mix(in srgb, var(--m-gold) 60%, transparent);
+  opacity: 0;
+  animation: rb-leap 1.45s var(--m-ease-out) both;
+}
+.rb-leap i:nth-child(2) { animation-delay: 0.12s; }
+.rb-leap i:nth-child(3) { animation-delay: 0.24s; }
+@keyframes rb-leap {
+  0% { transform: translateY(120px) rotateX(70deg) rotateZ(-8deg) scale(0.4); opacity: 0; }
+  30% { opacity: 1; }
+  70% { transform: translateY(-46vh) rotateX(18deg) rotateZ(6deg) scale(1); opacity: 1; }
+  100% { transform: translateY(-64vh) rotateX(0deg) rotateZ(0deg) scale(1.25); opacity: 0; }
+}
+
+/* ==========================================================================
+   R-02 鎏金锦匣盲盒
+   ========================================================================== */
+.rb-draw-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+  padding: 28px;
+  border: 1px solid var(--m-gold-line);
+  border-radius: 28px;
+  background: var(--m-glass);
+  backdrop-filter: var(--m-blur);
+  -webkit-backdrop-filter: var(--m-blur);
+}
+.rb-casket {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  min-height: 300px;
+}
+.rb-casket canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.rb-frag {
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+  align-content: center;
+  min-height: 320px;
+}
+.rb-frag-hint {
+  max-width: 320px;
+  font-size: 15px;
+  line-height: 1.9;
+  text-align: center;
+  color: var(--m-ink-3);
+}
+.rb-frag-card {
+  position: relative;
+  width: min(320px, 100%);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--m-gold-line);
+  border-radius: 16px;
+  box-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.9);
+  transform: perspective(900px) rotateY(-16deg) rotateX(8deg);
+  animation: rb-card-in 0.9s var(--m-ease-out) both, rb-card-float 6s ease-in-out 0.9s infinite;
+}
+.rb-frag-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rb-frag-sheen {
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 246, 220, 0.5) 50%, transparent 60%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: rb-sheen 3.6s ease-in-out infinite;
+}
+@keyframes rb-card-in {
+  from { opacity: 0; transform: perspective(900px) rotateY(-70deg) rotateX(10deg) scale(0.8); }
+  to { opacity: 1; transform: perspective(900px) rotateY(-16deg) rotateX(8deg); }
+}
+@keyframes rb-card-float {
+  0%, 100% { transform: perspective(900px) rotateY(-16deg) rotateX(8deg) translateY(0); }
+  50% { transform: perspective(900px) rotateY(-10deg) rotateX(5deg) translateY(-8px); }
+}
+@keyframes rb-sheen {
+  0% { transform: translateX(-60%); }
+  55%, 100% { transform: translateX(60%); }
+}
+/* 烫金宣纸签条：残片自白（创意拟人演绎） */
+.rb-tag {
+  width: min(360px, 100%);
+  padding: 16px 20px;
+  border: 1px solid var(--m-gold);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #f3e6cf, #e6d3b0);
+  box-shadow: 0 18px 34px -20px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+.rb-tag-line {
+  min-height: 3.4em;
+  font-family: var(--m-serif);
+  font-size: 17px;
+  line-height: 1.7;
+  color: #2a1c12;
+}
+.rb-tag-note {
+  margin-top: 8px;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: #8a6a3c;
+}
+.rb-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  background: var(--m-crimson);
+  vertical-align: -0.12em;
+  animation: rb-blink 0.9s steps(2) infinite;
+}
+@keyframes rb-blink {
+  50% { opacity: 0; }
+}
+/* WebGL 不可用时的 CSS 兜底匣子 */
+.rb-casket-css {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  background: #2a2420;
-  border: 1px solid rgba(185, 135, 70, 0.75);
-  color: #b98746;
-  font-family: var(--p-serif);
-  letter-spacing: 0.22em;
+  align-content: center;
+  gap: 0;
+  perspective: 800px;
 }
-.confession { min-height: 3.6em; }
-.portal-root .confession-caret {
-  display: inline-block;
-  width: 1px;
-  height: 0.95em;
-  margin-left: 2px;
-  background: #b98746;
-  vertical-align: text-bottom;
-  animation: caret-blink 0.8s steps(1) infinite;
+.rb-casket-body {
+  width: 46%;
+  height: 30%;
+  border: 2px solid var(--m-gold);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #2a211b, #17120f);
+  box-shadow: 0 24px 40px -24px rgba(0, 0, 0, 0.9);
 }
-@keyframes caret-blink { 50% { opacity: 0; } }
-.stitch-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
-.stitch-svg rect {
-  fill: none;
-  stroke: #b98746;
-  stroke-width: 2.4;
-  stroke-linejoin: round;
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
-  animation: sew-contour 1.2s linear forwards;
+.rb-casket-lid {
+  width: 48%;
+  height: 9%;
+  margin-bottom: 6px;
+  border: 2px solid var(--m-gold);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #3a2e25, #1c1612);
+  transform-origin: 50% 100%;
+  transition: transform 0.9s var(--m-ease-out);
 }
-@keyframes sew-contour { to { stroke-dashoffset: 0; } }
-.poster-reveal { position: relative; }
-.poster-unfold {
-  transform-origin: top center;
-  animation: none;
-  clip-path: none;
+.rb-casket-glow {
+  position: absolute;
+  width: 40%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--m-gold-light), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.8s ease;
 }
-@keyframes poster-unfold {
-  from { clip-path: inset(0 0 100% 0); opacity: 0.55; }
-  to { clip-path: inset(0 0 0 0); opacity: 1; }
+.rb-casket.is-opening .rb-casket-lid,
+.rb-casket.is-css-open .rb-casket-lid { transform: translateY(-40%) rotateX(62deg); }
+.rb-casket.is-opening .rb-casket-glow,
+.rb-casket.is-css-open .rb-casket-glow { opacity: 0.85; }
+
+/* ==========================================================================
+   R-03 旧物缝合台
+   ========================================================================== */
+.rb-stitch-grid {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) 240px;
+  gap: 24px;
+  align-items: start;
 }
-.stage-card { width: min(920px, 100%); text-align: center; }
-.rebirth-hero {
-  display: block;
-  width: 100%;
-  height: min(42vh, 380px);
-  object-fit: cover;
+.rb-base-list {
+  display: grid;
+  gap: 10px;
+}
+.portal-root [data-museum="1"] .rb-base {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 8px 8px;
+  border: 1px solid var(--m-gold-line);
   border-radius: 14px;
-  background: #f7f3ec;
-  box-shadow: 0 30px 60px -40px rgba(0, 0, 0, 0.9);
+  background: var(--m-glass);
+  color: var(--m-ink-2);
+  font-size: 14px;
+  text-align: left;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
 }
-.stage-card h1 { margin-top: 18px; }
-.stage-card p { margin: 10px 0 0; }
-.stage-card h1 { font-family: var(--p-serif); font-weight: 600; letter-spacing: 0.08em; font-size: clamp(28px, 3.6vw, 46px); margin: 0; }
-.stage-card p { color: rgba(246,242,235,0.78); line-height: 1.8; }
-.rebirth-phone { width: min(560px, 100%); margin: 0 auto; }
-.poster-sheet { background: var(--p-bg); color: var(--p-text); border-radius: 16px; padding: 16px; }
-.poster-sheet img { width: 100%; border-radius: 8px; }
-
-@media (max-width: 720px) {
-  .stage-dark, .stage-light { align-items: flex-start; padding: 12px 12px 96px; }
-  .rebirth-hero { height: 34vh; }
+.portal-root [data-museum="1"] .rb-base img {
+  display: block;
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  object-fit: cover;
 }
-
-/* 重生挑战：卡片抬升与海报纵深 */
-.stage-light {
-  background:
-    radial-gradient(900px 460px at 15% -10%, rgba(185, 135, 70, 0.13), transparent 62%),
-    radial-gradient(760px 460px at 105% 100%, rgba(40, 90, 88, 0.1), transparent 60%),
-    #f6f2eb;
+.portal-root [data-museum="1"] .rb-base:hover {
+  border-color: var(--m-gold);
+  color: var(--m-ink-1);
 }
-.stage-card { transform: translateZ(20px); }
-.poster-sheet {
-  border: 1px solid color-mix(in srgb, var(--p-accent) 28%, var(--p-border));
-  border-radius: 22px;
+.portal-root [data-museum="1"] .rb-base.is-on {
+  border-color: var(--m-gold);
+  background: color-mix(in srgb, var(--m-gold) 14%, transparent);
+  color: var(--m-ink-1);
+}
+.portal-root [data-museum="1"] .rb-base-upload {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 8px;
+  padding: 16px 12px;
+  border-style: dashed;
+  text-align: center;
+}
+.rb-stage {
+  position: relative;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
-  box-shadow: 0 34px 60px -32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  border: 1px solid var(--m-gold-line);
+  border-radius: 20px;
+  background: #0d0b09;
+  transition: box-shadow 0.5s ease, border-color 0.5s ease;
 }
-.rebirth-phone { perspective: 1100px; }
-.rebirth-phone .flip-card { will-change: transform; }
-
-/* 重生舞台：玻璃悬浮展台 + 3D 纵深 */
-.stage-card {
-  background:
-    radial-gradient(90% 70% at 50% -10%, rgba(255, 255, 255, 0.72), transparent 58%),
-    linear-gradient(160deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.42));
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: 28px;
-  padding: 24px;
-  backdrop-filter: blur(20px) saturate(1.12);
-  box-shadow:
-    0 34px 70px -34px rgba(24, 18, 14, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.82);
-  transform: translateZ(24px);
-  transform-style: preserve-3d;
+.rb-stage.is-stitched {
+  border-color: var(--m-gold);
+  box-shadow: 0 0 0 1px var(--m-gold), 0 0 52px -10px color-mix(in srgb, var(--m-gold) 60%, transparent);
 }
-.stage-dark .stage-card {
-  color: var(--p-text);
-  background:
-    radial-gradient(90% 70% at 50% -10%, rgba(255, 255, 255, 0.62), transparent 58%),
-    linear-gradient(160deg, rgba(38, 31, 28, 0.62), rgba(24, 20, 18, 0.5));
-  border-color: rgba(255, 255, 255, 0.24);
-}
-.stage-dark .stage-card h1,
-.stage-dark .stage-card .confession { color: rgba(246, 242, 235, 0.94); }
-.stage-dark .stage-card h1 { text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35); }
-.stage-dark .stage-card p { color: rgba(246, 242, 235, 0.82); }
-.stage-dark .rebirth-hero { background: rgba(255, 255, 255, 0.08); }
-.rebirth-final {
+.rb-stage .splice-canvas canvas {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  background: rgba(255, 253, 248, 0.72);
-  display: block;
-  border-radius: inherit;
-  filter: drop-shadow(0 24px 24px rgba(28, 25, 22, 0.24));
 }
-.poster-sheet { transform: translateZ(14px); }
+.rb-stage-empty {
+  display: grid;
+  place-items: center;
+  border-style: dashed;
+  color: var(--m-ink-3);
+}
+.rb-stitch {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.rb-stitch canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.rb-stitch.is-done canvas { filter: drop-shadow(0 0 6px var(--m-gold)); }
+.rb-stitch.is-done::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, color-mix(in srgb, var(--m-gold) 34%, transparent), transparent 60%);
+  animation: rb-flash 1.1s ease-out both;
+}
+@keyframes rb-flash {
+  from { opacity: 0.9; }
+  to { opacity: 0; }
+}
+.rb-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.rb-tools-note {
+  font-size: 12px;
+  color: var(--m-ink-3);
+}
+.rb-side {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+.rb-frag-strip {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid var(--m-gold-line);
+  border-radius: 14px;
+  background: var(--m-glass);
+  color: var(--m-ink-2);
+  font-size: 14px;
+}
+.rb-frag-strip img {
+  display: block;
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.rb-frag-strip small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--m-ink-3);
+}
+
+/* ==========================================================================
+   R-04 杂志级海报
+   ========================================================================== */
+.rb-poster-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+  justify-content: center;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+.rb-poster-frame {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--m-gold-line);
+  border-radius: 18px;
+  background: #0b0a09;
+  box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.9);
+}
+.rb-poster-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.rb-poster-side {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  align-content: start;
+  padding-top: 8px;
+}
+.rb-poster-copy {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--m-ink-3);
+}
+
+/* ---------- 窄屏与降级 ---------- */
+@media (max-width: 1100px) {
+  .rb-stitch-grid,
+  .rb-draw-stage,
+  .rb-poster-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rb-base-list {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+}
+html[data-lite-fx='1'] .rb-draw-stage {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: var(--m-glass-strong);
+}
+html[data-lite-fx='1'] .rb-dust,
+html[data-lite-fx='1'] .rb-halo,
+html[data-lite-fx='1'] .rb-frag-sheen {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rb-dust i,
+  .rb-halo,
+  .rb-frag-card,
+  .rb-frag-sheen,
+  .rb-opening-copy,
+  .rb-leap i,
+  .rb-caret {
+    animation: none;
+  }
+  .rb-frag-card { transform: none; }
+}

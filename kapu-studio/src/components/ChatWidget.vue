@@ -24,6 +24,7 @@ const seenCount = ref(props.messages.length)
 
 const panelTitle = computed(() => props.label || props.agent?.name || '织锦馆智能向导')
 const botIcon = `${import.meta.env.BASE_URL}bot.png`
+const mascotIcon = `${import.meta.env.BASE_URL}assets/guide/mascot.png`
 
 function openPanel() {
   open.value = true
@@ -115,13 +116,15 @@ defineExpose({ open: openPanel, close: closePanel, ask })
       </button>
     </transition>
 
-    <!-- 机器人按钮 -->
+    <!-- 机器人按钮：向导态是「探头」造型，角色在上、绛红胶囊在下；其余场景沿用机器人头像 -->
     <button class="cw-fab" :class="{ 'is-open': open }" :title="open ? '收起' : greeting" :aria-label="panelTitle" @mouseenter="showTip" @mouseleave="hideTip" @focus="showTip" @blur="hideTip" @click="toggle">
-      <img v-if="!open && !guide" class="cw-bot-img" :src="botIcon" alt="" />
-      <span v-else-if="!open" class="cw-mark" />
+      <template v-if="!open">
+        <img v-if="guide" class="cw-mascot" :src="mascotIcon" alt="" />
+        <img v-else class="cw-bot-img" :src="botIcon" alt="" />
+      </template>
       <X v-else :size="20" />
       <span v-if="unread && !open" class="cw-unread" />
-      <span v-else-if="!open" class="cw-live" />
+      <span v-else-if="!open && !guide" class="cw-live" />
     </button>
   </div>
 </template>
@@ -172,52 +175,56 @@ defineExpose({ open: openPanel, close: closePanel, ask })
 /* 机器人按钮 */
 .cw-fab {
   position: relative;
-  width: 62px;
-  height: 62px;
-  border-radius: 20px;
-  overflow: hidden;
-  background: var(--chat-fab);
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  padding: 0;
   border: none;
-  color: var(--text-2);
+  background: var(--chat-fab);
+  color: var(--p-accent-soft, #fbf5ea);
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow:
-    0 18px 32px -16px rgba(31, 42, 92, 0.7),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.28),
+    0 14px 26px -12px rgba(31, 42, 92, 0.6),
     0 3px 8px -3px rgba(31, 42, 92, 0.28);
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
 }
 .cw-fab:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px) scale(1.04);
   box-shadow:
-    0 24px 40px -16px rgba(31, 42, 92, 0.78),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.28),
+    0 20px 32px -14px rgba(31, 42, 92, 0.66),
     0 4px 10px -3px rgba(31, 42, 92, 0.3);
 }
 .cw-bot-img {
   width: 100%;
   height: 100%;
+  border-radius: 50%;
   object-fit: cover;
   display: block;
 }
-.cw-root.is-guide .cw-fab {
-  background: var(--p-primary, #8f3049);
-  box-shadow:
-    0 18px 32px -16px color-mix(in srgb, var(--p-primary, #8f3049) 72%, transparent),
-    0 3px 8px -3px color-mix(in srgb, var(--p-primary, #8f3049) 35%, transparent);
+/* 向导态只留角色：按钮本体透明，角色比点击区略大，悬停时整体上浮 */
+.cw-root.is-guide .cw-fab:not(.is-open),
+.cw-root.is-guide .cw-fab:not(.is-open):hover {
+  background: none;
+  box-shadow: none;
 }
-.cw-root.is-guide .cw-fab:hover {
-  box-shadow:
-    0 24px 40px -16px color-mix(in srgb, var(--p-primary, #8f3049) 78%, transparent),
-    0 4px 10px -3px color-mix(in srgb, var(--p-primary, #8f3049) 36%, transparent);
+.cw-mascot {
+  position: absolute;
+  left: -12px;
+  top: -12px;
+  width: 84px;
+  height: 84px;
+  max-width: none; /* 全局 img { max-width: 100% } 会把角色压回 60px */
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.3));
+  transition: filter 0.24s ease;
 }
-.cw-mark {
-  width: 18px;
-  height: 18px;
-  border: 1.5px solid var(--p-accent-soft, #f6e7c8);
-  transform: rotate(45deg);
-  box-shadow:
-    inset 0 0 0 4px var(--p-primary, #8f3049),
-    inset 0 0 0 5.5px var(--p-accent, #e6c27a);
+.cw-fab:hover .cw-mascot {
+  filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.34));
 }
 .cw-root.is-guide .cw-head {
   background: linear-gradient(180deg, var(--p-surface-2, #fbf6ef) 0%, var(--p-surface, #ffffff) 100%);
@@ -228,25 +235,23 @@ defineExpose({ open: openPanel, close: closePanel, ask })
 .cw-fab:active {
   transform: scale(0.96);
 }
-.cw-fab.is-open {
-  width: 54px;
-  height: 54px;
-  border-radius: 18px;
+/* 展开态：尺寸不变，只换底色和图标，避免按钮跳动 */
+.cw-fab.is-open,
+.cw-root.is-guide .cw-fab.is-open {
   background: var(--ui-surface);
-  overflow: visible;
   color: var(--text-2);
   border: 1px solid var(--border);
-  box-shadow: 0 12px 26px -18px rgba(16, 24, 40, 0.5);
+  box-shadow: 0 12px 24px -16px rgba(16, 24, 40, 0.5);
 }
 .cw-live,
 .cw-unread {
   position: absolute;
-  right: 5px;
-  top: 5px;
-  width: 10px;
-  height: 10px;
+  right: 3px;
+  top: 3px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  box-shadow: 0 0 0 2.5px rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95);
 }
 .cw-live {
   background: #34c98e; /* style-ok 在线绿，语义色不入主题 */
@@ -254,6 +259,12 @@ defineExpose({ open: openPanel, close: closePanel, ask })
 .cw-unread {
   background: #f97316; /* style-ok 未读橙，语义色不入主题 */
   animation: cwPulse 1.8s ease-in-out infinite;
+}
+/* 只有角色时，未读点挂在头部右上角 */
+.cw-root.is-guide .cw-unread {
+  right: 0;
+  top: 2px;
+  z-index: 3;
 }
 @keyframes cwPulse {
   0%,
@@ -392,9 +403,13 @@ defineExpose({ open: openPanel, close: closePanel, ask })
     gap: 10px;
   }
   .cw-fab {
-    width: 58px;
-    height: 58px;
-    border-radius: 19px;
+    width: 54px;
+    height: 54px;
+  }
+  /* 探头造型按 60px 盒子定位，窄屏不再缩小，否则角色会错位 */
+  .cw-root.is-guide .cw-fab {
+    width: 60px;
+    height: 60px;
   }
   .cw-tip {
     max-width: 210px;

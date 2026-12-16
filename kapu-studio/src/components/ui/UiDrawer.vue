@@ -59,6 +59,7 @@ onBeforeUnmount(() => {
         :style="{ width: typeof width === 'number' ? `min(${width}px, 100%)` : width }"
         role="dialog"
         aria-modal="true"
+        :aria-label="title || '抽屉'"
       >
         <header class="ui-drawer-head">
           <slot name="header">
@@ -88,7 +89,7 @@ onBeforeUnmount(() => {
   inset: 0;
   z-index: 70;
   display: flex;
-  background: rgba(17, 20, 28, 0.38);
+  background: var(--ui-mask, rgba(17, 20, 28, 0.38));
   animation: fadeIn 0.18s ease;
 }
 .from-right { justify-content: flex-end; }
@@ -134,4 +135,14 @@ onBeforeUnmount(() => {
   flex: 0 0 auto;
 }
 .ui-close:hover { background: var(--ui-hover, var(--ui-surface-2)); color: var(--ui-text); }
+.ui-close:focus-visible {
+  outline: 2px solid var(--a-gold, var(--ui-primary));
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-drawer-mask,
+  .ui-drawer {
+    animation: none;
+  }
+}
 </style>

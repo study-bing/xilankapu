@@ -46,6 +46,10 @@ defineProps({
 }
 .ui-btn:active:not(:disabled) { transform: translateY(0.5px); }
 .ui-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.ui-btn:focus-visible {
+  outline: 2px solid var(--a-gold, var(--ui-primary));
+  outline-offset: 2px;
+}
 .is-sm { height: 30px; padding: 0 10px; font-size: 12.5px; gap: 4px; }
 .is-md { height: 36px; padding: 0 14px; font-size: 13.5px; }
 .is-lg { height: 42px; padding: 0 20px; font-size: 14.5px; }
@@ -76,4 +80,9 @@ defineProps({
   animation: ui-spin 0.7s linear infinite;
 }
 @keyframes ui-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-btn { transition: none; }
+  .ui-btn:active:not(:disabled) { transform: none; }
+  .ui-spin { animation-duration: 1.6s; }
+}
 </style>

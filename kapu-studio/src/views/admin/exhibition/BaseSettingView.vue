@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { ArrowDown, ArrowUp } from 'lucide-vue-next'
 import AssetUploader from '../../../components/AssetUploader.vue'
 import AdminSection from '../../../components/admin/AdminSection.vue'
@@ -19,6 +19,27 @@ const products = useProductStore()
 const toast = useToast()
 const form = ref(null)
 const saved = ref('')
+
+function safeHex(value, fallback) {
+  return /^#[0-9a-f]{6}$/i.test(value || '') ? value.toUpperCase() : fallback
+}
+
+// 实时派生色与前台展厅的 --m-* 令牌保持同一套 color-mix 计算方式
+const previewStyle = computed(() => {
+  const theme = form.value?.base?.theme || {}
+  const crimson = safeHex(theme.primary, '#8F3049')
+  const gold = safeHex(theme.accent, '#B98746')
+  return {
+    '--pv-bg': '#0b0a09',
+    '--pv-crimson': crimson,
+    '--pv-crimson-bright': `color-mix(in srgb, ${crimson} 70%, #ff7a78)`,
+    '--pv-crimson-soft': `color-mix(in srgb, ${crimson} 20%, transparent)`,
+    '--pv-gold': gold,
+    '--pv-gold-light': `color-mix(in srgb, ${gold} 40%, #fff6dc)`,
+    '--pv-gold-line': `color-mix(in srgb, ${gold} 32%, transparent)`,
+    '--pv-gold-soft': `color-mix(in srgb, ${gold} 14%, transparent)`
+  }
+})
 
 function load() {
   if (!exhibition.exhibition.base) return
@@ -70,12 +91,48 @@ function reset() {
         <UiField label="主视觉说明" hint="显示在主视觉下方的小字"><UiInput v-model="form.base.heroCaption" /></UiField>
       </AdminSection>
 
-      <AdminSection title="主题配色" description="保存并刷新前台后即时生效">
-        <div class="grid-4">
-          <UiField label="背景色"><UiColorInput v-model="form.base.theme.background" /></UiField>
-          <UiField label="主色"><UiColorInput v-model="form.base.theme.primary" /></UiField>
-          <UiField label="辅色"><UiColorInput v-model="form.base.theme.secondary" /></UiField>
-          <UiField label="点缀色"><UiColorInput v-model="form.base.theme.accent" /></UiField>
+      <AdminSection title="主题配色" description="暗金展厅实际生效的是朱砂主色与鎏金点缀色；保存并刷新前台后即时生效">
+        <div class="theme-grid">
+          <div class="theme-fields">
+            <div class="grid-2">
+              <UiField label="朱砂主色" hint="映射 --m-crimson，用于主按钮与强调">
+                <UiColorInput v-model="form.base.theme.primary" />
+              </UiField>
+              <UiField label="鎏金点缀色" hint="映射 --m-gold，用于分割线、标签与光效">
+                <UiColorInput v-model="form.base.theme.accent" />
+              </UiField>
+            </div>
+            <details class="legacy-theme">
+              <summary>旧版浅色页面兼容（当前暗金展厅不使用）</summary>
+              <p class="legacy-note">背景色与辅色仅保留给旧版浅色页面与历史数据兼容，暗金展厅不会读取。</p>
+              <div class="grid-2">
+                <UiField label="背景色"><UiColorInput v-model="form.base.theme.background" /></UiField>
+                <UiField label="辅色"><UiColorInput v-model="form.base.theme.secondary" /></UiField>
+              </div>
+            </details>
+          </div>
+
+          <div class="a-theme-preview" :style="previewStyle" aria-label="暗金展厅实时预览">
+            <div class="pv-head">
+              <span>暗金展厅实时预览</span>
+              <span class="pv-badge">OBSIDIAN</span>
+            </div>
+            <div class="pv-stage">
+              <p class="pv-title">{{ form.base.brand || '西兰卡普' }}</p>
+              <p class="pv-sub">{{ form.base.subtitle || '土家织锦的经纬与再生' }}</p>
+              <div class="pv-rule" aria-hidden="true" />
+              <p class="pv-verse">{{ (form.base.welcome?.verse || '经线不断，纬线成花。').split('\n')[0] }}</p>
+              <div class="pv-actions">
+                <span class="pv-btn pv-btn-primary">{{ form.base.primaryAction?.label || '启门入厅' }}</span>
+                <span class="pv-btn pv-btn-secondary">{{ form.base.secondaryAction?.label || '动手定制' }}</span>
+              </div>
+              <div class="pv-tags">
+                <span>鎏金标签</span>
+                <span>朱砂印记</span>
+              </div>
+            </div>
+            <p class="pv-hint">主色映射 --m-crimson，点缀色映射 --m-gold；输入颜色后实时更新。</p>
+          </div>
         </div>
       </AdminSection>
 
@@ -108,11 +165,11 @@ function reset() {
             <UiInput v-model="item.title" />
             <UiSwitch v-model="item.enabled" label="启用" />
             <div class="nav-ops">
-              <button type="button" class="icon-btn" title="上移" :disabled="index === 0" @click="move(index, -1)">
-                <ArrowUp :size="15" />
+              <button type="button" class="a-icon-btn" title="上移" aria-label="上移" :disabled="index === 0" @click="move(index, -1)">
+                <ArrowUp :size="15" aria-hidden="true" />
               </button>
-              <button type="button" class="icon-btn" title="下移" :disabled="index === form.sections.length - 1" @click="move(index, 1)">
-                <ArrowDown :size="15" />
+              <button type="button" class="a-icon-btn" title="下移" aria-label="下移" :disabled="index === form.sections.length - 1" @click="move(index, 1)">
+                <ArrowDown :size="15" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -153,18 +210,154 @@ function reset() {
 }
 .nav-index { font-size: 12px; color: var(--ui-text-3); text-align: center; }
 .nav-ops { display: inline-flex; gap: 4px; }
-.icon-btn {
+.theme-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  gap: 16px;
+  align-items: start;
+}
+.theme-fields { display: grid; gap: 14px; min-width: 0; }
+.legacy-theme {
+  padding: 10px 12px;
+  border: 1px dashed var(--ui-border);
+  border-radius: 10px;
+  background: var(--ui-surface-2);
+}
+.legacy-theme summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ui-text-2);
+  list-style: none;
+}
+.legacy-theme summary::-webkit-details-marker { display: none; }
+.legacy-theme summary::before {
+  content: '+';
+  width: 14px;
+  color: var(--a-gold-ink);
+  font-weight: 700;
+}
+.legacy-theme[open] summary::before { content: '−'; }
+.legacy-note { margin: 8px 0 10px; font-size: 11.5px; line-height: 1.55; color: var(--ui-text-3); }
+.a-theme-preview {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--pv-bg, #0b0a09);
+  border: 1px solid color-mix(in srgb, var(--pv-gold, #d9b26f) 28%, transparent);
+  box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.75);
+}
+.pv-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--pv-gold, #d9b26f);
+}
+.pv-badge {
+  padding: 2px 6px;
+  border: 1px solid var(--pv-gold-line);
+  border-radius: 999px;
+  background: var(--pv-gold-soft);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+}
+.pv-stage {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 12px 8px 4px;
+  border-radius: 10px;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 0%, var(--pv-gold-soft), transparent 64%);
+}
+.pv-title {
+  margin: 0;
+  font-family: var(--a-serif, serif);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--pv-gold-light, #fff6dc);
+}
+.pv-sub {
+  margin: -4px 0 0;
+  font-size: 11.5px;
+  color: color-mix(in srgb, var(--pv-gold) 52%, white);
+}
+.pv-rule {
+  width: 72%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--pv-gold, #d9b26f), transparent);
+}
+.pv-verse {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--pv-gold-light, #fff6dc) 78%, transparent);
+}
+.pv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.pv-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  color: var(--ui-text-3);
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
 }
-.icon-btn:hover:not(:disabled) { background: var(--ui-surface); color: var(--ui-text); }
-.icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.pv-btn-primary {
+  background: linear-gradient(135deg, var(--pv-crimson, #a62c3b), var(--pv-crimson-bright, #c94a58));
+  color: var(--a-side-text, white);
+  box-shadow: 0 6px 18px -8px var(--pv-crimson, #a62c3b);
+}
+.pv-btn-secondary {
+  border: 1px solid var(--pv-gold-line);
+  background: transparent;
+  color: var(--pv-gold-light, #fff6dc);
+}
+.pv-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+.pv-tags span {
+  padding: 2px 8px;
+  border: 1px solid var(--pv-gold-line);
+  border-radius: 999px;
+  background: var(--pv-gold-soft);
+  color: var(--pv-gold-light, #fff6dc);
+  font-size: 10.5px;
+}
+.pv-tags span:last-child {
+  border-color: color-mix(in srgb, var(--pv-crimson) 55%, transparent);
+  background: var(--pv-crimson-soft);
+  color: color-mix(in srgb, var(--pv-crimson-bright) 75%, white);
+}
+.pv-hint {
+  margin: 0;
+  text-align: center;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--pv-gold) 45%, white);
+}
 @media (max-width: 720px) {
   .nav-row { grid-template-columns: 24px minmax(0, 1fr) auto; }
+  .theme-grid { grid-template-columns: 1fr; }
 }
 </style>

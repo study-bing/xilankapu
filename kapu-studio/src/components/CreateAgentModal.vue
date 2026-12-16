@@ -5,7 +5,6 @@ import BaseModal from './BaseModal.vue'
 import UiButton from './ui/UiButton.vue'
 import AgentAvatar from './AgentAvatar.vue'
 import {
-  AVATAR_COLORS,
   AVATAR_EMOJIS,
   CATEGORIES,
   buildPresetAgents
@@ -19,15 +18,29 @@ const emit = defineEmits(['update:modelValue', 'created'])
 const store = useAgentStore()
 const toast = useToast()
 
+const avatarColors = [
+  '#8F3049', '#A62C3B', '#B4462F', '#C99B4F',
+  '#9A7638', '#7A5A28', '#285A58', '#3F6B5E',
+  '#6B4A3A', '#7D5A50', '#5A5349', '#4B4238'
+]
+const LEGACY_COLOR_MAP = {
+  '#4E46E5': '#8F3049',
+  '#7C5CF5': '#9A7638',
+  '#2F80ED': '#285A58'
+}
+function warmColor(color) {
+  return LEGACY_COLOR_MAP[String(color || '').toUpperCase()] || color
+}
+
 const presets = buildPresetAgents()
 const templates = [
-  { key: 'blank', name: '空白创建', desc: '从零配置人设与知识库', emoji: '✏️', color: '#6B7280', config: null },
+  { key: 'blank', name: '空白创建', desc: '从零配置人设与知识库', emoji: '✏️', color: '#5A5349', config: null },
   {
     key: 'service',
     name: '客服助手',
     desc: '预置 15 条售后 QA',
     emoji: presets[0].avatar.value,
-    color: presets[0].avatar.bgColor,
+    color: warmColor(presets[0].avatar.bgColor),
     config: presets[0].draftConfig,
     category: '客服助手',
     sampleName: '客服助手',
@@ -38,7 +51,7 @@ const templates = [
     name: '知识讲解',
     desc: '预置文化科普 QA',
     emoji: presets[1].avatar.value,
-    color: presets[1].avatar.bgColor,
+    color: warmColor(presets[1].avatar.bgColor),
     config: presets[1].draftConfig,
     category: '知识问答',
     sampleName: '知识讲解员',
@@ -49,7 +62,7 @@ const templates = [
     name: '流程问答',
     desc: '预置制度流程 QA',
     emoji: presets[2].avatar.value,
-    color: presets[2].avatar.bgColor,
+    color: warmColor(presets[2].avatar.bgColor),
     config: presets[2].draftConfig,
     category: '效率工具',
     sampleName: '流程小助手',
@@ -66,7 +79,7 @@ function initialForm() {
     name: '',
     description: '',
     emoji: '🤖',
-    bgColor: '#4E46E5',
+    bgColor: '#8F3049',
     image: '',
     category: '通用助手',
     template: 'blank'
@@ -215,7 +228,7 @@ function submit() {
           </div>
           <div class="color-row">
             <button
-              v-for="c in AVATAR_COLORS"
+              v-for="c in avatarColors"
               :key="c"
               class="color-dot"
               :class="{ active: form.bgColor === c }"
@@ -341,7 +354,7 @@ function submit() {
 .emoji-cell.active {
   background: var(--ui-surface);
   border-color: var(--ui-primary);
-  box-shadow: 0 0 0 2px rgba(78, 70, 229, 0.1);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-primary) 14%, transparent);
 }
 .color-row {
   display: flex;
@@ -410,7 +423,7 @@ function submit() {
 }
 .template-card.active {
   border-color: var(--ui-primary);
-  background: var(--primary-soft-2);
+  background: var(--ui-primary-soft);
 }
 .template-emoji {
   width: 28px;

@@ -12,7 +12,8 @@ function emptySession() {
       fragmentId: '',
       baseId: '',
       layers: [],
-      stitched: false
+      stitched: false,
+      customBase: null
     },
     puzzle: { won: false, grid: 3 },
     quiz: { correct: 0, finished: false },

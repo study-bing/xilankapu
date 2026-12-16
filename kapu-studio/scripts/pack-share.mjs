@@ -8,6 +8,19 @@ const outDir = path.join(root, '.share-build')
 
 await build({
   configFile: path.join(root, 'vite.config.js'),
+  plugins: [
+    {
+      name: 'pack-single-file',
+      // 离线包要把所有 JS 内联进一个 html，必须关掉配置里的分包
+      // （vite.config.js 的 manualChunks 与 inlineDynamicImports 互斥）
+      configResolved(config) {
+        const output = config.build.rollupOptions.output
+        for (const item of Array.isArray(output) ? output : [output]) {
+          delete item?.manualChunks
+        }
+      }
+    }
+  ],
   build: {
     outDir,
     emptyOutDir: true,

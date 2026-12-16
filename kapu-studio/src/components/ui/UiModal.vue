@@ -51,6 +51,7 @@ onBeforeUnmount(() => {
         :style="{ maxWidth: typeof width === 'number' ? width + 'px' : width }"
         role="dialog"
         aria-modal="true"
+        :aria-label="title || '弹窗'"
       >
         <div v-if="showHead" class="ui-modal-head">
           <div class="min-w-0">
@@ -81,7 +82,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgba(17, 20, 28, 0.42);
+  background: var(--ui-mask, rgba(17, 20, 28, 0.42));
   backdrop-filter: blur(2px);
   animation: fadeIn 0.18s ease;
 }
@@ -127,4 +128,14 @@ onBeforeUnmount(() => {
   color: var(--ui-text-3);
 }
 .ui-close:hover { background: var(--ui-hover, var(--ui-surface-2)); color: var(--ui-text); }
+.ui-close:focus-visible {
+  outline: 2px solid var(--a-gold, var(--ui-primary));
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-mask,
+  .ui-modal {
+    animation: none;
+  }
+}
 </style>

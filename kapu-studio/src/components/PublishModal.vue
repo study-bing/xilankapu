@@ -243,8 +243,8 @@ function openPortal() {
   transition: all 0.15s ease;
 }
 .channel.active {
-  border-color: var(--chat-line-strong);
-  background: var(--primary-soft-2);
+  border-color: color-mix(in srgb, var(--ui-primary) 38%, var(--a-gold-line));
+  background: var(--ui-primary-soft);
 }
 .channel-check {
   width: 16px;

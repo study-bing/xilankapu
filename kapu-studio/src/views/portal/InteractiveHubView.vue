@@ -1,7 +1,14 @@
 <script setup>
+/**
+ * 伍厅 · 互动礼遇：三联海报门（重生挑战 / 纹样拼图 / 织造问答）+ 浮雕拼图板 + 大字幕问答 + 礼遇券。
+ * 玩法逻辑沿用原有实现（拼图交换带位移动画、答题计分、领券防重复），这里只换暗金展陈。
+ * 数据只读 exhibitionStore.publicExhibition.games / coupon / rebirth 与 productStore.publicProduct.patterns，
+ * puzzle、quiz 关闭（enabled === false）时整块不出现。
+ */
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import WeaveBurst from '../../components/hall/WeaveBurst.vue'
+import { sound } from '../../engine/soundEngine.js'
 import { useExhibitionStore } from '../../stores/exhibitionStore.js'
 import { useProductStore } from '../../stores/productStore.js'
 import { useWorkSessionStore } from '../../stores/workSessionStore.js'
@@ -12,12 +19,19 @@ const router = useRouter()
 const exhibition = useExhibitionStore()
 const products = useProductStore()
 const session = useWorkSessionStore()
+
 const games = computed(() => exhibition.publicExhibition.games || {})
 const coupon = computed(() => exhibition.publicExhibition.coupon || {})
+const opening = computed(() => exhibition.publicExhibition.rebirth?.opening || {})
 const section = computed(() => (exhibition.publicExhibition.sections || []).find((item) => item.id === 'interactive'))
-const pattern = computed(() =>
-  (products.publicProduct.patterns || []).find((item) => item.id === games.value.puzzle?.patternId)
+const puzzle = computed(() => (games.value.puzzle?.enabled !== false ? games.value.puzzle : null))
+const quiz = computed(() =>
+  games.value.quiz?.enabled !== false && (games.value.quiz?.questions || []).length ? games.value.quiz : null
 )
+const pattern = computed(() =>
+  (products.publicProduct.patterns || []).find((item) => item.id === puzzle.value?.patternId)
+)
+
 const imageUrl = ref('')
 const tiles = ref([])
 const dragFrom = ref(-1)
@@ -27,18 +41,19 @@ const picked = ref(-1)
 const revealed = ref(false)
 const correct = ref(0)
 const puzzleEl = ref(null)
+const puzzleSection = ref(null)
+const quizSection = ref(null)
 const shifts = ref({})
 const burst = ref(0)
 const stamping = ref(false)
 let shiftTimer = 0
 
-const grid = computed(() => (Number(games.value.puzzle?.grid) === 4 ? 4 : 3))
+const grid = computed(() => (Number(puzzle.value?.grid) === 4 ? 4 : 3))
 const solved = computed(() => tiles.value.length > 0 && tiles.value.every((value, index) => value === index))
-const question = computed(() => games.value.quiz?.questions?.[quizStep.value])
-const quizDone = computed(() => quizStep.value >= (games.value.quiz?.questions?.length || 0))
-const passed = computed(
-  () => solved.value || (quizDone.value && correct.value >= Number(games.value.quiz?.passCount || 1))
-)
+const question = computed(() => quiz.value?.questions?.[quizStep.value])
+const quizDone = computed(() => quizStep.value >= (quiz.value?.questions?.length || 0))
+const passCount = computed(() => Number(quiz.value?.passCount || 1))
+const passed = computed(() => solved.value || (quizDone.value && correct.value >= passCount.value))
 const claimed = computed(() => session.session.claimed.includes(coupon.value.id))
 
 watch(
@@ -65,11 +80,13 @@ watch(solved, (value) => {
   if (!value) return
   session.markPuzzleWon()
   burst.value += 1
+  sound.playSuccess()
 })
 
 async function swap(from, to) {
   if (from < 0 || from === to || !puzzleEl.value) return
-  const buttons = [...puzzleEl.value.querySelectorAll('.tile')]
+  sound.playStitch()
+  const buttons = [...puzzleEl.value.querySelectorAll('.ex-tile')]
   const first = new Map(buttons.map((el) => [Number(el.dataset.tile), el.getBoundingClientRect()]))
   const next = tiles.value.slice()
   const hold = next[from]
@@ -78,7 +95,7 @@ async function swap(from, to) {
   tiles.value = next
   await nextTick()
   const moved = {}
-  puzzleEl.value.querySelectorAll('.tile').forEach((el) => {
+  puzzleEl.value.querySelectorAll('.ex-tile').forEach((el) => {
     const id = Number(el.dataset.tile)
     const prev = first.get(id)
     if (!prev) return
@@ -89,7 +106,7 @@ async function swap(from, to) {
   })
   shifts.value = moved
   await nextTick()
-  puzzleEl.value?.querySelector('.tile')?.getBoundingClientRect()
+  puzzleEl.value?.querySelector('.ex-tile')?.getBoundingClientRect()
   window.requestAnimationFrame(() => {
     window.requestAnimationFrame(() => {
       const live = {}
@@ -130,6 +147,7 @@ function answer(index) {
   picked.value = index
   revealed.value = true
   if (index === question.value.answer) correct.value += 1
+  sound.playHover()
 }
 
 function nextQuestion() {
@@ -138,8 +156,18 @@ function nextQuestion() {
   revealed.value = false
   if (quizDone.value) {
     session.markQuiz(correct.value, true)
-    if (correct.value >= Number(games.value.quiz?.passCount || 1)) burst.value += 1
+    if (correct.value >= passCount.value) {
+      burst.value += 1
+      sound.playSuccess()
+    }
   }
+}
+
+function restartQuiz() {
+  quizStep.value = 0
+  picked.value = -1
+  revealed.value = false
+  correct.value = 0
 }
 
 function claim() {
@@ -147,6 +175,11 @@ function claim() {
   session.claimCoupon(coupon.value.id)
   stamping.value = true
   burst.value += 1
+  sound.playSuccess()
+}
+
+function scrollToSection(el) {
+  el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
 function tileStyle(tile) {
@@ -162,60 +195,115 @@ function tileStyle(tile) {
 </script>
 
 <template>
-  <article class="exhibit burst-host">
+  <article class="ex burst-host">
     <WeaveBurst v-if="burst" :key="burst" />
-    <h1 class="exhibit-title">{{ section?.title || '互动礼遇' }}</h1>
-    <p class="lead">{{ section?.intro }}</p>
-    <div class="weave-rule" />
-    <h2 class="panel-title">{{ games.puzzle?.title || '纹样拼图' }}</h2>
-    <p>{{ pattern?.name }} · {{ grid }} × {{ grid }}</p>
-    <div ref="puzzleEl" class="puzzle" :style="{ gridTemplateColumns: `repeat(${grid}, 1fr)` }">
-      <button
-        v-for="(tile, index) in tiles"
-        :key="tile"
-        class="tile"
-        :class="{ drag: dragFrom === index || armed === index }"
-        :data-tile="tile"
-        :style="{ ...tileStyle(tile), ...tileMotion(tile) }"
-        type="button"
-        draggable="true"
-        @dragstart="dragFrom = index"
-        @dragover.prevent
-        @drop="onDrop(index)"
-        @click="tapTile(index)"
-      />
-    </div>
-    <p v-if="solved" style="margin-top: 12px">{{ games.puzzle?.rewardCopy }}</p>
-    <button class="p-btn p-btn-ghost" type="button" style="margin-top: 12px" @click="shuffle">重新打乱</button>
+    <header class="ex-head">
+      <p class="ex-kicker">{{ section?.plaque || '互动' }}</p>
+      <h1 class="ex-title">{{ section?.title || '互动礼遇' }}</h1>
+      <p class="ex-intro">{{ section?.intro }}</p>
+    </header>
+    <div class="ex-rule" />
 
-    <h2 class="panel-title" style="margin-top: 36px">{{ games.quiz?.title || '织造问答' }}</h2>
-    <div v-if="question" class="soft-card" style="padding: 16px">
-      <p>{{ question.question }}</p>
-      <button
-        v-for="(option, index) in question.options"
-        :key="option"
-        class="quiz-opt"
-        :class="{ on: revealed && index === question.answer, bad: revealed && picked === index && index !== question.answer }"
-        type="button"
-        @click="answer(index)"
+    <section class="ex-gates">
+      <button type="button" class="ex-gate is-main" @click="router.push('/portal/rebirth')">
+        <span class="ex-gate-title">{{ opening.title || '重生挑战' }}</span>
+        <span v-if="opening.body" class="ex-gate-body">{{ opening.body }}</span>
+        <span class="ex-gate-go">进入重生挑战 →</span>
+      </button>
+      <button v-if="puzzle && pattern" type="button" class="ex-gate" @click="scrollToSection(puzzleSection)">
+        <span class="ex-gate-title">{{ puzzle.title || '纹样拼图' }}</span>
+        <span class="ex-gate-body">{{ pattern.name }} · {{ grid }} × {{ grid }}</span>
+        <span class="ex-gate-go">开始拼图 →</span>
+      </button>
+      <button v-if="quiz" type="button" class="ex-gate" @click="scrollToSection(quizSection)">
+        <span class="ex-gate-title">{{ quiz.title || '织造问答' }}</span>
+        <span class="ex-gate-body">答对 {{ passCount }} 题通关</span>
+        <span class="ex-gate-go">开始答题 →</span>
+      </button>
+    </section>
+
+    <section v-if="puzzle && pattern" ref="puzzleSection" class="ex-play">
+      <div
+        ref="puzzleEl"
+        class="ex-puzzle"
+        :class="{ 'is-solved': solved }"
+        :style="{ gridTemplateColumns: `repeat(${grid}, 1fr)` }"
       >
-        {{ option }}
-      </button>
-      <p v-if="revealed">{{ question.explanation }}</p>
-      <button v-if="revealed" class="p-btn p-btn-primary" type="button" @click="nextQuestion">下一题</button>
-    </div>
-    <p v-else-if="quizDone">答对 {{ correct }} 题。</p>
+        <button
+          v-for="(tile, index) in tiles"
+          :key="tile"
+          class="ex-tile"
+          :class="{ 'is-armed': armed === index, 'is-lift': dragFrom === index }"
+          :data-tile="tile"
+          :style="{ ...tileStyle(tile), ...tileMotion(tile) }"
+          type="button"
+          draggable="true"
+          @dragstart="dragFrom = index"
+          @dragover.prevent
+          @drop="onDrop(index)"
+          @click="tapTile(index)"
+        />
+      </div>
+      <div class="ex-thread">
+        <h2 class="ex-h">{{ puzzle.title || '纹样拼图' }}<small>{{ pattern.name }} · {{ grid }} × {{ grid }}</small></h2>
+        <p class="ex-intro">拖动，或依次点两块交换位置，把纹样拼回原样。</p>
+        <p v-if="solved" class="ex-note">{{ puzzle.rewardCopy }}</p>
+        <div>
+          <button class="m-btn m-btn-ghost" type="button" @click="shuffle">重新打乱</button>
+        </div>
+      </div>
+    </section>
 
-    <div class="coupon" :class="{ 'is-sealed': claimed }" style="margin-top: 28px">
-      <i v-if="claimed" class="cinnabar-seal" :class="{ stamping }">已领</i>
-      <strong>{{ coupon.name }}</strong>
-      <p>满 {{ coupon.threshold }} 减 {{ yuan(coupon.amount) }}</p>
-      <p>{{ coupon.notice }}</p>
+    <section v-if="quiz" ref="quizSection" class="ex-thread">
+      <h2 class="ex-h">{{ quiz.title || '织造问答' }}<small>答对 {{ passCount }} 题通关</small></h2>
+      <div v-if="question" :key="question.id" class="ex-quiz">
+        <p class="ex-q-meta">第 {{ quizStep + 1 }} / {{ quiz.questions.length }} 题 · 已答对 {{ correct }}</p>
+        <p class="ex-q">{{ question.question }}</p>
+        <div class="ex-opts">
+          <button
+            v-for="(option, index) in question.options"
+            :key="option"
+            class="ex-opt"
+            :class="{
+              'is-right': revealed && index === question.answer,
+              'is-wrong': revealed && picked === index && index !== question.answer
+            }"
+            :style="{ '--i': index }"
+            type="button"
+            :disabled="revealed"
+            @click="answer(index)"
+          >
+            {{ option }}
+          </button>
+        </div>
+        <p v-if="revealed" class="ex-explain">{{ question.explanation }}</p>
+        <div v-if="revealed">
+          <button class="m-btn m-btn-gold gold-sheen" type="button" @click="nextQuestion">
+            {{ quizStep + 1 >= quiz.questions.length ? '看结果' : '下一题' }}
+          </button>
+        </div>
+      </div>
+      <div v-else-if="quizDone" class="ex-quiz">
+        <p class="ex-q">答对 {{ correct }} 题</p>
+        <p class="ex-q-meta">{{ passed ? '已达通关题数' : `还差 ${passCount - correct} 题通关` }}</p>
+        <div>
+          <button class="m-btn m-btn-ghost" type="button" @click="restartQuiz">再来一轮</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="ex-ticket" :class="{ 'is-sealed': claimed }">
+      <i v-if="claimed" class="ex-seal" :class="{ 'is-stamping': stamping }">已领</i>
+      <h3>{{ coupon.name }}</h3>
+      <p class="ex-ticket-amount">满 {{ coupon.threshold }} 减 {{ yuan(coupon.amount) }}</p>
+      <p v-if="coupon.claimCondition">领取条件：{{ coupon.claimCondition }}</p>
+      <p v-if="coupon.notice">{{ coupon.notice }}</p>
       <p>{{ coupon.validFrom }} 至 {{ coupon.validTo }}</p>
-      <button class="p-btn p-btn-accent" type="button" :disabled="!passed || claimed" @click="claim">
-        {{ claimed ? '这场已经领取' : '领取礼遇券' }}
-      </button>
-    </div>
-    <button class="p-btn p-btn-ghost" type="button" style="margin-top: 18px" @click="router.push('/portal/rebirth')">进入重生挑战</button>
+      <div>
+        <button class="m-btn m-btn-gold gold-sheen" type="button" :disabled="!passed || claimed" @click="claim">
+          {{ claimed ? '这场已经领取' : passed ? '领取礼遇券' : '完成拼图或问答达标后可领' }}
+        </button>
+      </div>
+    </section>
   </article>
 </template>

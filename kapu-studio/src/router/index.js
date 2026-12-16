@@ -6,9 +6,15 @@ const routes = [
   { path: '/', redirect: '/portal' },
   {
     path: '/studio',
-    name: 'studio',
-    component: () => import('../views/studio/WorkspaceView.vue'),
-    meta: { title: '工作空间 · 智能体工坊' }
+    component: AdminShell,
+    children: [
+      {
+        path: '',
+        name: 'studio',
+        component: () => import('../views/studio/WorkspaceView.vue'),
+        meta: { title: '工作空间 · 智能体工坊', crumb: '工作空间' }
+      }
+    ]
   },
   {
     path: '/studio/agent/:id',

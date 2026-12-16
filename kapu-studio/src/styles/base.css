@@ -69,6 +69,23 @@
   background: transparent;
 }
 
+/* 后台暖纸工作区：选区与细滚动条改用胭脂/鎏金暖色，不继承冷靛蓝 */
+[data-theme='admin'] ::selection {
+  background: var(--a-selection);
+}
+[data-theme='admin'] .scroll-thin {
+  scrollbar-color: var(--ui-border-strong) transparent;
+}
+[data-theme='admin'] .scroll-thin::-webkit-scrollbar-thumb {
+  background: var(--ui-border-strong);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+[data-theme='admin'] .scroll-thin::-webkit-scrollbar-thumb:hover {
+  background: var(--a-muted);
+  background-clip: content-box;
+}
+
 /* ------------------------------ Markdown ------------------------------ */
 .md {
   font-size: 13.5px;

@@ -246,6 +246,30 @@ function upgradeSpatial(db) {
   return true
 }
 
+/**
+ * v1：给各厅热区补「自己的正文 / 配图」字段。
+ * 只补存量库里从没出现过的字段（undefined），后台已经填过或主动清空（''）的一律不动。
+ * 不补的话，旧库里的热区仍然只有 panel，三个热区点开还是同一份整厅面板。
+ */
+function upgradeHotspotContent(db) {
+  if ((db.meta?.hotspotContentVersion || 0) >= 1) return false
+  const seed = buildSeedDb()
+  const fresh = new Map()
+  for (const section of seed.exhibition?.sections || []) {
+    for (const spot of section.hotspots || []) fresh.set(spot.id, spot)
+  }
+  for (const section of db.exhibition?.sections || []) {
+    for (const spot of section.hotspots || []) {
+      const src = fresh.get(spot.id)
+      if (spot.body === undefined) spot.body = src?.body || ''
+      if (spot.image === undefined) spot.image = src?.image || ''
+    }
+  }
+  db.meta = db.meta || {}
+  db.meta.hotspotContentVersion = 1
+  return true
+}
+
 /** v2：给模板补织物面四角（旧数据也升级），并把香囊底板换成空白坯布图。 */
 function upgradeProduct(db) {
   if ((db.meta?.productVersion || 0) >= 4) return false
@@ -282,6 +306,58 @@ function upgradeProduct(db) {
   return true
 }
 
+/**
+ * v1：香囊挂饰的「金属挂扣」从必选 1 件改成可选（默认 0 件）。
+ * 老库里它仍是必选，光改种子数据不会生效，所以这里直接把存量库改掉。
+ * 改完必须重算报价：数量范围一变，报价键跟着变，不重算的话新组合查不到价，页面会显示「待定」。
+ */
+function upgradeOptionalAccessory(db) {
+  if ((db.meta?.optionalAccessoryVersion || 0) >= 1) return false
+  const combo = (db.product?.combos || []).find((item) => item.id === 'BOM-001')
+  const item = (combo?.materials || []).find((row) => row.accessoryId === 'ACC-002')
+  if (item) {
+    item.required = false
+    item.minQty = 0
+    item.maxQty = 1
+    item.defaultQty = 0
+  }
+  db.meta = db.meta || {}
+  db.meta.optionalAccessoryVersion = 1
+  if (db.product) repriceProduct(db.product)
+  return true
+}
+
+/** v1：旧库补齐重生挑战新配置（海报引导文案/二维码位/购买位/分享文案、附件1残片、拼接精选），不覆盖后台已有编辑。 */
+function upgradeRebirth(db) {
+  if ((db.meta?.rebirthVersion || 0) >= 1) return false
+  const seed = buildSeedDb()
+  db.exhibition = db.exhibition || {}
+  db.exhibition.rebirth = db.exhibition.rebirth || {}
+  const seedRebirth = seed.exhibition?.rebirth || {}
+  const rebirth = db.exhibition.rebirth
+  rebirth.opening = rebirth.opening || {}
+  rebirth.draw = rebirth.draw || {}
+  rebirth.stitch = rebirth.stitch || {}
+  rebirth.poster = rebirth.poster || {}
+  const seedPoster = seedRebirth.poster || {}
+  for (const key of ['guideCopy', 'qrSrc', 'buyLink', 'shareText']) {
+    if (rebirth.poster[key] === undefined || rebirth.poster[key] === null) {
+      rebirth.poster[key] = seedPoster[key]
+    }
+  }
+  const oldFragments = Array.isArray(rebirth.draw.fragments) ? rebirth.draw.fragments : []
+  const have = new Set(oldFragments.map((item) => item.id))
+  const extra = (seedRebirth.draw?.fragments || []).filter((item) => item.id.startsWith('FRAG-') && !have.has(item.id))
+  if (extra.length) rebirth.draw.fragments = [...oldFragments, ...extra]
+  const display = db.exhibition.patternDisplay || (db.exhibition.patternDisplay = {})
+  if (!Array.isArray(display.splicingFeaturedIds)) {
+    display.splicingFeaturedIds = seed.exhibition?.patternDisplay?.splicingFeaturedIds || []
+  }
+  db.meta = db.meta || {}
+  db.meta.rebirthVersion = 1
+  return true
+}
+
 export function ensureDb() {
   if (memory) return memory
   const box = storage()
@@ -290,7 +366,7 @@ export function ensureDb() {
       const parsed = parse(box.getItem(KEY))
       if (parsed) {
         memory = parsed
-        if (upgradeSpatial(memory) | upgradeProduct(memory)) {
+        if (upgradeSpatial(memory) | upgradeProduct(memory) | upgradeRebirth(memory) | upgradeOptionalAccessory(memory) | upgradeHotspotContent(memory)) {
           try {
             commit(memory)
           } catch (error) {
@@ -307,6 +383,9 @@ export function ensureDb() {
           memory = rescued
           upgradeSpatial(memory)
           upgradeProduct(memory)
+          upgradeRebirth(memory)
+          upgradeOptionalAccessory(memory)
+          upgradeHotspotContent(memory)
           commit(memory)
           return memory
         }

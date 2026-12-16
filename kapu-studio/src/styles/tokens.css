@@ -24,24 +24,27 @@
 
 :root,
 [data-theme='studio'] {
-  --ui-bg: #f5f7fa;
+  /* Studio 与策展后台共用宣纸暖底 / 胭脂主色 / 鎏金点缀体系 */
+  --ui-bg: #f6f3ee;
   --ui-surface: #ffffff;
-  --ui-surface-2: #fafbfc;
-  --ui-border: #e5e7eb;
-  --ui-border-strong: #d6dae1;
-  --ui-text: #17181c;
-  --ui-text-2: #4a4e58;
-  --ui-text-3: #8b90a0;
-  --ui-primary: #4e46e5;
-  --ui-primary-hover: #4338ca;
-  --ui-primary-soft: #eef2ff;
-  --ui-accent: #4e46e5;
-  --ui-hover: #f5f6f9;
-  --ui-line-soft: #f2f4f7;
-  --ui-canvas: #fbfbfd;
+  --ui-surface-2: #faf8f4;
+  --ui-border: #e3ddd1;
+  --ui-border-strong: #cfc7b8;
+  --ui-text: #241f1a;
+  --ui-text-2: #5a5349;
+  --ui-text-3: #756d60;
+  --ui-primary: #8f3049;
+  --ui-primary-hover: #76253b;
+  --ui-primary-soft: #f7ecef;
+  --ui-accent: var(--a-gold);
+  --ui-hover: #f2efe9;
+  --ui-line-soft: #ece8e0;
+  --ui-canvas: #fbf9f5;
   --ui-radius-ctrl: 8px;
   --ui-radius-card: 12px;
   --ui-on-primary: #ffffff;
+  --ui-placeholder: var(--a-placeholder);
+  --ui-mask: rgba(20, 17, 14, 0.55);
 
   --bg: var(--ui-bg);
   --surface: var(--ui-surface);
@@ -55,7 +58,7 @@
      --primary 已清退（2026-12-14），如需回退先 grep 确认无残留。 */
   --primary-hover: var(--ui-primary-hover);
   --primary-soft: var(--ui-primary-soft);
-  --primary-soft-2: #f5f6ff;
+  --primary-soft-2: #fbf5e7;
   --success: #10b981;
   --success-soft: #ecfdf5;
   --success-ink: #0b8f6a;
@@ -65,65 +68,132 @@
   --danger: #ef4444;
   --danger-ink: #b91c1c;
   --danger-soft: #fef2f2;
-  --draft: #6b7280;
+  --draft: #756d60;
   --radius-card: var(--ui-radius-card);
   --radius-input: var(--ui-radius-ctrl);
-  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04);
-  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 12px 28px -20px rgba(16, 24, 40, 0.28);
-  --shadow-pop: 0 12px 32px -8px rgba(16, 24, 40, 0.16), 0 4px 10px -6px rgba(16, 24, 40, 0.1);
+  --shadow-sm: 0 1px 2px rgba(42, 30, 16, 0.05);
+  --shadow-card: 0 1px 2px rgba(42, 30, 16, 0.05), 0 14px 32px -24px rgba(42, 30, 16, 0.35);
+  --shadow-pop: 0 18px 44px -18px rgba(24, 16, 8, 0.45), 0 4px 12px -6px rgba(24, 16, 8, 0.18);
   --font: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
     'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
 
+  /* 鎏金体系：与 [data-theme='admin'] 对齐，供 Studio 独立路由与 Teleport 弹层复用 */
+  --a-gold: #c99b4f;
+  --a-gold-soft: #fbf5e7;
+  --a-gold-line: #e6d3aa;
+  --a-gold-ink: #7a5a28;
+  --a-gold-deep: #9a7638;
+  --a-placeholder: #6f675c;
+
+  /* 智能体编排页独立全宽顶栏：曜石底 + 暖白字 + 鎏金边线 */
+  --studio-top-bg: #14110e;
+  --studio-top-surface: #1d1814;
+  --studio-top-surface-hover: #261f19;
+  --studio-top-border: #2e2620;
+  --studio-top-line: rgba(217, 178, 111, 0.34);
+  --studio-top-text: #f4ede1;
+  --studio-top-muted: #a99e8e;
+  --studio-top-gold: #d9b26f;
+  --studio-top-gold-soft: rgba(217, 178, 111, 0.14);
+  --studio-top-crimson: #a62c3b;
+
   --chat-canvas: var(--ui-canvas);
   --chat-bubble: var(--ui-surface);
-  --chat-line: #c9cdf8;
-  --chat-line-strong: #c7cdfb;
-  --chat-soft-border: #e2e6ff;
-  --chat-soft-hover: #e4e8ff;
-  --chat-warn-bg: #fffbf3;
-  --chat-warn-border: #ffe6c2;
-  --chat-warn-fill: #fff1d9;
-  --chat-warn-deep: #92400e;
-  --chat-gold: #b08954;
-  --chat-placeholder: #a8adb9;
-  --chat-fab: #1f2a5c;
-  --chat-fab-open: #1f2430;
-  --chat-fab-open-hover: #33394a;
-  --chat-stop: #e3e5ea;
-  --chat-meta: #64748b;
-  --chat-meta-bg: #f6f7f9;
-  --chat-dash: #e2e5eb;
-  --chat-faint: #94a3b8;
-  --chat-ink: #334155;
-  --chat-link: #0f766e;
-  --chat-rule: #cbd5e1;
-  --chat-panel: #f5f6fa;
+  --chat-line: #e6d3aa;
+  --chat-line-strong: #c99b4f;
+  --chat-soft-border: #e6d3aa;
+  --chat-soft-hover: #f7ecef;
+  --chat-warn-bg: #fbf5ea;
+  --chat-warn-border: #e6d3aa;
+  --chat-warn-fill: #f7ecd8;
+  --chat-warn-deep: #7a5a28;
+  --chat-gold: #9a7638;
+  --chat-placeholder: #6f675c;
+  --chat-fab: #8f3049;
+  --chat-fab-open: #241f1a;
+  --chat-fab-open-hover: #3a3128;
+  --chat-stop: #e7e0d3;
+  --chat-meta: #756d60;
+  --chat-meta-bg: #faf8f4;
+  --chat-dash: #d9c9b2;
+  --chat-faint: #8f8576;
+  --chat-ink: #5a5349;
+  --chat-link: #7a5a28;
+  --chat-rule: #d8cbb8;
+  --chat-panel: #faf8f4;
 }
 
 [data-theme='admin'] {
-  --ui-bg: #f7f6f4;
+  /* 宣纸工作区：暖纸底 / 清晰暖灰边框 / 可读文字层级 */
+  --ui-bg: #f6f3ee;
   --ui-surface: #ffffff;
-  --ui-surface-2: #fafaf8;
-  --ui-border: #e7e5e0;
-  --ui-border-strong: #d8d4cc;
-  --ui-text: #242422;
-  --ui-text-2: #57544f;
-  --ui-text-3: #6f6c66;
+  --ui-surface-2: #faf8f4;
+  --ui-border: #e3ddd1;
+  --ui-border-strong: #cfc7b8;
+  --ui-text: #241f1a;
+  --ui-text-2: #5a5349;
+  --ui-text-3: #756d60;
   --ui-primary: #8f3049;
   --ui-primary-hover: #76253b;
   --ui-primary-soft: #f7ecef;
-  --ui-accent: #8f3049;
+  --ui-accent: var(--a-gold);
+  --ui-hover: #f2efe9;
+  --ui-line-soft: #ece8e0;
+  --ui-canvas: #fbf9f5;
   --ui-radius-ctrl: 8px;
   --ui-radius-card: 12px;
   --ui-on-primary: #ffffff;
+  --ui-placeholder: var(--a-placeholder);
 
   --a-bg: var(--ui-bg);
   --a-line: var(--ui-border);
+  --a-line-soft: var(--ui-line-soft);
+  --a-line-strong: var(--ui-border-strong);
   --a-text: var(--ui-text);
+  --a-text-2: var(--ui-text-2);
   --a-muted: var(--ui-text-3);
   --a-primary: var(--ui-primary);
   --a-soft: var(--ui-primary-soft);
+  --a-hover: var(--ui-hover);
+  --a-focus: var(--a-gold);
+  --a-selection: color-mix(in srgb, var(--a-side-crimson) 22%, var(--a-gold-soft));
+  --a-serif: 'Noto Serif SC', 'Songti SC', 'STSong', 'PMingLiU', serif;
+
+  /* 独立鎏金体系：与前台暗金展厅协调，但只服务后台工作区 */
+  --a-gold: #c99b4f;
+  --a-gold-soft: #fbf5e7;
+  --a-gold-line: #e6d3aa;
+  --a-gold-ink: #7a5a28;
+  --a-gold-deep: #9a7638;
+  --a-placeholder: #6f675c;
+
+  /* 侧栏：暗金黑曜石 */
+  --a-side-bg: #14110e;
+  --a-side-surface: #1d1814;
+  --a-side-surface-2: #261f19;
+  --a-side-border: #2e2620;
+  --a-side-text: #f4ede1;
+  --a-side-muted: #a99e8e;
+  --a-side-gold: #d9b26f;
+  --a-side-gold-line: rgba(217, 178, 111, 0.28);
+  --a-side-crimson: #a62c3b;
+  --a-side-crimson-bright: #d45563;
+  --a-side-active: color-mix(in srgb, var(--a-side-crimson) 26%, var(--a-side-bg));
+  --a-side-width: 236px;
+  --a-top-bg: color-mix(in srgb, var(--ui-bg) 88%, transparent);
+  --ui-mask: rgba(20, 17, 14, 0.55);
+  --a-checker-a: #fbf9f5;
+  --a-checker-b: #ece8e0;
+  --a-checker-dark-a: #1d1814;
+  --a-checker-dark-b: #2a231d;
+
+  /* 覆盖 :root 继承的冷灰变量，避免后台控件/提示掉回冷色体系 */
+  --chat-placeholder: var(--a-placeholder);
+  --shadow-sm: 0 1px 2px rgba(42, 30, 16, 0.05);
+  --shadow-card: 0 1px 2px rgba(42, 30, 16, 0.05), 0 14px 32px -24px rgba(42, 30, 16, 0.35);
+  --shadow-pop: 0 18px 44px -18px rgba(24, 16, 8, 0.45), 0 4px 12px -6px rgba(24, 16, 8, 0.18);
+
   --danger: #9f1239;
   --danger-ink: #9f1239;
   --danger-soft: #fdf1f4;
@@ -163,4 +233,75 @@
   --ui-radius-ctrl: 999px;
   --ui-radius-card: 12px;
   --ui-on-primary: #ffffff;
+
+  /* ============ 暗金博物馆（Obsidian & Gilded Museum） ============
+     新代码一律用 --m-*。上面的 --p-* 仍是过渡期的浅色旧值：hall / workbench /
+     rebirth 三套旧样式里还有「浅底 + var(--p-text)」的组合，本阶段若直接把
+     --p-text 翻成暖白，这些地方会白字白底。等 Phase 2~5 逐区改造时，
+     在该区根节点加 data-museum="1" 即可整片切到暗金（见下方映射块）。 */
+  --m-bg: #0b0a09;
+  --m-bg-deep: #14110e;
+  --m-glass: rgba(18, 15, 13, 0.78);
+  --m-glass-strong: rgba(14, 12, 10, 0.9);
+  --m-blur: blur(22px) saturate(140%);
+  --m-surface: #191512;
+  --m-surface-2: #221c17;
+  /* 主色与强调色是「可被后台覆盖」的两个入口（PortalShell 把后台配置的 primary / accent
+     行内写到 --m-crimson / --m-gold）；其余鎏金、朱砂的派生色一律用 color-mix 从这两个
+     基色算出来，这样后台换主题色时整条色阶跟着走，暗底与文字令牌不受影响。 */
+  --m-gold: #d9b26f;
+  --m-gold-light: color-mix(in srgb, var(--m-gold) 40%, #fff6dc);
+  --m-gold-deep: color-mix(in srgb, var(--m-gold) 58%, #1c1208);
+  --m-gold-line: color-mix(in srgb, var(--m-gold) 28%, transparent);
+  --m-gold-soft: color-mix(in srgb, var(--m-gold) 14%, transparent);
+  --m-crimson: #a62c3b;
+  --m-crimson-bright: color-mix(in srgb, var(--m-crimson) 70%, #ff7a78);
+  --m-crimson-deep: color-mix(in srgb, var(--m-crimson) 62%, #14040a);
+  --m-crimson-soft: color-mix(in srgb, var(--m-crimson) 20%, transparent);
+  --m-indigo: #234b52;
+  --m-indigo-soft: rgba(35, 75, 82, 0.35);
+  --m-ink-1: #f4ede1;
+  --m-ink-2: #c8beb0;
+  --m-ink-3: #8e8477;
+  --m-spot: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--m-gold-light) 16%, transparent), transparent 65%);
+  --m-serif: 'Noto Serif SC', 'Songti SC', 'STSong', 'PMingLiU', serif;
+  --m-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --m-mono: 'DIN Condensed', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --m-radius: 14px;
+  --m-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --m-ease-focus: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 暗金兼容映射：挂在某个区域根节点（弹窗、展台、整页容器）上，
+   该子树里的旧组件不用改代码就能拿到暗金配色，避免过渡期白字白底。
+   注意：不要直接挂在 .portal-root 上——PortalShell 用行内 style 写 --p-bg 等，
+   行内优先级高于这里的样式表；整页切换留到 Phase 2 一并处理。 */
+[data-museum='1'] {
+  --p-bg: var(--m-bg);
+  --p-surface: var(--m-surface);
+  --p-surface-2: var(--m-surface-2);
+  --p-border: var(--m-gold-line);
+  --p-text: var(--m-ink-1);
+  --p-text-2: var(--m-ink-2);
+  --p-text-3: var(--m-ink-3);
+  --p-primary: var(--m-crimson);
+  --p-primary-soft: var(--m-crimson-soft);
+  --p-secondary: var(--m-indigo);
+  --p-secondary-soft: var(--m-indigo-soft);
+  --p-accent: var(--m-gold);
+  --p-accent-soft: var(--m-gold-soft);
+  --p-serif: var(--m-serif);
+  --p-sans: var(--m-sans);
+  --ui-bg: var(--p-bg);
+  --ui-surface: var(--p-surface);
+  --ui-surface-2: var(--p-surface-2);
+  --ui-border: var(--p-border);
+  --ui-border-strong: var(--m-gold-line);
+  --ui-text: var(--p-text);
+  --ui-text-2: var(--p-text-2);
+  --ui-text-3: var(--p-text-3);
+  --ui-primary: var(--p-primary);
+  --ui-primary-soft: var(--p-primary-soft);
+  --ui-accent: var(--p-accent);
+  --ui-on-primary: var(--m-ink-1);
 }

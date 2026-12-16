@@ -63,7 +63,7 @@ function closeMain() {
     <p class="m-0 text-[13px] text-ui-text-3">
       导出当前展厅、商品与智能体配置。在另一台电脑导入后即可继续使用。
     </p>
-    <div class="mt-3 grid gap-2.5">
+    <div class="mt-3 grid gap-2.5 sync-actions">
       <UiButton variant="primary" @click="download">导出配置</UiButton>
       <UiButton @click="fileRef?.click()">导入配置</UiButton>
       <input ref="fileRef" type="file" accept="application/json" hidden @change="onFile" />
@@ -78,3 +78,10 @@ function closeMain() {
     </template>
   </UiModal>
 </template>
+
+<style scoped>
+.sync-actions :deep(.ui-btn) {
+  width: 100%;
+  justify-self: stretch;
+}
+</style>

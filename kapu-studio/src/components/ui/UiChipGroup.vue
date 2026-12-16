@@ -61,6 +61,10 @@ function toggle(value) {
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 .ui-chip:hover:not(:disabled) { border-color: var(--ui-text-3); color: var(--ui-text); }
+.ui-chip:focus-visible {
+  outline: 2px solid var(--a-gold, var(--ui-primary));
+  outline-offset: 2px;
+}
 .ui-chip.on {
   background: var(--ui-primary-soft);
   border-color: color-mix(in srgb, var(--ui-primary) 45%, transparent);
@@ -69,4 +73,7 @@ function toggle(value) {
 }
 .ui-chip:disabled { opacity: 0.55; cursor: not-allowed; }
 .ui-chips-empty { font-size: 12px; color: var(--ui-text-3); }
+@media (prefers-reduced-motion: reduce) {
+  .ui-chip { transition: none; }
+}
 </style>

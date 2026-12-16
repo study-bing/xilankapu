@@ -71,11 +71,11 @@ function save() {
           <span class="order-index num">{{ index + 1 }}</span>
           <span class="order-name">{{ assetCatalog.meanings.find((item) => item.id === id)?.name || id }}</span>
           <div class="order-ops">
-            <button type="button" class="icon-btn" title="上移" :disabled="index === 0" @click="move(form.meaningIds, index, -1)">
-              <ArrowUp :size="15" />
+            <button type="button" class="a-icon-btn" title="上移" aria-label="上移" :disabled="index === 0" @click="move(form.meaningIds, index, -1)">
+              <ArrowUp :size="15" aria-hidden="true" />
             </button>
-            <button type="button" class="icon-btn" title="下移" :disabled="index === form.meaningIds.length - 1" @click="move(form.meaningIds, index, 1)">
-              <ArrowDown :size="15" />
+            <button type="button" class="a-icon-btn" title="下移" aria-label="下移" :disabled="index === form.meaningIds.length - 1" @click="move(form.meaningIds, index, 1)">
+              <ArrowDown :size="15" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -106,11 +106,11 @@ function save() {
           <span class="order-index num">{{ index + 1 }}</span>
           <span class="order-name">{{ patternName(id) }}</span>
           <div class="order-ops">
-            <button type="button" class="icon-btn" title="上移" :disabled="index === 0" @click="move(form.splicingIds, index, -1)">
-              <ArrowUp :size="15" />
+            <button type="button" class="a-icon-btn" title="上移" aria-label="上移" :disabled="index === 0" @click="move(form.splicingIds, index, -1)">
+              <ArrowUp :size="15" aria-hidden="true" />
             </button>
-            <button type="button" class="icon-btn" title="下移" :disabled="index === form.splicingIds.length - 1" @click="move(form.splicingIds, index, 1)">
-              <ArrowDown :size="15" />
+            <button type="button" class="a-icon-btn" title="下移" aria-label="下移" :disabled="index === form.splicingIds.length - 1" @click="move(form.splicingIds, index, 1)">
+              <ArrowDown :size="15" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -137,17 +137,4 @@ function save() {
 .order-index { font-size: 12px; color: var(--ui-text-3); text-align: center; }
 .order-name { font-size: 13px; color: var(--ui-text); }
 .order-ops { display: inline-flex; gap: 4px; }
-.item-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.item-head strong { font-size: 13.5px; color: var(--ui-text); margin-right: auto; }
-.icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  color: var(--ui-text-3);
-}
-.icon-btn:hover:not(:disabled) { background: var(--ui-surface); color: var(--ui-text); }
-.icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 </style>

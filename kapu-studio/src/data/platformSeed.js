@@ -81,6 +81,21 @@ const CONFESSIONS = [
   '把我缝稳。稳了，才算重生。'
 ]
 
+// 重生挑战残片池：附件4拼接纹样 + 附件1原始纹样，自白文案循环复用
+const REBIRTH_FRAGMENTS = (() => {
+  const splice = assetCatalog.splicing.map((item, index) => ({
+    id: item.id,
+    image: item.path,
+    line: CONFESSIONS[index % CONFESSIONS.length]
+  }))
+  const patterns = assetCatalog.patterns.map((item, index) => ({
+    id: `FRAG-${item.id}`,
+    image: item.path,
+    line: CONFESSIONS[(splice.length + index) % CONFESSIONS.length]
+  }))
+  return [...splice, ...patterns]
+})()
+
 function pattern(asset) {
   const [widthMm, heightMm] = SIZES[asset.id]
   return {
@@ -283,7 +298,9 @@ export function buildSeedDb() {
       productType: '挂饰',
       materials: [
         material('ACC-001', true, 1, 1, 1),
-        material('ACC-002', true, 1, 1, 1),
+        // 金属挂扣改成可选：默认 0 件，不选就不出现在成品上。
+        // 上限保持 1：TPL-001 的锚点没有 second 位，再多一件只会叠在同一位置。
+        material('ACC-002', false, 0, 1, 0),
         material('ACC-003', true, 1, 1, 1),
         material('ACC-008', false, 0, 2, 0)
       ],
@@ -549,9 +566,27 @@ export function buildSeedDb() {
           sort: 1,
           scene: { image: '/assets/halls/hall-history.png', width: 1280, height: 720 },
           hotspots: [
-            { id: 'HZ-H1', label: '织史卷轴', panel: 'history', x: 6, y: 46, w: 34, h: 40 },
-            { id: 'HZ-H2', label: '非遗光柱', panel: 'history', x: 44, y: 8, w: 14, h: 48 },
-            { id: 'HZ-H3', label: '壁上织锦', panel: 'history', x: 76, y: 16, w: 18, h: 38 }
+            {
+              id: 'HZ-H1',
+              label: '织史卷轴',
+              panel: 'history',
+              body: '十二段织史按时间排在卷轴上：从土家语里“花铺盖”的家常用度，到 2006 年列入国家级非物质文化遗产名录。',
+              x: 6, y: 46, w: 34, h: 40
+            },
+            {
+              id: 'HZ-H2',
+              label: '非遗光柱',
+              panel: 'history',
+              body: '光柱下是 2006 年的节点。土家织锦列入国家级非物质文化遗产名录之后，它不再只活在织房，也要在公共场合被准确讲述。',
+              x: 44, y: 8, w: 14, h: 48
+            },
+            {
+              id: 'HZ-H3',
+              label: '壁上织锦',
+              panel: 'history',
+              body: '墙上挂的是可以凑近看的织片。经线从机头到机尾不断，色纬只在成花的那一段往返，凑近能看清色块是怎么分段的。',
+              x: 76, y: 16, w: 18, h: 38
+            }
           ]
         },
         {
@@ -566,9 +601,27 @@ export function buildSeedDb() {
           sort: 2,
           scene: { image: '/assets/halls/hall-craft.png', width: 1280, height: 720 },
           hotspots: [
-            { id: 'HZ-C1', label: '斜织机', panel: 'craft', x: 28, y: 24, w: 40, h: 50 },
-            { id: 'HZ-C2', label: '彩丝经纬', panel: 'craft', x: 2, y: 44, w: 24, h: 38 },
-            { id: 'HZ-C3', label: '技法灯箱', panel: 'craft', x: 54, y: 12, w: 40, h: 26 }
+            {
+              id: 'HZ-C1',
+              label: '斜织机',
+              panel: 'craft',
+              body: '老式斜织机把人的腰和经线连在一起。打开这台织机，可以逐个看经线、纬线和腰部受力三个部位。',
+              x: 28, y: 24, w: 40, h: 50
+            },
+            {
+              id: 'HZ-C2',
+              label: '彩丝经纬',
+              panel: 'craft',
+              body: '经线贯穿全幅，色纬按花部往返：花在哪里，纬就停在哪里。这就是通经断纬。',
+              x: 2, y: 44, w: 24, h: 38
+            },
+            {
+              id: 'HZ-C3',
+              label: '技法灯箱',
+              panel: 'craft',
+              body: '织娘坐在反面挑花，正面暂时是沉默的。等整幅翻过来，花才同时出现。',
+              x: 54, y: 12, w: 40, h: 26
+            }
           ]
         },
         {
@@ -583,9 +636,27 @@ export function buildSeedDb() {
           sort: 3,
           scene: { image: '/assets/halls/hall-pattern.png', width: 1280, height: 720 },
           hotspots: [
-            { id: 'HZ-P1', label: '寓意长卷', panel: 'patterns', x: 34, y: 26, w: 32, h: 34 },
-            { id: 'HZ-P2', label: '原纹样', panel: 'patterns', x: 1, y: 18, w: 18, h: 42 },
-            { id: 'HZ-P3', label: '拼接纹样', panel: 'patterns', x: 62, y: 54, w: 32, h: 30 }
+            {
+              id: 'HZ-P1',
+              label: '寓意长卷',
+              panel: 'patterns',
+              body: '长卷按寓意排开纹样：凤穿牡丹说吉祥富贵，台台虎护孩童，阳雀报春，石毕纹钩钩相扣。',
+              x: 34, y: 26, w: 32, h: 34
+            },
+            {
+              id: 'HZ-P2',
+              label: '原纹样',
+              panel: 'patterns',
+              body: '十五种原纹样逐一陈列，每一种都标了尺寸和适合的品级，可以凑近看纱线怎么走。',
+              x: 1, y: 18, w: 18, h: 42
+            },
+            {
+              id: 'HZ-P3',
+              label: '拼接纹样',
+              panel: 'patterns',
+              body: '把两种纹样接成一块新布面，钩与钩要相扣，边角留出缝份。',
+              x: 62, y: 54, w: 32, h: 30
+            }
           ]
         },
         {
@@ -600,8 +671,8 @@ export function buildSeedDb() {
           sort: 4,
           scene: { image: '/assets/halls/hall-product.png', width: 1280, height: 720 },
           hotspots: [
-            { id: 'HZ-D1', label: '锦物展柜', panel: 'products', x: 2, y: 40, w: 50, h: 44 },
-            { id: 'HZ-D2', label: '定制台', panel: 'products', to: '/portal/diy', x: 54, y: 36, w: 40, h: 44 }
+            { id: 'HZ-D1', label: '锦物展柜', panel: 'products', body: '展柜里是已经做好的小件：香囊、杯垫、卡套、拼贴画和玩偶挂饰，每件都能在定制台换成别的纹样。', x: 2, y: 40, w: 50, h: 44 },
+            { id: 'HZ-D2', label: '定制台', panel: 'products', to: '/portal/diy', media: pathOf('SPL-001'), x: 54, y: 36, w: 40, h: 44 }
           ]
         },
         {
@@ -616,9 +687,9 @@ export function buildSeedDb() {
           sort: 5,
           scene: { image: '/assets/halls/hall-interactive.png', width: 1280, height: 720 },
           hotspots: [
-            { id: 'HZ-I1', label: '纹样拼图', panel: 'interactive', x: 6, y: 50, w: 52, h: 38 },
-            { id: 'HZ-I2', label: '礼遇兑换', panel: 'interactive', x: 62, y: 26, w: 28, h: 42 },
-            { id: 'HZ-I3', label: '残片重生', panel: 'interactive', to: '/portal/rebirth', x: 2, y: 28, w: 28, h: 24 }
+            { id: 'HZ-I1', label: '纹样拼图', panel: 'interactive', body: '把打乱的纹样格拼回原位。拼图归位后，可以领取展厅互动券。', x: 6, y: 50, w: 52, h: 38 },
+            { id: 'HZ-I2', label: '礼遇兑换', panel: 'interactive', body: '答对四道织造问题，或完成拼图，就能领一张展厅互动券，到店定制时出示抵扣。', x: 62, y: 26, w: 28, h: 42 },
+            { id: 'HZ-I3', label: '残片重生', panel: 'interactive', to: '/portal/rebirth', media: named('小羊成品图1'), x: 2, y: 28, w: 28, h: 24 }
           ]
         }
       ],
@@ -695,7 +766,8 @@ export function buildSeedDb() {
           touch: asset.id === 'PAT-004' || asset.id === 'PAT-014' || asset.id === 'PAT-002' ? '适合上手触摸边缘' : '以观看为主',
           sort: Number(asset.id.slice(4))
         })),
-        splicingIds: assetCatalog.splicing.map((item) => item.id)
+        splicingIds: assetCatalog.splicing.map((item) => item.id),
+        splicingFeaturedIds: assetCatalog.splicing.slice(0, 8).map((item) => item.id)
       },
       productDisplay: {
         skuIds: ['SKU-001', 'SKU-002', 'SKU-003', 'SKU-004', 'SKU-005'],
@@ -776,20 +848,16 @@ export function buildSeedDb() {
       },
       rebirth: {
         opening: {
-          title: '一块残片，还在等下一次被缝上。',
+          title: '一块残片，正在等待它的第二次生命。',
           body: '暗处有一批从织机上退下来的纹样。抽到哪一块，就带它去找一件旧物。',
-          button: '去看残片',
+          button: '点击解救残片',
           background: named('背景图1')
         },
         draw: {
           title: '抽一块属于这次的残片',
-          button: '带它去缝',
+          button: '带它去重生',
           redraw: '再抽一块',
-          fragments: assetCatalog.splicing.map((item, index) => ({
-            id: item.id,
-            image: item.path,
-            line: CONFESSIONS[index % CONFESSIONS.length]
-          }))
+          fragments: REBIRTH_FRAGMENTS
         },
         bases: [
           { id: 'BASE-001', name: '小羊', image: named('小羊原件'), finalImage: named('小羊成品图1'), coatImage: named('小羊外衣纹样图'), region: { x: 36, y: 40, width: 36, height: 38 } },
@@ -800,13 +868,17 @@ export function buildSeedDb() {
         ],
         stitch: {
           title: '把它缝回去',
-          button: '缝好了，生成海报'
+          button: '生成我的重生作品'
         },
         poster: {
-          slogan: '不完整的纹样，也可以长在新的日子上',
+          slogan: '不完美，才够特别',
+          guideCopy: '扫码抽同款西兰卡普织片DIY手作，亲手完成你的重生作品。',
+          qrSrc: '',
           frame: named('条框1'),
           linkLabel: '西兰卡普展厅',
-          link: ''
+          link: '',
+          buyLink: '',
+          shareText: '我用一块西兰卡普残片完成了重生，你也来抽一块试试。'
         }
       }
     }

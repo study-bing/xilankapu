@@ -1,36 +1,132 @@
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+/**
+ * 重生挑战 · 四屏 3D 剧场
+ * R-01 开场悬念 → R-02 鎏金锦匣盲盒 → R-03 旧物缝合台 → R-04 杂志级海报。
+ *
+ * 纪律：
+ *  - 只读 exhibitionStore.publicExhibition.rebirth 与 workSessionStore.session.rebirth；
+ *  - 残片只从后台已启用公开池抽取，抽中结果写回会话，刷新 / 返回都不换片；
+ *  - 缝合后再拖动残片会重置为未缝合，必须重新确认缝合；
+ *  - 海报右侧永远是本次画布真实合成（不用后台预制成品图），左侧是本次旧物原图；
+ *  - 无有效外链时不渲染二维码与扫码承诺。
+ */
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { Download, ExternalLink, Link2, Redo2, RefreshCw, RotateCcw, Sparkles, Undo2, Upload } from 'lucide-vue-next'
 import AssetImage from '../../components/AssetImage.vue'
 import SpliceCanvas from '../../components/SpliceCanvas.vue'
-import { renderPoster } from '../../engine/posterCanvas.js'
+import GoldThreadStitch from '../../components/rebirth/GoldThreadStitch.vue'
+import RebirthCasket3D from '../../components/rebirth/RebirthCasket3D.vue'
+import { SCRAP_INSET, createScrapImage, seedFromId } from '../../components/rebirth/scrapImage.js'
+import { insetCorners } from '../../components/rebirth/stitchPath.js'
+import { saveMediaFile } from '../../engine/mediaStore.js'
+import { renderPoster, validLink } from '../../engine/posterCanvas.js'
+import { sound } from '../../engine/soundEngine.js'
+import { canvasToPng, renderComposite } from '../../engine/spliceCanvas.js'
 import { useExhibitionStore } from '../../stores/exhibitionStore.js'
 import { useWorkSessionStore } from '../../stores/workSessionStore.js'
 import { resolveAssetUrl } from '../../utils/assetUrl.js'
-
-const STARS = [8, 16, 24, 33, 41, 49, 58, 66, 74, 82, 90, 96]
+import { useToast } from '../../utils/toast.js'
 
 const exhibition = useExhibitionStore()
 const session = useWorkSessionStore()
+const toast = useToast()
+
+const LIMITS = { rotMin: -35, rotMax: 35, scaleMin: 0.45, scaleMax: 1.6 }
+/** R-01 暖金浮尘：位置 / 延迟 / 粒径 / 周期全部写死，渲染结果可复现。 */
+const DUST = Array.from({ length: 16 }, (_, i) => ({
+  x: `${6 + ((i * 37) % 88)}%`,
+  d: `${-((i * 1.7) % 9)}s`,
+  s: `${3 + (i % 4)}px`,
+  t: `${9 + (i % 5) * 2}s`
+}))
+
 const canvasRef = ref(null)
-const stitching = ref(false)
-const stitchBox = ref(null)
+const fileEl = ref(null)
 const posterUrl = ref('')
-const faceUp = ref(false)
+const making = ref(false)
+const uploading = ref(false)
+const leaping = ref(false)
+const casketState = ref('closed')
+const pendingDraw = ref(false)
+const revealed = ref(false)
 const spoken = ref('')
 const speaking = ref(false)
-const rebirth = computed(() => exhibition.publicExhibition.rebirth || {})
-const state = computed(() => session.session.rebirth)
-const fragment = computed(() => (rebirth.value.draw?.fragments || []).find((item) => item.id === state.value.fragmentId))
-const base = computed(() => (rebirth.value.bases || []).find((item) => item.id === state.value.baseId))
-const bright = computed(() => Number(state.value.step) >= 3)
+const stitching = ref(false)
+const outline = ref(null)
+const history = ref({ past: 0, future: 0 })
+const scrapSrc = ref('')
 
 let speakTimer = 0
 let speakTick = 0
-let stitchTimer = 0
+let leapTimer = 0
+let openTimer = 0
 
-function prefersStill() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const rebirth = computed(() => exhibition.publicExhibition.rebirth || {})
+const state = computed(() => session.session.rebirth)
+const step = computed(() => Number(state.value.step) || 1)
+/** 后台已启用公开池：有图且未被后台停用。 */
+const pool = computed(() =>
+  (rebirth.value.draw?.fragments || []).filter((item) => item && item.enabled !== false && item.image)
+)
+const fragment = computed(() => pool.value.find((item) => item.id === state.value.fragmentId) || null)
+const lostFragment = computed(() => !!state.value.fragmentId && !fragment.value)
+const base = computed(() => {
+  if (state.value.baseId === 'BASE-CUSTOM') return session.session.rebirth.customBase || null
+  return (rebirth.value.bases || []).find((item) => item.id === state.value.baseId) || null
+})
+const layers = computed(() => state.value.layers || [])
+const fragmentLayer = computed(() => layers.value.find((item) => item.kind === 'pattern') || layers.value[0] || null)
+/** 画布上实际渲染的图层：残片换成裁好毛边的织片，会话里仍存后台原图路径。 */
+const canvasLayers = computed(() =>
+  layers.value.map((item) => (item.id === 'fragment' && scrapSrc.value ? { ...item, src: scrapSrc.value } : item))
+)
+
+// 文案默认值与需求原文对齐，后台未配置时兜底
+const openingTitle = computed(() => rebirth.value.opening?.title || '一块残片，正在等待它的第二次生命。')
+const openingBody = computed(() => rebirth.value.opening?.body || '')
+const openingButton = computed(() => rebirth.value.opening?.button || '点击解救残片')
+const drawTitle = computed(() => rebirth.value.draw?.title || '抽一块属于这次的残片')
+const drawButton = computed(() => rebirth.value.draw?.button || '带它去重生')
+const redrawButton = computed(() => rebirth.value.draw?.redraw || '再抽一块')
+const stitchTitle = computed(() => rebirth.value.stitch?.title || '把它缝回去')
+const posterButton = computed(() => rebirth.value.stitch?.button || '生成我的重生作品')
+const slogan = computed(() => rebirth.value.poster?.slogan || '不完美，才够特别')
+const link = computed(() => [rebirth.value.poster?.link, rebirth.value.poster?.buyLink].find(validLink) || '')
+
+function still() {
+  return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 }
+
+function formatDate(value) {
+  const d = new Date(value || Date.now())
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`
+}
+
+/* ---------------- R-01 开场 ---------------- */
+
+function startRescue() {
+  if (leaping.value) return
+  sound.playUnbox()
+  if (still()) {
+    enterDraw()
+    return
+  }
+  leaping.value = true
+  leapTimer = window.setTimeout(finishLeap, 1500)
+}
+
+function finishLeap() {
+  window.clearTimeout(leapTimer)
+  leaping.value = false
+  enterDraw()
+}
+
+function enterDraw() {
+  session.patchRebirth({ step: 2 })
+}
+
+/* ---------------- R-02 盲盒抽取 ---------------- */
 
 function stopSpeak() {
   window.clearTimeout(speakTimer)
@@ -38,19 +134,15 @@ function stopSpeak() {
   speaking.value = false
 }
 
+/** 烫金签条上的打字机自白。 */
 function revealLine(text) {
   stopSpeak()
   const line = text || ''
-  if (prefersStill()) {
-    faceUp.value = true
+  if (still()) {
     spoken.value = line
     return
   }
-  faceUp.value = false
   spoken.value = ''
-  window.requestAnimationFrame(() => {
-    faceUp.value = true
-  })
   speakTimer = window.setTimeout(() => {
     let index = 0
     speaking.value = true
@@ -62,203 +154,563 @@ function revealLine(text) {
         window.clearInterval(speakTick)
       }
     }, 46)
-  }, 680)
+  }, 520)
+}
+
+function drawOne() {
+  if (!pool.value.length || pendingDraw.value) return
+  const current = state.value.fragmentId
+  const candidates = pool.value.filter((item) => item.id !== current)
+  const source = candidates.length ? candidates : pool.value
+  const pick = source[Math.floor(Math.random() * source.length)]
+  const wasOpen = casketState.value !== 'closed'
+  pendingDraw.value = true
+  revealed.value = false
+  stopSpeak()
+  casketState.value = 'closed'
+  sound.playUnbox()
+  session.patchRebirth({
+    fragmentId: pick.id,
+    step: 2,
+    baseId: '',
+    layers: [],
+    stitched: false,
+    stitchedAt: 0
+  })
+  posterUrl.value = ''
+  // 先合盖再开箱，让「合 → 开」的动画完整
+  window.clearTimeout(openTimer)
+  openTimer = window.setTimeout(() => {
+    casketState.value = 'opening'
+  }, wasOpen ? 700 : 120)
+}
+
+function onCasketOpened() {
+  if (!pendingDraw.value) return
+  pendingDraw.value = false
+  casketState.value = 'open'
+  revealed.value = true
+  if (fragment.value) revealLine(fragment.value.line)
+}
+
+function goStitch() {
+  session.patchRebirth({ step: 3 })
 }
 
 watch(
-  () => [state.value.step, state.value.fragmentId],
+  () => [step.value, state.value.fragmentId],
   () => {
-    if (state.value.step === 2 && fragment.value) revealLine(fragment.value.line)
-    else stopSpeak()
+    if (step.value !== 2 || pendingDraw.value) return
+    if (fragment.value) {
+      revealed.value = true
+      casketState.value = 'open'
+      revealLine(fragment.value.line)
+    } else {
+      revealed.value = false
+      casketState.value = 'closed'
+      stopSpeak()
+    }
   },
   { immediate: true }
 )
 
-function drawOne(force) {
-  const pool = rebirth.value.draw?.fragments || []
-  if (!pool.length) return
-  if (state.value.fragmentId && !force) {
-    session.patchRebirth({ step: 2 })
-    return
+/* ---------------- R-03 缝合台 ---------------- */
+
+function fragmentLayerFor(region, width) {
+  return {
+    id: 'fragment',
+    kind: 'pattern',
+    src: fragment.value?.image || '',
+    x: region.x + region.width / 2,
+    y: region.y + region.height / 2,
+    width,
+    height: width,
+    baseWidth: width,
+    baseHeight: width,
+    rotation: 0
   }
-  const pick = pool[Math.floor(Math.random() * pool.length)]
-  session.patchRebirth({ fragmentId: pick.id, step: 2, baseId: '', layers: [], stitched: false })
-  posterUrl.value = ''
 }
 
 function chooseBase(item) {
+  if (!fragment.value) {
+    toast.info('先抽一块残片')
+    return
+  }
   const width = Math.min(30, item.region.width * 0.55)
   session.patchRebirth({
     baseId: item.id,
     step: 3,
     stitched: false,
-    layers: [
-      {
-        id: 'fragment',
-        kind: 'pattern',
-        src: item.coatImage || fragment.value.image,
-        x: item.region.x + item.region.width / 2,
-        y: item.region.y + item.region.height / 2,
-        width,
-        height: width,
-        baseWidth: width,
-        baseHeight: width,
-        rotation: 0
-      }
-    ]
+    stitchedAt: 0,
+    layers: [fragmentLayerFor(item.region, width)]
   })
+  posterUrl.value = ''
 }
 
-function onLayers(next) {
-  session.patchRebirth({ layers: next })
-}
-
-async function stitch() {
-  if (stitching.value) return
-  stitching.value = true
-  await canvasRef.value?.redraw?.()
-  const layer = (state.value.layers || []).find((item) => item.kind === 'pattern') || state.value.layers?.[0]
-  stitchBox.value = prefersStill() ? null : canvasRef.value?.measureLayer?.(layer) || null
-  window.clearTimeout(stitchTimer)
-  stitchTimer = window.setTimeout(() => {
-    stitching.value = false
-    stitchBox.value = null
-    session.patchRebirth({ stitched: true })
-  }, prefersStill() ? 0 : 1300)
-}
-
-async function makePoster() {
-  const after = base.value?.finalImage
-    ? await resolveAssetUrl(base.value.finalImage)
-    : await canvasRef.value?.exportPng()
-  const before = await resolveAssetUrl(base.value?.image)
-  const frame = rebirth.value.poster?.frame ? await resolveAssetUrl(rebirth.value.poster.frame) : ''
-  const link = rebirth.value.poster?.link || window.location.href
-  posterUrl.value = await renderPoster({
-    beforeSrc: before,
-    afterSrc: after,
-    slogan: rebirth.value.poster?.slogan,
-    frameSrc: frame,
-    link
-  })
-  session.patchRebirth({ step: 4 })
-}
-
-function download() {
-  const link = document.createElement('a')
-  link.href = posterUrl.value
-  link.download = '西兰卡普重生海报.png'
-  link.click()
-}
-
-async function copyLink() {
-  const link = rebirth.value.poster?.link || window.location.href
+async function onUpload(event) {
+  const file = event.target.files?.[0]
+  event.target.value = ''
+  if (!file) return
+  if (!fragment.value) {
+    toast.info('先抽一块残片')
+    return
+  }
+  uploading.value = true
   try {
-    await navigator.clipboard.writeText(link)
-  } catch {
-    window.prompt('复制这段链接', link)
+    const ref = await saveMediaFile(file)
+    const customBase = {
+      id: 'BASE-CUSTOM',
+      name: '我的旧物',
+      image: ref,
+      region: { x: 8, y: 8, width: 84, height: 84 }
+    }
+    session.patchRebirth({
+      baseId: 'BASE-CUSTOM',
+      customBase,
+      step: 3,
+      stitched: false,
+      stitchedAt: 0,
+      layers: [fragmentLayerFor(customBase.region, 30)]
+    })
+    posterUrl.value = ''
+    toast.info('已放入你的旧物，拖动残片调整位置和大小')
+  } finally {
+    uploading.value = false
   }
 }
 
+function onLayers(next) {
+  // 画布里存的是裁好的织片，写回会话时换回后台原图路径
+  const clean = next.map((item) =>
+    item.id === 'fragment' ? { ...item, src: fragment.value?.image || item.src } : item
+  )
+  const patch = { layers: clean }
+  // 缝合后再动残片：回到未缝合，必须重新缝
+  if (state.value.stitched) {
+    patch.stitched = false
+    patch.stitchedAt = 0
+  }
+  session.patchRebirth(patch)
+}
+
+function onHistory(payload) {
+  history.value = payload
+}
+
+function onReject() {
+  toast.info('残片要落在鎏金框里')
+}
+
+function resetFragment() {
+  if (!base.value) return
+  chooseBase(base.value)
+}
+
+function refreshOutline() {
+  const layer = fragmentLayer.value
+  const corners = layer ? canvasRef.value?.layerCorners?.(layer) : null
+  outline.value = corners ? insetCorners(corners, SCRAP_INSET) : null
+}
+
+function onCanvasReady() {
+  nextTick(refreshOutline)
+}
+
+function startStitch() {
+  if (stitching.value || state.value.stitched || !fragmentLayer.value) return
+  refreshOutline()
+  if (!outline.value) {
+    toast.info('残片还没放稳，稍等一下再缝')
+    return
+  }
+  stitching.value = true
+}
+
+function onStitchDone() {
+  stitching.value = false
+  session.patchRebirth({ stitched: true, stitchedAt: Date.now() })
+  sound.playSuccess()
+}
+
+function onStitchTick() {
+  sound.playStitch()
+}
+
+watch(
+  () => [state.value.layers, state.value.baseId],
+  () => nextTick(refreshOutline),
+  { deep: true }
+)
+
+/* ---------------- R-04 海报 ---------------- */
+
+/** 右侧对比图：优先用画布真实导出；海报页没有画布时按会话图层重新合成同一张。 */
+async function composeAfter() {
+  if (canvasRef.value?.exportPng) return canvasRef.value.exportPng()
+  const resolved = {}
+  for (const layer of canvasLayers.value) resolved[layer.src] = await resolveAssetUrl(layer.src)
+  const canvas = await renderComposite({
+    baseSrc: await resolveAssetUrl(base.value.image),
+    layers: canvasLayers.value,
+    resolved,
+    quad: null,
+    width: 1600
+  })
+  return canvasToPng(canvas)
+}
+
+function stitchSpec() {
+  const layer = fragmentLayer.value
+  if (!layer || !state.value.stitched) return null
+  return {
+    x: layer.x,
+    y: layer.y,
+    width: layer.width,
+    height: layer.height,
+    rotation: layer.rotation || 0,
+    inset: SCRAP_INSET
+  }
+}
+
+/** 海报配色跟着后台主题走：用探针元素把令牌解析成浏览器真正算出来的颜色。 */
+function readPalette() {
+  const host = document.querySelector('[data-museum="1"]') || document.body
+  const probe = document.createElement('span')
+  probe.style.display = 'none'
+  host.appendChild(probe)
+  const read = (name, fallback) => {
+    probe.style.color = `var(${name})`
+    return window.getComputedStyle(probe).color || fallback
+  }
+  const palette = {
+    bg: read('--m-bg', '#0b0a09'),
+    gold: read('--m-gold', '#d9b26f'),
+    goldHi: read('--m-gold-light', '#f6e4b6'),
+    crimson: read('--m-crimson', '#a62c3b'),
+    ink: read('--m-ink-1', '#f3ece0')
+  }
+  probe.remove()
+  return palette
+}
+
+async function makePoster(silent = false) {
+  if (!base.value || !fragment.value || making.value) return
+  making.value = true
+  try {
+    await ensureScrap()
+    const [before, after, frame, qr] = await Promise.all([
+      resolveAssetUrl(base.value.image),
+      composeAfter(),
+      rebirth.value.poster?.frame ? resolveAssetUrl(rebirth.value.poster.frame) : '',
+      rebirth.value.poster?.qrSrc ? resolveAssetUrl(rebirth.value.poster.qrSrc) : ''
+    ])
+    posterUrl.value = await renderPoster({
+      beforeSrc: before,
+      afterSrc: after,
+      slogan: slogan.value,
+      frameSrc: frame,
+      link: rebirth.value.poster?.link || '',
+      buyLink: rebirth.value.poster?.buyLink || '',
+      guideCopy: rebirth.value.poster?.guideCopy || '',
+      qrSrc: qr,
+      workNo: fragment.value.id,
+      date: formatDate(state.value.stitchedAt),
+      confession: fragment.value.line || '',
+      stitch: stitchSpec(),
+      palette: readPalette()
+    })
+    session.patchRebirth({ step: 4 })
+    if (!silent) sound.playSuccess()
+  } catch {
+    toast.error('海报合成失败，请重试')
+  } finally {
+    making.value = false
+  }
+}
+
+function download() {
+  if (!posterUrl.value) return
+  const anchor = document.createElement('a')
+  anchor.href = posterUrl.value
+  anchor.download = `西兰卡普重生海报-${fragment.value?.id || 'rebirth'}.png`
+  anchor.click()
+}
+
+function goLink() {
+  if (link.value) window.open(link.value, '_blank', 'noopener')
+}
+
+async function copyLink() {
+  if (!link.value) return
+  try {
+    await navigator.clipboard.writeText(link.value)
+    toast.success('链接已复制')
+  } catch {
+    window.prompt('复制这段链接', link.value)
+  }
+}
+
+function again() {
+  session.patchRebirth({
+    step: 2,
+    fragmentId: '',
+    baseId: '',
+    layers: [],
+    stitched: false,
+    stitchedAt: 0,
+    customBase: null
+  })
+  posterUrl.value = ''
+  revealed.value = false
+  casketState.value = 'closed'
+  stopSpeak()
+}
+
+/* ---------------- 残片贴图与生命周期 ---------------- */
+
+let scrapJob = null
+
+/**
+ * 织片要等图片解码。海报合成前必须先拿到它：
+ * 否则刷新后停在海报页重画时，AFTER 会退回后台原图（带白底），和缝合台上看到的不是同一块布。
+ */
+function ensureScrap() {
+  const current = fragment.value
+  if (!current) return Promise.resolve('')
+  if (scrapJob && scrapJob.id === current.id) return scrapJob.promise
+  const promise = createScrapImage(current.image, seedFromId(current.id))
+    .then((url) => {
+      scrapSrc.value = url
+      return url
+    })
+    .catch(() => {
+      scrapSrc.value = ''
+      return ''
+    })
+  scrapJob = { id: current.id, promise }
+  return promise
+}
+
+watch(
+  () => fragment.value?.id,
+  () => {
+    scrapSrc.value = ''
+    ensureScrap()
+  },
+  { immediate: true }
+)
+
+onMounted(() => {
+  // 刷新后停在海报页：按会话里的图层与缝合状态重画同一张海报
+  if (step.value === 4 && !posterUrl.value && base.value && fragment.value && state.value.stitched) {
+    makePoster(true)
+  }
+})
+
 onBeforeUnmount(() => {
   stopSpeak()
-  window.clearTimeout(stitchTimer)
+  window.clearTimeout(leapTimer)
+  window.clearTimeout(openTimer)
 })
 </script>
 
 <template>
-  <section :class="bright ? 'stage-light' : 'stage-dark'">
-    <div v-if="state.step === 1" class="rebirth-sky" aria-hidden="true">
-      <i
-        v-for="(left, index) in STARS"
-        :key="left"
-        :style="{ left: left + '%', animationDelay: -index * 0.55 + 's', animationDuration: 6 + (index % 4) + 's' }"
-      />
+  <section class="rb-root" data-museum="1" :class="`is-step-${step}`">
+    <!-- R-01 开场悬念 -->
+    <div v-if="step === 1" class="rb-opening">
+      <div class="rb-opening-bg">
+        <AssetImage v-if="rebirth.opening?.background" :src="rebirth.opening.background" alt="" />
+      </div>
+      <div class="rb-opening-veil" aria-hidden="true" />
+      <div class="rb-dust" aria-hidden="true">
+        <i v-for="(item, index) in DUST" :key="index" :style="{ '--x': item.x, '--d': item.d, '--s': item.s, '--t': item.t }" />
+      </div>
+      <div class="rb-halo" aria-hidden="true" />
+      <div class="rb-opening-copy">
+        <p class="rb-kicker">REBIRTH · 西兰卡普重生计划</p>
+        <h1 class="rb-title">{{ openingTitle }}</h1>
+        <p v-if="openingBody" class="rb-body">{{ openingBody }}</p>
+      </div>
+      <button class="rb-cta" type="button" :disabled="leaping" @click="startRescue">
+        <Sparkles :size="18" />{{ openingButton }}
+      </button>
+      <button v-if="leaping" class="rb-skip" type="button" @click="finishLeap">跳过动画 →</button>
+      <div v-if="leaping" class="rb-leap" aria-hidden="true"><i /><i /><i /></div>
     </div>
-    <div class="rebirth-phone">
-      <div v-if="state.step === 1" class="stage-card">
-        <AssetImage v-if="rebirth.opening?.background" class="rebirth-hero" :src="rebirth.opening.background" alt="" />
-        <h1>{{ rebirth.opening?.title }}</h1>
-        <p>{{ rebirth.opening?.body }}</p>
-        <button class="p-btn p-btn-accent" type="button" @click="drawOne(false)">{{ rebirth.opening?.button || '去看残片' }}</button>
-      </div>
 
-      <div v-else-if="state.step === 2 && fragment" class="stage-card">
-        <h1>{{ rebirth.draw?.title }}</h1>
-        <div class="flip-scene" :class="{ on: faceUp }">
-          <div class="flip-card">
-            <div class="flip-face flip-front">
-              <AssetImage class="rebirth-hero" :src="fragment.image" :alt="fragment.id" />
-            </div>
-            <div class="flip-face flip-back">织锦残片</div>
+    <!-- R-02 鎏金锦匣盲盒 -->
+    <div v-else-if="step === 2" class="rb-draw">
+      <header class="rb-head">
+        <p class="rb-kicker">R-02 · 鎏金锦匣</p>
+        <h1 class="rb-title">{{ drawTitle }}</h1>
+      </header>
+      <div class="rb-draw-stage">
+        <RebirthCasket3D :state="casketState" @opened="onCasketOpened" />
+        <div class="rb-frag" :class="{ 'is-in': revealed }">
+          <div v-if="fragment && revealed" class="rb-frag-card">
+            <AssetImage :src="scrapSrc || fragment.image" :alt="fragment.id" />
+            <i class="rb-frag-sheen" aria-hidden="true" />
           </div>
-        </div>
-        <p class="confession">{{ spoken }}<i v-if="speaking" class="confession-caret" /></p>
-        <div class="hero-actions">
-          <button class="p-btn p-btn-ghost" type="button" style="color: #f6f2eb; border-color: rgba(246,242,235,.3)" @click="drawOne(true)">
-            {{ rebirth.draw?.redraw || '再抽一块' }}
-          </button>
-          <button class="p-btn p-btn-accent" type="button" @click="session.patchRebirth({ step: 3 })">{{ rebirth.draw?.button || '带它去缝' }}</button>
+          <div v-if="fragment && revealed" class="rb-tag">
+            <p class="rb-tag-line">{{ spoken }}<i v-if="speaking" class="rb-caret" /></p>
+            <p class="rb-tag-note">残片自白 · 创意拟人演绎</p>
+          </div>
+          <p v-else class="rb-frag-hint">锦匣里锁着这次属于你的残片。<br />点下方按钮开箱抽取。</p>
         </div>
       </div>
+      <p v-if="lostFragment" class="rb-note">上一块残片已不在公开池里，重新抽一块吧。</p>
+      <p v-if="!pool.length" class="rb-note">后台还没有启用任何残片，请先在「活动配置 · 残片池」里配置。</p>
+      <div class="rb-actions">
+        <button
+          v-if="!fragment || !revealed"
+          class="m-btn m-btn-gold gold-sheen"
+          type="button"
+          :disabled="!pool.length || pendingDraw"
+          @click="drawOne"
+        >
+          <Sparkles :size="17" />抽取我的残片
+        </button>
+        <template v-else>
+          <button class="m-btn m-btn-ghost" type="button" @click="drawOne">{{ redrawButton }}</button>
+          <button class="m-btn m-btn-primary" type="button" @click="goStitch">{{ drawButton }} →</button>
+        </template>
+      </div>
+    </div>
 
-      <div v-else-if="state.step === 3 && base" class="stage-card">
-        <div class="poster-sheet">
-          <div class="tool-row">
-            <button class="p-btn p-btn-ghost" type="button" @click="session.patchRebirth({ step: 2 })">换一件旧物</button>
-            <button class="p-btn p-btn-ghost" type="button" :disabled="stitching" @click="stitch">缝一针</button>
+    <!-- R-03 旧物缝合台 -->
+    <div v-else-if="step === 3" class="rb-sew">
+      <header class="rb-head">
+        <p class="rb-kicker">R-03 · 缝合台</p>
+        <h1 class="rb-title">{{ stitchTitle }}</h1>
+      </header>
+      <div class="rb-stitch-grid">
+        <aside class="rb-bases">
+          <h2 class="rb-h">挑一件旧物</h2>
+          <div class="rb-base-list">
+            <button
+              v-for="item in rebirth.bases || []"
+              :key="item.id"
+              class="rb-base"
+              :class="{ 'is-on': state.baseId === item.id }"
+              type="button"
+              @click="chooseBase(item)"
+            >
+              <AssetImage :src="item.image" :alt="item.name" />
+              <span>{{ item.name }}</span>
+            </button>
+            <button
+              class="rb-base rb-base-upload"
+              :class="{ 'is-on': state.baseId === 'BASE-CUSTOM' }"
+              type="button"
+              :disabled="uploading"
+              @click="fileEl?.click()"
+            >
+              <Upload :size="18" />
+              <span>{{ uploading ? '处理中…' : '上传我的旧物' }}</span>
+            </button>
           </div>
-          <div class="canvas-frame rebirth-stage">
-            <AssetImage
-              v-if="base.finalImage"
-              class="rebirth-final"
-              :src="base.finalImage"
-              :alt="base.name"
-            />
+          <input ref="fileEl" type="file" accept="image/*" hidden @change="onUpload" />
+        </aside>
+
+        <div class="rb-stage-wrap">
+          <div v-if="base" class="rb-stage" :class="{ 'is-stitched': state.stitched }">
             <SpliceCanvas
-              v-else
               ref="canvasRef"
-              :layers="state.layers"
+              dark
+              :layers="canvasLayers"
               :base-src="base.image"
               :region="base.region"
-              :limits="{ rotMin: -35, rotMax: 35, scaleMin: 0.45, scaleMax: 1.6 }"
+              :limits="LIMITS"
               @update:layers="onLayers"
+              @history="onHistory"
+              @reject="onReject"
+              @ready="onCanvasReady"
             />
-            <svg v-if="stitchBox" class="stitch-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-              <rect
-                :x="stitchBox.cx - stitchBox.w / 2"
-                :y="stitchBox.cy - stitchBox.h / 2"
-                :width="Math.max(stitchBox.w, 0.5)"
-                :height="Math.max(stitchBox.h, 0.5)"
-                :transform="`rotate(${stitchBox.rotation} ${stitchBox.cx} ${stitchBox.cy})`"
-                pathLength="100"
-                vector-effect="non-scaling-stroke"
-              />
-            </svg>
+            <GoldThreadStitch
+              v-if="outline && (stitching || state.stitched)"
+              :corners="outline"
+              :active="stitching"
+              :done="state.stitched"
+              @done="onStitchDone"
+              @stitch="onStitchTick"
+            />
           </div>
-          <button class="p-btn p-btn-primary" type="button" style="margin-top: 12px" :disabled="!state.stitched" @click="makePoster">
-            {{ rebirth.stitch?.button || '生成海报' }}
-          </button>
+          <div v-else class="rb-stage rb-stage-empty">
+            <p>先在左边挑一件旧物，再把残片缝上去。</p>
+          </div>
+          <div class="rb-tools">
+            <button class="ex-icon-btn" type="button" :disabled="!history.past" aria-label="撤销" @click="canvasRef?.undo()">
+              <Undo2 :size="17" />
+            </button>
+            <button class="ex-icon-btn" type="button" :disabled="!history.future" aria-label="重做" @click="canvasRef?.redo()">
+              <Redo2 :size="17" />
+            </button>
+            <button
+              class="ex-icon-btn"
+              type="button"
+              :disabled="!base || !fragmentLayer"
+              aria-label="放回正中"
+              @click="resetFragment"
+            >
+              <RotateCcw :size="17" />
+            </button>
+            <span class="rb-tools-note">
+              {{ state.stitched ? '已缝合 · 再拖动残片会重新缝合' : '拖动调整位置，滚轮缩放，右上角手柄旋转' }}
+            </span>
+          </div>
         </div>
-      </div>
 
-      <div v-else-if="state.step === 3" class="stage-card">
-        <h1>{{ rebirth.stitch?.title || '选一件旧物' }}</h1>
-        <div class="card-grid" style="grid-template-columns: 1fr 1fr">
-          <button v-for="item in rebirth.bases || []" :key="item.id" class="mat-card" type="button" style="padding: 0" @click="chooseBase(item)">
-            <AssetImage :src="item.image" :alt="item.name" />
-            <div class="mat-body"><h3>{{ item.name }}</h3></div>
+        <aside class="rb-side">
+          <div class="rb-frag-strip">
+            <AssetImage v-if="fragment" :src="scrapSrc || fragment.image" :alt="fragment.id" />
+            <p>本次残片<small>{{ fragment?.id || '未抽取' }}</small></p>
+          </div>
+          <button
+            class="m-btn m-btn-gold gold-sheen"
+            type="button"
+            :disabled="!fragmentLayer || stitching || state.stitched"
+            @click="startStitch"
+          >
+            <Sparkles :size="17" />{{ stitching ? '金线缝合中…' : state.stitched ? '已缝合' : '开始缝合' }}
           </button>
-        </div>
+          <button
+            class="m-btn m-btn-primary"
+            type="button"
+            :disabled="!state.stitched || making"
+            @click="makePoster()"
+          >
+            {{ making ? '海报合成中…' : posterButton }}
+          </button>
+          <p v-if="!state.stitched" class="rb-note">缝好之后才能生成海报。</p>
+        </aside>
       </div>
+    </div>
 
-      <div v-else class="poster-sheet poster-reveal">
-        <img v-if="posterUrl" class="poster-unfold" :src="posterUrl" alt="重生海报" />
-        <i v-if="posterUrl" class="cinnabar-seal poster-seal">重生</i>
-        <div class="hero-actions">
-          <button class="p-btn p-btn-primary" type="button" @click="download">下载海报</button>
-          <button class="p-btn p-btn-ghost" type="button" @click="copyLink">复制链接</button>
-          <button class="p-btn p-btn-ghost" type="button" @click="session.patchRebirth({ step: 1, fragmentId: '', baseId: '', layers: [], stitched: false })">再来一次</button>
+    <!-- R-04 杂志级海报 -->
+    <div v-else class="rb-poster">
+      <header class="rb-head">
+        <p class="rb-kicker">R-04 · 重生海报</p>
+        <h1 class="rb-title">{{ slogan }}</h1>
+      </header>
+      <div class="rb-poster-grid">
+        <figure class="rb-poster-frame">
+          <img v-if="posterUrl" class="rb-poster-img" :src="posterUrl" alt="本次重生海报" />
+          <p v-else class="rb-note">海报合成中…</p>
+        </figure>
+        <div class="rb-poster-side">
+          <p class="rb-poster-copy">左：本次旧物原图　右：本次画布真实合成</p>
+          <button class="m-btn m-btn-primary" type="button" :disabled="!posterUrl" @click="download">
+            <Download :size="17" />保存高清海报 PNG
+          </button>
+          <button class="m-btn m-btn-gold gold-sheen" type="button" @click="again">
+            <RefreshCw :size="17" />再救一块残片
+          </button>
+          <button v-if="link" class="m-btn m-btn-ghost" type="button" @click="goLink">
+            <ExternalLink :size="17" />前往活动页
+          </button>
+          <button v-if="link" class="m-btn m-btn-ghost" type="button" @click="copyLink">
+            <Link2 :size="17" />复制链接
+          </button>
         </div>
       </div>
     </div>
