@@ -12,7 +12,9 @@
 .portal-root button { cursor: pointer; }
 .portal-root img { max-width: 100%; display: block; }
 .portal-root a { color: inherit; text-decoration: none; }
-.portal-root :focus-visible { outline: 2px solid var(--p-primary); outline-offset: 3px; }
+/* 键盘焦点框走鎏金而非朱红：暗金展厅里 --p-primary 被映射成朱砂红，
+   按 ESC / Tab 关闭弹窗后焦点回到热区会闪出一圈红框，和展厅语言冲突。 */
+.portal-root :focus-visible { outline: 2px solid var(--p-accent); outline-offset: 3px; }
 
 .p-nav {
   position: sticky;

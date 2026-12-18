@@ -122,7 +122,7 @@ function scrollToBlock(el) {
   box.scrollTo({ top: box.scrollTop + delta - 18, behavior: 'smooth' })
 }
 
-/** 从热区进来时定位到对应部分：非遗光柱落在里程碑节点，壁上织锦直接滚到图廊 */
+/** 从热区进来时定位到对应部分：非遗光柱落在里程碑节点，壁上织锦聚焦织片特写 */
 async function applyFocus() {
   if (props.focusSpot !== 'HZ-H2' && props.focusSpot !== 'HZ-H3') return
   lightbox.value = null
@@ -130,14 +130,16 @@ async function applyFocus() {
   window.requestAnimationFrame(() => {
     window.requestAnimationFrame(() => {
       if (props.focusSpot === 'HZ-H2') {
+        // 非遗光柱：只把时间卷定位并点亮到 2006 里程碑，不弹暗室详情
         const hit = items.value.findIndex((item) => item.milestone)
         const target = hit >= 0 ? hit : 0
         scrollTo(target)
         centerNode(target)
-        // 非遗光柱：进来直接摊开 2006 那一页的暗室详情，和「织史卷轴」的整卷首屏拉开差别
-        const item = items.value[target]
-        if (item) lightbox.value = item
       } else {
+        // 壁上织锦：收起时间卷，图廊定位到本厅墙上那幅织片（热区配图 HIS-006）。
+        // 居中画面与图注都换掉，和「织史卷轴」停在第一张的首屏明显区分开。
+        const hit = items.value.findIndex((item) => item.id === 'HIS-006')
+        scrollTo(hit >= 0 ? hit : 0)
         scrollToBlock(galleryEl.value)
       }
     })
