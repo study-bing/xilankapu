@@ -59,10 +59,21 @@ const index = computed(() => Math.max(0, halls.value.findIndex((item) => item.id
 const prevHall = computed(() => halls.value[index.value - 1] || null)
 const nextHall = computed(() => halls.value[index.value + 1] || null)
 const panel = computed(() => (archive.value ? PANELS[archive.value.panel] || null : null))
-/** 热区自己填了正文或配图：只显示热区自己的内容；都没填才回落到整厅面板 */
+/**
+ * 热区只要挂了整厅面板，点开就显示面板：历史时间卷与图廊、技艺步骤、纹样图廊、产品展柜、拼图问答。
+ * 热区上填的正文和配图只是没有面板时的兜底导览卡，不能顶替面板——
+ * 否则「非遗光柱」只剩一张图、历史图廊的很多张图看不到，「纹样拼图」也只剩静态图、棋盘和问答都进不去。
+ */
+/**
+ * 把当前热区 id 传给展项面板：同一个厅的几个热区打开的是同一套整厅展项，
+ * 面板按热区定位到对应部分（如斜织机→织机解构、纹样拼图→棋盘、礼遇兑换→礼券），
+ * 避免点不同热区都从同一页顶部开始、看起来像点了同一个东西。
+ */
+const panelProps = computed(() => (panel.value && archive.value ? { focusSpot: archive.value.id } : {}))
+/** 只有没挂面板的热区，才用热区自己的正文 / 配图兜底 */
 const spotContent = computed(() => {
   const spot = archive.value
-  if (!spot || (!spot.body && !spot.image)) return null
+  if (!spot || panel.value || (!spot.body && !spot.image)) return null
   return {
     image: spot.image || '',
     paragraphs: String(spot.body || '')
@@ -230,7 +241,7 @@ watch(
           <p v-for="(line, index) in spotContent.paragraphs" :key="index" class="lead">{{ line }}</p>
         </div>
       </div>
-      <component :is="panel" v-else-if="panel" />
+      <component :is="panel" v-else-if="panel" v-bind="panelProps" />
       <p v-else class="lead">{{ hall?.intro }}</p>
     </HallArchiveModal>
 

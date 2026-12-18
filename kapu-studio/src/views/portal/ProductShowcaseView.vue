@@ -18,6 +18,7 @@ import { useProductStore } from '../../stores/productStore.js'
 import { resolveAssetUrl } from '../../utils/assetUrl.js'
 import { yuan } from '../../utils/format.js'
 
+defineProps({ focusSpot: { type: String, default: '' } })
 const router = useRouter()
 const exhibition = useExhibitionStore()
 const products = useProductStore()

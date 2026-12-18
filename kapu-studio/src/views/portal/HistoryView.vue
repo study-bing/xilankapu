@@ -4,13 +4,16 @@
  * 节点与图片全部来自 exhibitionStore.publicExhibition.historyItems（仅 enabled !== false），
  * 不在这里补任何文案；素材类型角标取 mediaNotes（后台媒体素材中心配置）。
  */
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import AssetImage from '../../components/AssetImage.vue'
 import ZoomLightbox from '../../components/hall/ZoomLightbox.vue'
 import { useTiltTrack } from '../../components/hall/useTiltTrack.js'
 import { sound } from '../../engine/soundEngine.js'
 import { useExhibitionStore } from '../../stores/exhibitionStore.js'
+
+/** 展厅热区点进来时带上的热区 id：织史卷轴→时间卷、非遗光柱→二〇〇六里程碑、壁上织锦→历史图廊 */
+const props = defineProps({ focusSpot: { type: String, default: '' } })
 
 const exhibition = useExhibitionStore()
 const section = computed(() => (exhibition.publicExhibition.sections || []).find((item) => item.id === 'history'))
@@ -108,6 +111,36 @@ function open(item) {
   sound.playHover()
   lightbox.value = item
 }
+
+const galleryEl = ref(null)
+
+function scrollToBlock(el) {
+  if (!el) return
+  const box = el.closest('.hall-archive-body')
+  if (!box) return
+  const delta = el.getBoundingClientRect().top - box.getBoundingClientRect().top
+  box.scrollTo({ top: box.scrollTop + delta - 18, behavior: 'smooth' })
+}
+
+/** 从热区进来时定位到对应部分：非遗光柱落在里程碑节点，壁上织锦直接滚到图廊 */
+async function applyFocus() {
+  if (props.focusSpot !== 'HZ-H2' && props.focusSpot !== 'HZ-H3') return
+  await nextTick()
+  window.requestAnimationFrame(() => {
+    window.requestAnimationFrame(() => {
+      if (props.focusSpot === 'HZ-H2') {
+        const hit = items.value.findIndex((item) => item.milestone)
+        const target = hit >= 0 ? hit : 0
+        scrollTo(target)
+        centerNode(target)
+      } else {
+        scrollToBlock(galleryEl.value)
+      }
+    })
+  })
+}
+onMounted(applyFocus)
+watch(() => props.focusSpot, applyFocus)
 </script>
 
 <template>
@@ -146,7 +179,7 @@ function open(item) {
         </div>
       </section>
 
-      <section class="ex-gallery">
+      <section ref="galleryEl" class="ex-gallery">
         <div ref="track" class="ex-gallery-track">
           <button
             v-for="(item, index) in items"

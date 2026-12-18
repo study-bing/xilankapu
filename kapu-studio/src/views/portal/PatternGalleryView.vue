@@ -7,7 +7,7 @@
  * 只读 exhibitionStore.publicExhibition.patternDisplay 与 productStore.publicProduct.patterns，
  * 只展示 enabled !== false 的条目；寓意取后台「展出短文案」shortCopy，回退纹样自带 meaning。
  */
-import { computed, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import AssetImage from '../../components/AssetImage.vue'
@@ -18,6 +18,9 @@ import { findAsset } from '../../data/assetCatalog.js'
 import { sound } from '../../engine/soundEngine.js'
 import { useExhibitionStore } from '../../stores/exhibitionStore.js'
 import { useProductStore } from '../../stores/productStore.js'
+
+/** 展厅热区点进来时带上的热区 id：HZ-P1 寓意长卷、HZ-P2 原纹样、HZ-P3 拼接纹样 */
+const props = defineProps({ focusSpot: { type: String, default: '' } })
 
 const router = useRouter()
 const exhibition = useExhibitionStore()
@@ -69,8 +72,8 @@ const splicing = computed(() => {
   return ids.map((id) => findAsset(id)).filter(Boolean)
 })
 
-// 「以此纹样去定制」：现有 DIY 选品页只认 ?sku=，这里按纹样适配等级找到能用的成品再跳过去；
-// 同时带上 ?pattern=，选品页 → 工作台会按默认锚点把这块纹样直接放上画布（Phase 4 承接）
+// 「以此纹样去定制」：定制选品页只认 ?sku=，这里按纹样适配等级找到能用的成品再跳过去；
+// 同时带上 ?pattern=，选品页 → 工作台会按默认锚点把这块纹样直接放上画布
 function skuForPattern(pattern) {
   const combos = products.publicProduct.combos || []
   const allowed = new Set(pattern.allowedGrades || [])
@@ -99,6 +102,30 @@ function openLightbox(asset) {
   sound.playHover()
   lightbox.value = asset
 }
+
+/** 从不同热区进来时直接停在对应展段：寓意长卷 / 原始纹样 / 拼接灵感墙 */
+const meaningSection = ref(null)
+const patternSection = ref(null)
+const spliceSection = ref(null)
+
+function scrollToBlock(el) {
+  if (!el) return
+  const box = el.closest('.hall-archive-body')
+  if (!box) return
+  const delta = el.getBoundingClientRect().top - box.getBoundingClientRect().top
+  box.scrollTo({ top: box.scrollTop + delta - 18, behavior: 'smooth' })
+}
+
+async function applyFocus() {
+  const target = { 'HZ-P1': meaningSection, 'HZ-P2': patternSection, 'HZ-P3': spliceSection }[props.focusSpot]
+  if (!target) return
+  await nextTick()
+  window.requestAnimationFrame(() => {
+    window.requestAnimationFrame(() => scrollToBlock(target.value))
+  })
+}
+onMounted(applyFocus)
+watch(() => props.focusSpot, applyFocus)
 </script>
 
 <template>
@@ -111,7 +138,7 @@ function openLightbox(asset) {
     <div class="ex-rule" />
 
     <!-- 一、寓意长卷 -->
-    <section v-if="meanings.length">
+    <section v-if="meanings.length" ref="meaningSection">
       <h2 class="ex-h">寓意长卷<small>共 {{ meanings.length }} 幅 · 点开全屏精读</small></h2>
       <div class="ex-gallery">
         <div ref="track" class="ex-gallery-track">
@@ -142,7 +169,7 @@ function openLightbox(asset) {
     </section>
 
     <!-- 二、原始纹样 -->
-    <section>
+    <section ref="patternSection">
       <h2 class="ex-h">原始纹样<small>{{ patterns.length }} 款 · 点开进入 3D 检视</small></h2>
       <div class="ex-toolbar">
         <input v-model="q" class="ex-search" type="search" placeholder="搜纹样名" aria-label="搜索纹样" />
@@ -189,7 +216,7 @@ function openLightbox(asset) {
     </section>
 
     <!-- 三、拼接灵感墙 -->
-    <section v-if="splicing.length">
+    <section v-if="splicing.length" ref="spliceSection">
       <h2 class="ex-h">拼接灵感墙<small>{{ splicing.length }} 款 · 拼接参考，非实物库存</small></h2>
       <div class="ex-grid">
         <button

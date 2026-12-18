@@ -261,7 +261,10 @@ function reset() {
             </div>
             <UiField label="直达路径" hint="留空则打开上面选择的面板"><UiInput v-model="spot.to" placeholder="/hall/..." /></UiField>
             <AssetUploader v-model="spot.image" label="配图" />
-            <UiField label="正文" hint="填了正文或配图，前台只显示这个热区自己的内容；都留空才打开整厅面板">
+            <UiField
+              label="正文"
+              hint="热区挂了「打开面板」时，前台点开显示整个展项面板（历史图廊、技艺步骤、纹样、商品、拼图问答），这里的配图和正文只是没有面板时的兜底，平时不显示；要改弹窗内容请去对应的历史/技艺/纹样/商品/互动配置"
+            >
               <UiInput kind="textarea" v-model="spot.body" />
             </UiField>
             <div class="grid-4">

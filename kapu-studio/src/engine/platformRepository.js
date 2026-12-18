@@ -270,6 +270,33 @@ function upgradeHotspotContent(db) {
   return true
 }
 
+/**
+ * v2：给「配图为空」的热区补种子里的默认图。
+ * 旧库（以及任何一台已经打开过页面的机器）里热区配图是 ''，只改种子数据不会生效，
+ * 弹窗会一直是纯文字；所以这里把空值补上。
+ * 只补空值：后台自己上传或填过的图（asset:// 或路径）一律不动。
+ * v2 用于把早期离线包已经写死 v1 版本号、但当时种子还没有配图的旧库再补一次。
+ * 代价：谁在后台主动清空过配图，会被补回一次；补完这个版本号就锁住，再清空不会被覆盖。
+ */
+function upgradeHotspotImages(db) {
+  if ((db.meta?.hotspotImageVersion || 0) >= 2) return false
+  const seed = buildSeedDb()
+  const fresh = new Map()
+  for (const section of seed.exhibition?.sections || []) {
+    for (const spot of section.hotspots || []) fresh.set(spot.id, spot)
+  }
+  for (const section of db.exhibition?.sections || []) {
+    for (const spot of section.hotspots || []) {
+      if (spot.image) continue
+      const src = fresh.get(spot.id)
+      if (src?.image) spot.image = src.image
+    }
+  }
+  db.meta = db.meta || {}
+  db.meta.hotspotImageVersion = 2
+  return true
+}
+
 /** v2：给模板补织物面四角（旧数据也升级），并把香囊底板换成空白坯布图。 */
 function upgradeProduct(db) {
   if ((db.meta?.productVersion || 0) >= 4) return false
@@ -366,7 +393,7 @@ export function ensureDb() {
       const parsed = parse(box.getItem(KEY))
       if (parsed) {
         memory = parsed
-        if (upgradeSpatial(memory) | upgradeProduct(memory) | upgradeRebirth(memory) | upgradeOptionalAccessory(memory) | upgradeHotspotContent(memory)) {
+        if (upgradeSpatial(memory) | upgradeProduct(memory) | upgradeRebirth(memory) | upgradeOptionalAccessory(memory) | upgradeHotspotContent(memory) | upgradeHotspotImages(memory)) {
           try {
             commit(memory)
           } catch (error) {
@@ -386,6 +413,7 @@ export function ensureDb() {
           upgradeRebirth(memory)
           upgradeOptionalAccessory(memory)
           upgradeHotspotContent(memory)
+          upgradeHotspotImages(memory)
           commit(memory)
           return memory
         }

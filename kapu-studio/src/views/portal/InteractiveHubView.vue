@@ -5,7 +5,7 @@
  * 数据只读 exhibitionStore.publicExhibition.games / coupon / rebirth 与 productStore.publicProduct.patterns，
  * puzzle、quiz 关闭（enabled === false）时整块不出现。
  */
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import WeaveBurst from '../../components/hall/WeaveBurst.vue'
 import { sound } from '../../engine/soundEngine.js'
@@ -19,6 +19,9 @@ const router = useRouter()
 const exhibition = useExhibitionStore()
 const products = useProductStore()
 const session = useWorkSessionStore()
+
+/** 展厅热区点进来时带上的热区 id：HZ-I1 纹样拼图、HZ-I2 礼遇兑换，用来一进来就滚到对应位置 */
+const props = defineProps({ focusSpot: { type: String, default: '' } })
 
 const games = computed(() => exhibition.publicExhibition.games || {})
 const coupon = computed(() => exhibition.publicExhibition.coupon || {})
@@ -43,6 +46,7 @@ const correct = ref(0)
 const puzzleEl = ref(null)
 const puzzleSection = ref(null)
 const quizSection = ref(null)
+const ticketSection = ref(null)
 const shifts = ref({})
 const burst = ref(0)
 const stamping = ref(false)
@@ -182,6 +186,20 @@ function scrollToSection(el) {
   el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
+/** 从热区进入：点「纹样拼图」直接停在拼图棋盘，点「礼遇兑换」直接停在礼券区 */
+async function applyFocus() {
+  if (!props.focusSpot) return
+  await nextTick()
+  window.requestAnimationFrame(() => {
+    window.requestAnimationFrame(() => {
+      const target = props.focusSpot === 'HZ-I2' ? ticketSection.value : puzzleSection.value
+      target?.scrollIntoView({ block: 'start' })
+    })
+  })
+}
+onMounted(applyFocus)
+watch(() => props.focusSpot, applyFocus)
+
 function tileStyle(tile) {
   const n = grid.value
   const col = tile % n
@@ -292,7 +310,7 @@ function tileStyle(tile) {
       </div>
     </section>
 
-    <section class="ex-ticket" :class="{ 'is-sealed': claimed }">
+    <section ref="ticketSection" class="ex-ticket" :class="{ 'is-sealed': claimed }">
       <i v-if="claimed" class="ex-seal" :class="{ 'is-stamping': stamping }">已领</i>
       <h3>{{ coupon.name }}</h3>
       <p class="ex-ticket-amount">满 {{ coupon.threshold }} 减 {{ yuan(coupon.amount) }}</p>

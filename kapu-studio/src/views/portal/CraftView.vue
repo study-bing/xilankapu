@@ -14,11 +14,15 @@ import { sound } from '../../engine/soundEngine.js'
 import { useExhibitionStore } from '../../stores/exhibitionStore.js'
 import { resolveAssetUrl } from '../../utils/assetUrl.js'
 
+/** 展厅热区点进来时带上的热区 id：斜织机→织机解构、彩丝经纬→通经断纬/反面挑织、技法灯箱→手工 vs 机织 */
+const props = defineProps({ focusSpot: { type: String, default: '' } })
+const FOCUS_TAB = { 'HZ-C1': 'loom', 'HZ-C2': 'thread', 'HZ-C3': 'compare' }
+
 const exhibition = useExhibitionStore()
 const craft = computed(() => exhibition.publicExhibition.craft || {})
 const section = computed(() => (exhibition.publicExhibition.sections || []).find((item) => item.id === 'craft'))
 
-const tab = ref('loom')
+const tab = ref(FOCUS_TAB[props.focusSpot] || 'loom')
 const spotIndex = ref(0)
 const topicIndex = ref(0)
 const stepIndex = ref(0)
@@ -57,6 +61,12 @@ watch(tab, (next) => {
   if (next !== 'thread') videoEl.value?.pause()
   sound.playShuttle()
 })
+watch(
+  () => props.focusSpot,
+  (spot) => {
+    if (FOCUS_TAB[spot]) tab.value = FOCUS_TAB[spot]
+  }
+)
 watch(topicIndex, () => {
   stepIndex.value = 0
 })
