@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { bgm } from '../../engine/bgmEngine.js'
-import { resolveAssetUrl } from '../../utils/assetUrl.js'
+import { publicPath, resolveAssetUrl } from '../../utils/assetUrl.js'
 
 const props = defineProps({
   hallId: { type: String, default: '' },
@@ -21,14 +21,37 @@ const progress = computed(() => (total.value ? ((index.value + 1) / total.value)
 let utter = null
 let audio = null
 let speakToken = 0
+let retryListener = null
 
 async function loadAvatar() {
   avatar.value = await resolveAssetUrl('/assets/guide/docent.png')
 }
 
+function clearGestureRetry() {
+  if (!retryListener || typeof window === 'undefined') return
+  window.removeEventListener('pointerdown', retryListener, true)
+  window.removeEventListener('keydown', retryListener, true)
+  retryListener = null
+}
+
+function armGestureRetry(text, stepIndex, token) {
+  if (typeof window === 'undefined') return
+  clearGestureRetry()
+  retryListener = () => {
+    clearGestureRetry()
+    if (token === speakToken) playVoice(text, stepIndex)
+  }
+  window.addEventListener('pointerdown', retryListener, true)
+  window.addEventListener('keydown', retryListener, true)
+}
+
 function stopAll() {
   speakToken += 1
+  clearGestureRetry()
   if (audio) {
+    audio.onplaying = null
+    audio.onended = null
+    audio.onerror = null
     audio.pause()
     audio.currentTime = 0
   }
@@ -36,8 +59,11 @@ function stopAll() {
   speaking.value = false
 }
 
-function fallbackSpeak(text) {
-  if (!text || typeof window.speechSynthesis === 'undefined') return
+function fallbackSpeak(text, token) {
+  if (token !== speakToken || !text || typeof window.speechSynthesis === 'undefined') {
+    if (token === speakToken) speaking.value = false
+    return
+  }
   window.speechSynthesis.cancel()
   utter = new SpeechSynthesisUtterance(text)
   utter.lang = 'zh-CN'
@@ -46,22 +72,40 @@ function fallbackSpeak(text) {
   utter.volume = 0.95
   const zh = window.speechSynthesis.getVoices().filter((v) => v.lang && v.lang.toLowerCase().startsWith('zh'))
   utter.voice = zh.find((v) => /ting|mandarin|china|中文|普通话/i.test(v.name)) || zh[0]
-  utter.onstart = () => (speaking.value = true)
-  utter.onend = utter.onerror = () => (speaking.value = false)
+  utter.onstart = () => {
+    if (token === speakToken) speaking.value = true
+  }
+  utter.onend = utter.onerror = () => {
+    if (token === speakToken) speaking.value = false
+  }
   window.speechSynthesis.speak(utter)
 }
 
-async function playVoice(text, stepIndex) {
+function playVoice(text, stepIndex) {
   stopAll()
   const token = ++speakToken
-  speaking.value = true
-  const url = await resolveAssetUrl(`/assets/guide/voices/${props.hallId}-${stepIndex}.mp3`)
-  audio = new Audio(url)
-  audio.onended = () => {
+  const url = publicPath(`/assets/guide/voices/${props.hallId}-${stepIndex}.mp3`)
+  const el = new Audio(url)
+  audio = el
+  el.onplaying = () => {
+    if (token === speakToken) speaking.value = true
+  }
+  el.onended = () => {
     if (token === speakToken) speaking.value = false
   }
-  audio.onerror = () => fallbackSpeak(text)
-  audio.play().catch(() => fallbackSpeak(text))
+  el.onerror = () => {
+    if (token === speakToken) fallbackSpeak(text, token)
+  }
+  el.play().catch((err) => {
+    if (token !== speakToken) return
+    if (err?.name === 'AbortError') return
+    if (err?.name === 'NotAllowedError') {
+      speaking.value = false
+      armGestureRetry(text, stepIndex, token)
+      return
+    }
+    fallbackSpeak(text, token)
+  })
 }
 
 function goto(i) {

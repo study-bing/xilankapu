@@ -33,6 +33,7 @@ const route = useRoute()
 const router = useRouter()
 const exhibition = useExhibitionStore()
 const gate = ref(typeof sessionStorage !== 'undefined' && sessionStorage.getItem('xilan_gate_passed') !== '1')
+if (!gate.value) bgm.setEnabled(settings.music)
 const revealing = ref(false)
 /** 入场黑场：门还在时把展厅压暗；dawning 为真时开始由暗到亮。 */
 const dawnDark = ref(gate.value)
@@ -224,7 +225,7 @@ watch(
     </div>
 
     <DocentGuide
-      v-if="settings.guide && hall && guideSteps.length"
+      v-if="!gate && settings.guide && hall && guideSteps.length"
       :hall-id="hall.id"
       :steps="guideSteps"
       :active-hotspot="guideHotspot"
