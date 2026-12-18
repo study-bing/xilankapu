@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { bgm } from '../../engine/bgmEngine.js'
 import { resolveAssetUrl } from '../../utils/assetUrl.js'
 
 const props = defineProps({
@@ -98,6 +99,8 @@ watch(
   }
 )
 
+watch(speaking, (on) => bgm.setDucked(on), { immediate: true })
+
 onMounted(() => {
   loadAvatar()
   const s = props.steps[0]
@@ -107,6 +110,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   stopAll()
+  bgm.setDucked(false)
 })
 </script>
 
