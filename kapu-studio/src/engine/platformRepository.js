@@ -297,6 +297,27 @@ function upgradeHotspotImages(db) {
   return true
 }
 
+/**
+ * v2：撤掉所有热区的动态缩略图（media）。
+ * 热区样式会把 media 铺满整个热区矩形并压暗叠层，而热区框往往比底图上的展项还大：
+ *   · HZ-I3「残片重生」配的是白底棚拍图（2048×1152），在暗金展厅里变成一整块灰白板；
+ *   · HZ-D2「定制台」配的是满铺织片（1000×1000），直接盖住展台和右侧玻璃展柜。
+ * 所以热区一律回到和其他热区一致的「光环 + 光柱 + 铭牌」隐形样式，点击跳转不受影响。
+ * 老库里 media 字段还在，只改种子数据不会生效，所以这里把存量库里的 media 全部清掉。
+ * v2 相对 v1 扩大到全部热区：已经跑过 v1（只清 HZ-I3）的机器会再跑一次，把 HZ-D2 也清掉。
+ */
+function upgradeHotspotMedia(db) {
+  if ((db.meta?.hotspotMediaVersion || 0) >= 2) return false
+  for (const section of db.exhibition?.sections || []) {
+    for (const spot of section.hotspots || []) {
+      if (spot.media) spot.media = ''
+    }
+  }
+  db.meta = db.meta || {}
+  db.meta.hotspotMediaVersion = 2
+  return true
+}
+
 /** v2：给模板补织物面四角（旧数据也升级），并把香囊底板换成空白坯布图。 */
 function upgradeProduct(db) {
   if ((db.meta?.productVersion || 0) >= 4) return false
@@ -393,7 +414,7 @@ export function ensureDb() {
       const parsed = parse(box.getItem(KEY))
       if (parsed) {
         memory = parsed
-        if (upgradeSpatial(memory) | upgradeProduct(memory) | upgradeRebirth(memory) | upgradeOptionalAccessory(memory) | upgradeHotspotContent(memory) | upgradeHotspotImages(memory)) {
+        if (upgradeSpatial(memory) | upgradeProduct(memory) | upgradeRebirth(memory) | upgradeOptionalAccessory(memory) | upgradeHotspotContent(memory) | upgradeHotspotImages(memory) | upgradeHotspotMedia(memory)) {
           try {
             commit(memory)
           } catch (error) {
@@ -414,6 +435,7 @@ export function ensureDb() {
           upgradeOptionalAccessory(memory)
           upgradeHotspotContent(memory)
           upgradeHotspotImages(memory)
+          upgradeHotspotMedia(memory)
           commit(memory)
           return memory
         }

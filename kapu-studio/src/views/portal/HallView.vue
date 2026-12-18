@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AssetImage from '../../components/AssetImage.vue'
 import WelcomeGate from '../../components/hall/WelcomeGate.vue'
@@ -34,6 +34,9 @@ const router = useRouter()
 const exhibition = useExhibitionStore()
 const gate = ref(typeof sessionStorage !== 'undefined' && sessionStorage.getItem('xilan_gate_passed') !== '1')
 const revealing = ref(false)
+/** 入场黑场：门还在时把展厅压暗；dawning 为真时开始由暗到亮。 */
+const dawnDark = ref(gate.value)
+const dawning = ref(false)
 const switching = ref(false)
 const mapOpen = ref(false)
 const couponsOpen = ref(false)
@@ -96,14 +99,36 @@ function go(target) {
 
 let revealTimer = 0
 let switchTimer = 0
+let dawnTimer = 0
+let dawnEndTimer = 0
 
-function opening() {
+/** 入场「由暗到亮」：门后先压着黑场，门缝一开就褪黑、亮光晕，同时响一次入场音效。 */
+function startDawn(fast) {
+  dawnDark.value = true
+  dawning.value = false
+  window.clearTimeout(dawnTimer)
+  window.clearTimeout(dawnEndTimer)
+  const delay = fast ? 0 : 320
+  dawnTimer = window.setTimeout(() => {
+    dawning.value = true
+    sound.playDawn()
+  }, delay)
+  dawnEndTimer = window.setTimeout(() => {
+    dawnDark.value = false
+    dawning.value = false
+  }, delay + 2000)
+  return delay + 2000
+}
+
+function opening(options) {
   revealing.value = true
   bgm.setEnabled(settings.music)
+  // 镜头推近的动画要撑到黑场褪完再撤，否则中途撤掉会闪回「门后」的暗态
+  const span = startDawn(Boolean(options?.fast))
   window.clearTimeout(revealTimer)
   revealTimer = window.setTimeout(() => {
     revealing.value = false
-  }, 1100)
+  }, span)
 }
 
 function enter() {
@@ -115,8 +140,19 @@ function enter() {
 }
 
 function replay() {
+  window.clearTimeout(dawnTimer)
+  window.clearTimeout(dawnEndTimer)
   gate.value = true
+  dawnDark.value = true
+  dawning.value = false
 }
+
+onBeforeUnmount(() => {
+  window.clearTimeout(revealTimer)
+  window.clearTimeout(switchTimer)
+  window.clearTimeout(dawnTimer)
+  window.clearTimeout(dawnEndTimer)
+})
 
 function openSpot(spot) {
   drawer.value = false
@@ -182,6 +218,10 @@ watch(
       @open="openSpot"
     />
     <div class="hall-sweep" aria-hidden="true" />
+    <div class="hall-dawn" :class="{ 'is-dark': dawnDark, 'is-dawning': dawning }" aria-hidden="true">
+      <i class="hall-dawn-veil" />
+      <i class="hall-dawn-glow" />
+    </div>
 
     <DocentGuide
       v-if="settings.guide && hall && guideSteps.length"

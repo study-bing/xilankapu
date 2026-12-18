@@ -52,11 +52,11 @@
   transition: filter 0.7s var(--m-ease-focus);
 }
 .hall-stage.is-focused .hall-stage-plate { filter: brightness(0.74) blur(2px); }
-.hall-root.is-gated .hall-stage-plate { transform: scale(1.08); filter: blur(3px); }
+.hall-root.is-gated .hall-stage-plate { transform: scale(1.08); filter: blur(3px) brightness(0.42) saturate(0.7); }
 .hall-root.is-revealing .hall-stage-plate { animation: hall-push 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 .hall-root.is-switching .hall-stage-plate { animation: hall-lens 0.55s ease; }
 @keyframes hall-push {
-  from { transform: scale(1.08); filter: blur(3px); }
+  from { transform: scale(1.08); filter: blur(3px) brightness(0.42) saturate(0.7); }
   to { transform: none; filter: none; }
 }
 @keyframes hall-lens {
@@ -84,6 +84,51 @@
   0% { opacity: 0; transform: translateX(-46%); }
   30% { opacity: 1; }
   100% { opacity: 0; transform: translateX(46%); }
+}
+
+/* ---------------- 入场：由暗到亮 ----------------
+   迎宾门推开之前，展厅整屏压在一层黑场里；门缝一开，黑场自中心向四周褪去，
+   一团暖金光晕同时铺开再散掉——观众「第一个进来」看到的就是灯把展厅照亮。
+   层级压在展厅界面之上、迎宾门（140）之下，所以顶栏、底栏、牌匾是一起亮起来的。 */
+.hall-dawn { position: absolute; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; }
+.hall-dawn-veil {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 46%, #0e0b09 0%, #070605 58%, #020101 100%);
+}
+.hall-dawn.is-dark .hall-dawn-veil { opacity: 1; }
+.hall-dawn.is-dawning .hall-dawn-veil { animation: hall-dawn-veil 1.9s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.hall-dawn-glow {
+  position: absolute;
+  inset: -24%;
+  opacity: 0;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse at 50% 46%, rgba(245, 223, 169, 0.5) 0%, rgba(217, 178, 111, 0.22) 32%, transparent 66%);
+}
+.hall-dawn.is-dawning .hall-dawn-glow { animation: hall-dawn-glow 1.9s ease forwards; }
+/* 黑场先压住一拍，再整体褪开：前 20% 几乎不动，让「暗」被看见 */
+@keyframes hall-dawn-veil {
+  0% { opacity: 1; }
+  20% { opacity: 0.94; }
+  58% { opacity: 0.4; }
+  100% { opacity: 0; }
+}
+/* 光晕：门缝里先漏出一线，亮到顶后散开消失 */
+@keyframes hall-dawn-glow {
+  0% { opacity: 0; transform: scale(0.42); }
+  38% { opacity: 0.9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hall-dawn.is-dawning .hall-dawn-veil { animation: hall-dawn-veil-reduced 0.45s linear forwards; }
+  .hall-dawn.is-dawning .hall-dawn-glow { animation: none; }
+}
+@keyframes hall-dawn-veil-reduced {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 /* ---------------- 暗角与手电灯光 ---------------- */
@@ -918,6 +963,9 @@
 }
 .gate.leaving .gate-door.left { transform: translateX(-102%); }
 .gate.leaving .gate-door.right { transform: translateX(102%); }
+/* 门一推就把自己那层底色让掉：两扇门之间露出的不再是门自己的深色，而是门后被压暗的展厅，
+   入场的黑场与光晕才能从门缝里透出来。门板在 t=0 时仍铺满整屏，所以切换不会跳。 */
+.gate.leaving { background: transparent; }
 .gate-threads {
   position: absolute;
   inset: 0;

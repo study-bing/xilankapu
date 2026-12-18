@@ -9,6 +9,8 @@
     "preview": "vite preview --port 4173",
     "pack": "node scripts/pack-share.mjs",
     "check:style": "node scripts/check-style.mjs",
+    "audit:assets": "node scripts/audit-assets.mjs",
+    "audit:pages": "node scripts/audit-pages.mjs",
     "prebuild": "node scripts/check-style.mjs --strict"
   },
   "dependencies": {

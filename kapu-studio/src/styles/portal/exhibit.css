@@ -547,7 +547,7 @@
 
 /* 轻量 SVG 经纬穿线示意：按步骤索引切换四种状态 */
 .ex-weave { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--m-gold-line); background: var(--m-bg-deep); }
-.ex-weave .warp { stroke: rgba(244, 237, 225, 0.3); stroke-width: 1.2; stroke-dasharray: 228; stroke-dashoffset: 228; }
+.ex-weave .warp { stroke: color-mix(in srgb, var(--m-ink-1) 30%, transparent); stroke-width: 1.2; stroke-dasharray: 228; stroke-dashoffset: 228; }
 .ex-weave .warp.is-in { stroke-dashoffset: 0; }
 .ex-weave .weft { fill: none; stroke: var(--m-gold-light); stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 180; stroke-dashoffset: 180; opacity: 0; }
 .ex-weave .count { stroke: var(--m-crimson-bright); stroke-width: 1.6; opacity: 0; transition: opacity 0.4s ease; }

@@ -260,12 +260,17 @@
   --m-crimson-soft: color-mix(in srgb, var(--m-crimson) 20%, transparent);
   --m-indigo: #234b52;
   --m-indigo-soft: rgba(35, 75, 82, 0.35);
-  --m-ink-1: #f4ede1;
-  --m-ink-2: #c8beb0;
-  --m-ink-3: #8e8477;
+  /* 文字色阶：展厅不用纯白。主文字是暖米金，在黑曜石底上比纯白柔和，
+     和楷体的笔锋搭得住；二级、三级依次压暗压灰，层级仍然分得开。 */
+  --m-ink-1: #ecdcbe;
+  --m-ink-2: #c9b693;
+  --m-ink-3: #9a8b73;
   --m-spot: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--m-gold-light) 16%, transparent), transparent 65%);
-  --m-serif: 'Noto Serif SC', 'Songti SC', 'STSong', 'PMingLiU', serif;
-  --m-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  /* 展厅文字统一走楷体：Windows 用 KaiTi/楷体，macOS 用 Kaiti SC/STKaiti，
+     Linux 一体机用 AR PL UKai CN；都没有时退回宋体，不会掉成黑体。
+     纯离线红线：只列系统字体名，不引任何在线字体。 */
+  --m-serif: 'KaiTi', '楷体', 'STKaiti', 'Kaiti SC', 'AR PL UKai CN', 'Noto Serif SC', 'Songti SC', serif;
+  --m-sans: 'KaiTi', '楷体', 'STKaiti', 'Kaiti SC', 'AR PL UKai CN', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --m-mono: 'DIN Condensed', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --m-radius: 14px;
   --m-ease-out: cubic-bezier(0.16, 1, 0.3, 1);

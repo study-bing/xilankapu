@@ -1,16 +1,25 @@
 /**
- * 展厅氛围背景音乐（Web Audio，离线零素材、可循环）。
+ * 展厅氛围背景音乐（Web Audio 实时合成，零素材、可循环、断网可响）。
  *
- * 设计取向：舒展、安静、像织锦旁的古筝泛音，不用节拍和织机噪声。
- *  - 低层持续 pad：两个失谐正弦 + 缓慢呼吸包络；
- *  - 五声音阶拨弦：三角波短衰减，随机漫步上下行，留长余韵；
- *  - 偶发回声：第二声部延迟重复，制造空间感；
- *  - 总线低通 + 缓入，避免开场炸耳。
- * 播放/暂停由 enabled 标志驱动，和 settings.music 对齐；断网、离线 U 盘均可播放。
+ * 新编曲（2026-12-18 换曲）：D 羽调式的「编钟 + 弦垫」，比旧版更沉、更像博物馆的黄昏。
+ *  - 弦垫：根音 + 五度 + 八度三路失谐振荡，每 4 拍换一次根音（D → G → A → D），慢起慢落；
+ *  - 编钟句：12 拍固定动机（不是随机漫步，听得出是同一支曲子），磬音色（非整数泛音）长衰减，句内留休止；
+ *  - 泛音点缀：每 4 拍一次高八度轻音，像远处的一声铃；
+ *  - 回声：延迟 0.42s + 反馈 0.28，让钟声在厅里留尾音；总线低通 + 缓入，开场不炸耳。
+ * 播放/暂停由 enabled 标志驱动，和 settings.music 对齐；离线 U 盘、无外网都能播。
  */
 
-const SCALE = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25]
-const BEAT_MS = 1450
+const BEAT_MS = 1900
+/** D 羽调式（D F G A C）12 拍动机，0 是休止 */
+const PHRASE = [293.66, 440.0, 392.0, 349.23, 293.66, 0, 440.0, 523.25, 587.33, 523.25, 440.0, 0]
+/** 每 4 拍换一次弦垫根音：D2 → G2 → A2 → D2 */
+const ROOTS = [73.42, 98.0, 110.0, 73.42]
+/** 磬/编钟的非整数泛音倍数与各自音量、衰减 */
+const BELL_PARTIALS = [
+  { mult: 1, level: 1, decay: 3.4 },
+  { mult: 2.76, level: 0.28, decay: 2.3 },
+  { mult: 5.4, level: 0.1, decay: 1.2 }
+]
 
 let ctx = null
 let master = null
@@ -37,63 +46,65 @@ function ensureContext() {
   master.gain.value = 0
   const lowpass = ctx.createBiquadFilter()
   lowpass.type = 'lowpass'
-  lowpass.frequency.value = 1100
-  lowpass.Q.value = 0.3
+  lowpass.frequency.value = 1500
+  lowpass.Q.value = 0.25
+  // 回声支路：延迟 + 反馈 + 湿声量，钟声在厅里留 1 秒多的尾音
+  const delay = ctx.createDelay(1)
+  delay.delayTime.value = 0.42
+  const feedback = ctx.createGain()
+  feedback.gain.value = 0.28
+  const wet = ctx.createGain()
+  wet.gain.value = 0.34
   master.connect(lowpass)
   lowpass.connect(ctx.destination)
+  lowpass.connect(delay)
+  delay.connect(feedback)
+  feedback.connect(delay)
+  delay.connect(wet)
+  wet.connect(ctx.destination)
   padGain = ctx.createGain()
-  padGain.gain.value = 0.13
+  padGain.gain.value = 0.11
   padGain.connect(master)
   return ctx
 }
 
-function envGain(attack, release, peak) {
-  const g = ctx.createGain()
-  const t = ctx.currentTime
-  g.gain.setValueAtTime(0.0001, t)
-  g.gain.linearRampToValueAtTime(peak, t + attack)
-  g.gain.exponentialRampToValueAtTime(0.0001, t + attack + release)
-  return g
-}
-
-function playPad() {
+/** 弦垫：三路失谐振荡，4.2 秒起、6.5 秒落，相邻两次的尾巴叠在一起，听不到接缝。 */
+function playPad(root) {
   if (!ctx) return
-  ;[130.81, 196.0].forEach((freq, i) => {
+  const t = ctx.currentTime
+  ;[1, 1.5, 2].forEach((mult, i) => {
     const osc = ctx.createOscillator()
-    osc.type = 'sine'
-    osc.frequency.value = freq
-    osc.detune.value = i === 0 ? -5 : 6
-    const g = envGain(3.5, 4.6, 0.1 - i * 0.03)
+    osc.type = i === 0 ? 'sine' : 'triangle'
+    osc.frequency.value = root * mult
+    osc.detune.value = [-6, 4, 7][i]
+    const g = ctx.createGain()
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.linearRampToValueAtTime(0.1 - i * 0.028, t + 4.2)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 10.7)
     osc.connect(g)
     g.connect(padGain)
-    osc.start()
-    osc.stop(ctx.currentTime + 8.2)
+    osc.start(t)
+    osc.stop(t + 10.9)
   })
 }
 
-function playPluck(freq, when = 0, peak = 0.085) {
+/** 磬/编钟：基音 + 两个非整数泛音，泛音衰减更快，听感从「电子音」变成「金石」。 */
+function playBell(freq, at = 0, peak = 0.07) {
   if (!ctx) return
-  const t = ctx.currentTime + when
-  const osc = ctx.createOscillator()
-  osc.type = 'triangle'
-  osc.frequency.value = freq
-  const osc2 = ctx.createOscillator()
-  osc2.type = 'sine'
-  osc2.frequency.value = freq * 2
-  const g = ctx.createGain()
-  g.gain.setValueAtTime(0.0001, t)
-  g.gain.linearRampToValueAtTime(peak, t + 0.02)
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 1.5)
-  const g2 = ctx.createGain()
-  g2.gain.value = 0.18
-  osc.connect(g)
-  osc2.connect(g2)
-  g2.connect(g)
-  g.connect(master)
-  osc.start(t)
-  osc2.start(t)
-  osc.stop(t + 1.6)
-  osc2.stop(t + 1.6)
+  const t = ctx.currentTime + at
+  for (const part of BELL_PARTIALS) {
+    const osc = ctx.createOscillator()
+    osc.type = 'sine'
+    osc.frequency.value = freq * part.mult
+    const g = ctx.createGain()
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.linearRampToValueAtTime(peak * part.level, t + 0.012)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + part.decay)
+    osc.connect(g)
+    g.connect(master)
+    osc.start(t)
+    osc.stop(t + part.decay + 0.05)
+  }
 }
 
 function scheduleLoop() {
@@ -103,12 +114,13 @@ function scheduleLoop() {
   // 同一拍可能被 unlock() 和 setEnabled() 各触发一次，0.4 秒内只排一次
   if (ctx.currentTime - lastBeatAt < 0.4) return
   lastBeatAt = ctx.currentTime
-  playPad()
-  step = Math.min(SCALE.length - 1, Math.max(0, step + Math.floor(Math.random() * 5) - 2))
-  const freq = SCALE[step] * (Math.random() < 0.2 ? 2 : 1)
-  playPluck(freq, 0, 0.09)
-  if (Math.random() < 0.45) playPluck(freq / 2, BEAT_MS / 1000 / 2, 0.05)
-  if (Math.random() < 0.25) playPluck(SCALE[step], BEAT_MS / 1000, 0.055)
+  const beat = step % PHRASE.length
+  if (beat % 4 === 0) playPad(ROOTS[(beat / 4) % ROOTS.length])
+  const freq = PHRASE[beat]
+  if (freq) playBell(freq, 0, 0.075)
+  // 泛音点缀：落在每句第 3 拍的后半拍，高八度、很轻
+  if (beat % 4 === 2) playBell(1174.66, BEAT_MS / 1000 / 2, 0.016)
+  step = (step + 1) % PHRASE.length
 }
 
 function startLoop() {
@@ -161,6 +173,7 @@ export const bgm = {
     started = false
     enabled = false
     lastBeatAt = -1
+    step = 0
     if (ctx) {
       ctx.close()
       ctx = null

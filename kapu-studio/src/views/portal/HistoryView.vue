@@ -125,6 +125,7 @@ function scrollToBlock(el) {
 /** 从热区进来时定位到对应部分：非遗光柱落在里程碑节点，壁上织锦直接滚到图廊 */
 async function applyFocus() {
   if (props.focusSpot !== 'HZ-H2' && props.focusSpot !== 'HZ-H3') return
+  lightbox.value = null
   await nextTick()
   window.requestAnimationFrame(() => {
     window.requestAnimationFrame(() => {
@@ -133,6 +134,9 @@ async function applyFocus() {
         const target = hit >= 0 ? hit : 0
         scrollTo(target)
         centerNode(target)
+        // 非遗光柱：进来直接摊开 2006 那一页的暗室详情，和「织史卷轴」的整卷首屏拉开差别
+        const item = items.value[target]
+        if (item) lightbox.value = item
       } else {
         scrollToBlock(galleryEl.value)
       }
@@ -141,6 +145,9 @@ async function applyFocus() {
 }
 onMounted(applyFocus)
 watch(() => props.focusSpot, applyFocus)
+
+/** 壁上织锦：只看图廊，时间卷收起——三个热区各自的第一屏就不一样了 */
+const galleryOnly = computed(() => props.focusSpot === 'HZ-H3')
 </script>
 
 <template>
@@ -154,6 +161,7 @@ watch(() => props.focusSpot, applyFocus)
 
     <template v-if="items.length">
       <section
+        v-if="!galleryOnly"
         ref="rail"
         class="ex-timeline"
         :class="{ 'is-dragging': railDragging }"
@@ -173,7 +181,7 @@ watch(() => props.focusSpot, applyFocus)
             @click="onNodeClick(index)"
           >
             <i aria-hidden="true" />
-            <b>{{ item.year || pad(index + 1) }}</b>
+            <b>{{ pad(index + 1) }}</b>
             <span>{{ item.title }}</span>
           </button>
         </div>

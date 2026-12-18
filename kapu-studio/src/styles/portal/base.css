@@ -115,10 +115,10 @@
   font-size: 14px;
   background: transparent;
 }
-.portal-root .p-btn-primary { background: var(--p-primary); color: #fff; }
-.portal-root .p-btn-primary:hover { background: color-mix(in srgb, var(--p-primary) 84%, #000); color: #fff; }
+.portal-root .p-btn-primary { background: var(--p-primary); color: #f7ecd8; }
+.portal-root .p-btn-primary:hover { background: color-mix(in srgb, var(--p-primary) 84%, #000); color: #f7ecd8; }
 .p-btn-ghost { border-color: var(--p-border); background: transparent; color: var(--p-text); }
-.portal-root .p-btn-accent { background: var(--p-accent); color: #fff; }
+.portal-root .p-btn-accent { background: var(--p-accent); color: #f7ecd8; }
 .p-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .zone-wrap, .band { max-width: 1280px; margin: 0 auto; padding: 28px 32px 8px; }
@@ -206,7 +206,7 @@
   width: 22px; height: 22px; border-radius: 50%;
   border: 1px solid #fff;
   background: var(--p-primary);
-  color: #fff;
+  color: #f7ecd8;
   transform: translate(-50%, -50%);
   font-size: 11px;
 }
@@ -415,7 +415,7 @@
 
 .portal-root .p-btn-primary {
   background: linear-gradient(135deg, var(--p-primary) 0%, color-mix(in srgb, var(--p-primary) 78%, #000) 100%);
-  color: #fff;
+  color: #f7ecd8;
   box-shadow: 0 12px 24px -14px color-mix(in srgb, var(--p-primary) 80%, transparent);
   transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }

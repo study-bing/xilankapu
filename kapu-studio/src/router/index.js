@@ -5,6 +5,12 @@ import PortalShell from '../layouts/PortalShell.vue'
 const routes = [
   { path: '/', redirect: '/portal' },
   {
+    path: '/restore',
+    name: 'restore',
+    component: () => import('../views/RestoreView.vue'),
+    meta: { title: '一键复原 · 西兰卡普' }
+  },
+  {
     path: '/studio',
     component: AdminShell,
     children: [

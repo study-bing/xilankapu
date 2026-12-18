@@ -4,7 +4,7 @@
  * 展厅之间的切换交给底部 Dock，这里只放工具。
  */
 import { ref } from 'vue'
-import { Gauge, Hammer, Map, MessageCircle, Music, RotateCcw, Settings, Ticket, Volume2, VolumeX } from 'lucide-vue-next'
+import { Gauge, Hammer, Map, MessageCircle, Music, RotateCcw, Ticket, Volume2, VolumeX } from 'lucide-vue-next'
 import { settings } from '../../engine/settings.js'
 import { bgm } from '../../engine/bgmEngine.js'
 import { sound } from '../../engine/soundEngine.js'
@@ -97,7 +97,6 @@ function toggleGuide() {
       <i class="hall-tool-sep" aria-hidden="true" />
       <router-link class="hall-tool" to="/portal/diy"><Hammer :size="15" />定制工坊</router-link>
       <router-link class="hall-tool" to="/portal/rebirth"><RotateCcw :size="15" />重生挑战</router-link>
-      <router-link class="hall-tool" to="/admin"><Settings :size="15" />后台</router-link>
     </div>
   </header>
 </template>

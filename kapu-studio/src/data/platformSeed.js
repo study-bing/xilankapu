@@ -125,7 +125,7 @@ const historyCopy = [
   ['颜色从哪里来', '传统用色讲究对比：深红、靛蓝、明黄、墨绿常常并置。颜色先要服帖，纹样才跳得出来。'],
   ['嫁妆上的纹样', '织锦进入婚嫁，不是装饰清单，而是把祝福织进布上。凤穿牡丹、阳雀、莲钩，各说各的好话。'],
   ['口传的稿', '很多纹样没有先画在纸上。织娘靠口传和手里的纱数，把钩、花、鸟一格格挑出来。'],
-  ['二〇〇六年', '2006 年，土家织锦被列入国家级非物质文化遗产名录。这一年之后，它不再只活在织房，也要在公共场合被准确讲述。', true],
+  ['二〇〇六年', '2006 年，土家族织锦技艺列入第一批国家级非物质文化遗产名录（编号 Ⅷ-18，申报地区为湖南省湘西土家族苗族自治州）。这一年之后，它不再只活在织房，也要在公共场合被准确讲述。', true],
   ['传习与合作社', '传习所、合作社和家庭织房并行。年轻人学的不只是挑花，还有如何给一幅锦写清楚它的名字和来路。'],
   ['从被面到随身物', '整匹被面之外，香囊、小包、挂饰把纹样裁进日常尺寸。裁下来的边角，也不必当作废料。'],
   ['今日的展厅', '展厅把历史、技艺、纹样和可以动手的定制放在一起。看完可以拼、可以问、也可以坐下来缝一片。']
@@ -586,7 +586,7 @@ export function buildSeedDb() {
               label: '非遗光柱',
               panel: 'history',
               image: pathOf('HIS-001'),
-              body: '光柱下是 2006 年的节点。土家织锦列入国家级非物质文化遗产名录之后，它不再只活在织房，也要在公共场合被准确讲述。',
+              body: '光柱下是 2006 年的节点。土家族织锦技艺列入第一批国家级非物质文化遗产名录之后，它不再只活在织房，也要在公共场合被准确讲述。',
               x: 44, y: 8, w: 14, h: 48
             },
             {
@@ -688,7 +688,7 @@ export function buildSeedDb() {
           scene: { image: '/assets/halls/hall-product.png', width: 1280, height: 720 },
           hotspots: [
             { id: 'HZ-D1', label: '锦物展柜', panel: 'products', image: pathOf('PRD-001'), body: '展柜里是已经做好的小件：香囊、杯垫、卡套、拼贴画和玩偶挂饰，每件都能在定制台换成别的纹样。', x: 2, y: 40, w: 50, h: 44 },
-            { id: 'HZ-D2', label: '定制台', panel: 'products', to: '/portal/diy', image: '', body: '', media: pathOf('SPL-001'), x: 54, y: 36, w: 40, h: 44 }
+            { id: 'HZ-D2', label: '定制台', panel: 'products', to: '/portal/diy', image: '', body: '', x: 54, y: 36, w: 40, h: 44 }
           ]
         },
         {
@@ -705,7 +705,7 @@ export function buildSeedDb() {
           hotspots: [
             { id: 'HZ-I1', label: '纹样拼图', panel: 'interactive', image: pathOf('PAT-001'), body: '把打乱的纹样格拼回原位。拼图归位后，可以领取展厅互动券。', x: 6, y: 50, w: 52, h: 38 },
             { id: 'HZ-I2', label: '礼遇兑换', panel: 'interactive', image: named('香囊成品图1'), body: '答对四道织造问题，或完成拼图，就能领一张展厅互动券，到店定制时出示抵扣。', x: 62, y: 26, w: 28, h: 42 },
-            { id: 'HZ-I3', label: '残片重生', panel: 'interactive', to: '/portal/rebirth', image: '', body: '', media: named('小羊成品图1'), x: 2, y: 28, w: 28, h: 24 }
+            { id: 'HZ-I3', label: '残片重生', panel: 'interactive', to: '/portal/rebirth', image: '', body: '', x: 2, y: 28, w: 28, h: 24 }
           ]
         }
       ],
@@ -820,10 +820,10 @@ export function buildSeedDb() {
             },
             {
               id: 'Q-003',
-              question: '土家织锦哪一年列入国家级非物质文化遗产名录？',
+              question: '土家族织锦技艺哪一年列入国家级非物质文化遗产名录？',
               options: ['1998 年', '2006 年', '2014 年'],
               answer: 1,
-              explanation: '2006 年，土家织锦列入国家级非物质文化遗产名录。'
+              explanation: '2006 年，土家族织锦技艺列入第一批国家级非物质文化遗产名录。'
             },
             {
               id: 'Q-004',

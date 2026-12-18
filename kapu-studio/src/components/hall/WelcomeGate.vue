@@ -168,7 +168,8 @@ function enter() {
 function skip() {
   if (leaving.value) return
   leaving.value = true
-  emit('opening')
+  // fast：没有帷幕拉开的过程，展厅立刻露面，入场点亮也就不用等门缝
+  emit('opening', { fast: true })
   sound.playShuttle()
   emit('enter')
 }

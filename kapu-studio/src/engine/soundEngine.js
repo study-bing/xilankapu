@@ -2,9 +2,9 @@
  * 西兰卡普声景引擎（纯 Web Audio 实时合成，零外部音频文件，断网可响）。
  *
  * 双轨：
- *  - 氛围 BGM：直接复用 bgmEngine（五声音阶古筝泛音 + 温暖低频 Pad），这里只做转发，
+ *  - 氛围 BGM：直接复用 bgmEngine（D 羽调式编钟 + 弦垫），这里只做转发，
  *    避免两个引擎各放各的；
- *  - 微交互 SFX：本文件合成，走独立的 sfx 总线直连扬声器，不经过 BGM 那条 1100Hz 低通，
+ *  - 微交互 SFX：本文件合成，走独立的 sfx 总线直连扬声器，不经过 BGM 那条 1500Hz 低通，
  *    所以不会被闷掉。
  *
  * 约定：
@@ -153,6 +153,21 @@ function playStitch() {
   tone(ctx, { freq: 1320, to: 990, type: 'triangle', attack: 0.002, decay: 0.035, peak: 0.03 })
 }
 
+/**
+ * 入场「由暗到亮」：门开之后先是一口低频铺底，泛音一层层往上亮开，
+ * 亮到顶时敲一声磬——和「灯把展厅照开」的画面同步。D 羽调式，与 BGM 同调不打架。
+ */
+function playDawn() {
+  const ctx = ready()
+  if (!ctx) return
+  tone(ctx, { freq: 73.42, attack: 0.3, decay: 2.0, peak: 0.075 })
+  hiss(ctx, { type: 'bandpass', freq: 420, to: 5200, attack: 0.55, decay: 1.35, peak: 0.028, q: 0.7 })
+  ;[146.83, 220.0, 293.66, 440.0, 587.33, 880.0].forEach((freq, i) => {
+    tone(ctx, { freq, at: 0.1 + i * 0.12, attack: 0.14, decay: 2.3, peak: 0.042, partial: 2.76 })
+  })
+  tone(ctx, { freq: 1174.66, at: 0.92, attack: 0.008, decay: 1.7, peak: 0.05, partial: 2.76 })
+}
+
 /** 清越的编钟/古筝琶音：拼图完成、答题通关、作品生成。 */
 function playSuccess() {
   const ctx = ready()
@@ -189,6 +204,7 @@ export const sound = {
   playShuttle,
   playUnbox,
   playStitch,
+  playDawn,
   playSuccess
 }
 
