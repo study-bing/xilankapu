@@ -13,6 +13,7 @@ import AssetImage from '../../components/AssetImage.vue'
 import { sound } from '../../engine/soundEngine.js'
 import { useExhibitionStore } from '../../stores/exhibitionStore.js'
 import { resolveAssetUrl } from '../../utils/assetUrl.js'
+import { toParagraphs } from '../../utils/paragraphs.js'
 
 /** 展厅热区点进来时带上的热区 id：斜织机→织机解构、彩丝经纬→通经断纬/反面挑织、技法灯箱→手工 vs 机织 */
 const props = defineProps({ focusSpot: { type: String, default: '' } })
@@ -39,6 +40,13 @@ const steps = computed(() => topic.value?.steps || [])
 const hotspots = computed(() => craft.value.loom?.hotspots || [])
 const spot = computed(() => hotspots.value[spotIndex.value] || null)
 const compare = computed(() => craft.value.compare || null)
+// 正文按段拆开渲染：后台文案框里的换行就是段落分隔
+const spotParagraphs = computed(() => toParagraphs(spot.value?.body))
+const spotPoints = computed(() => (Array.isArray(spot.value?.points) ? spot.value.points.filter(Boolean) : []))
+const topicParagraphs = computed(() => toParagraphs(topic.value?.intro))
+const handParagraphs = computed(() => toParagraphs(compare.value?.handBody))
+const machineParagraphs = computed(() => toParagraphs(compare.value?.machineBody))
+const introParagraphs = computed(() => toParagraphs(craft.value.intro))
 const hasVideo = computed(() => Boolean(craft.value.video?.enabled && videoUrl.value))
 const threadLabel = computed(() => topics.value.map((item) => item.title).join(' · ') || '通经断纬')
 const stepVisual = computed(() => Math.min(3, stepIndex.value))
@@ -107,7 +115,7 @@ onBeforeUnmount(() => videoEl.value?.pause())
     <header class="ex-head">
       <p class="ex-kicker">{{ section?.plaque || '技艺' }}</p>
       <h1 class="ex-title">{{ section?.title || '织造技艺' }}</h1>
-      <p class="ex-intro">{{ craft.intro }}</p>
+      <p v-for="(line, index) in introParagraphs" :key="index" class="ex-intro">{{ line }}</p>
     </header>
     <div class="ex-rule" />
 
@@ -146,9 +154,24 @@ onBeforeUnmount(() => videoEl.value?.pause())
       </div>
       <div class="ex-blueprint">
         <p class="ex-kicker">点击机上的编号</p>
+        <div v-if="hotspots.length" class="ex-chips">
+          <button
+            v-for="(item, index) in hotspots"
+            :key="item.id"
+            type="button"
+            class="ex-chip"
+            :class="{ 'is-on': index === spotIndex }"
+            @click="pickSpot(index)"
+          >
+            {{ index + 1 }} · {{ item.title }}
+          </button>
+        </div>
         <template v-if="spot">
           <h3>{{ spot.title }}</h3>
-          <p>{{ spot.body }}</p>
+          <p v-for="(line, index) in spotParagraphs" :key="index">{{ line }}</p>
+          <ul v-if="spotPoints.length" class="ex-points">
+            <li v-for="point in spotPoints" :key="point">{{ point }}</li>
+          </ul>
         </template>
         <p v-else>这一台织机还没有标注可点部位。</p>
       </div>
@@ -202,7 +225,7 @@ onBeforeUnmount(() => videoEl.value?.pause())
         </svg>
         <div v-if="topic" class="ex-step-head">
           <h3>{{ topic.title }}</h3>
-          <p>{{ topic.intro }}</p>
+          <p v-for="(line, index) in topicParagraphs" :key="index">{{ line }}</p>
         </div>
         </div>
         <p v-if="!hasVideo" class="ex-note">视频暂未开放，先顺着右侧步骤看挑织如何完成。</p>
@@ -231,7 +254,7 @@ onBeforeUnmount(() => videoEl.value?.pause())
           <b>{{ index + 1 }}</b>
           <span class="ex-step-text">
             <span class="ex-step-title">{{ item.title }}</span>
-            <span class="ex-step-body">{{ item.body }}</span>
+            <span v-for="(line, lineIndex) in toParagraphs(item.body)" :key="lineIndex" class="ex-step-body">{{ line }}</span>
           </span>
         </button>
       </div>
@@ -262,11 +285,11 @@ onBeforeUnmount(() => videoEl.value?.pause())
       <div class="ex-versus">
         <article>
           <h4>{{ compare.handTitle }}</h4>
-          <p>{{ compare.handBody }}</p>
+          <p v-for="(line, index) in handParagraphs" :key="index">{{ line }}</p>
         </article>
         <article>
           <h4>{{ compare.machineTitle }}</h4>
-          <p>{{ compare.machineBody }}</p>
+          <p v-for="(line, index) in machineParagraphs" :key="index">{{ line }}</p>
         </article>
       </div>
     </section>

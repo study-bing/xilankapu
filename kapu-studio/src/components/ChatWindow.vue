@@ -433,13 +433,13 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
 }
 .welcome-name {
   margin: 12px 0 2px;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 .welcome-desc {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 15px;
   color: var(--text-3);
   max-width: 320px;
 }
@@ -458,7 +458,7 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--ui-primary);
   background: var(--primary-soft);
   border-radius: 5px;
@@ -467,7 +467,7 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
 }
 .opening p {
   margin: 0;
-  font-size: 13px;
+  font-size: 16px;
   color: var(--text-2);
   line-height: 1.68;
 }
@@ -478,7 +478,7 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   text-align: left;
 }
 .welcome-suggest-label {
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--text-3);
   margin-bottom: 7px;
 }
@@ -496,7 +496,7 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   border-radius: 9px;
   border: 1px solid var(--border);
   background: var(--ui-surface);
-  font-size: 12.5px;
+  font-size: 15px;
   color: var(--text-2);
   transition: all 0.16s ease;
 }
@@ -540,7 +540,7 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
 .bubble {
   padding: 9px 12px;
   border-radius: 12px;
-  font-size: 13.5px;
+  font-size: 17px;
   line-height: 1.68;
   word-break: break-word;
 }
@@ -564,7 +564,7 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   white-space: pre-wrap;
 }
 .stopped {
-  font-size: 12.5px;
+  font-size: 15px;
   color: var(--text-3);
 }
 .msg-actions {
@@ -579,7 +579,7 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   opacity: 1;
 }
 .msg-time {
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-3);
   margin-right: 4px;
 }
@@ -608,7 +608,7 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   border: 1px solid var(--border);
   background: var(--ui-surface);
   text-align: left;
-  font-size: 12.5px;
+  font-size: 15px;
   color: var(--text-2);
   transition: all 0.15s ease;
 }
@@ -621,7 +621,7 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   flex: 1;
 }
 .suggest-row-score {
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-3);
   font-variant-numeric: tabular-nums;
 }
@@ -629,7 +629,7 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   margin-top: 8px;
 }
 .followups-label {
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-3);
   margin-bottom: 5px;
 }
@@ -639,7 +639,7 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   gap: 5px;
 }
 .followup-chip {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--ui-primary);
   background: var(--primary-soft);
   border: 1px solid var(--chat-soft-border);
@@ -674,12 +674,12 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   flex: 0 0 auto;
 }
 .transfer-title {
-  font-size: 12.5px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--chat-warn-deep);
 }
 .transfer-sub {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--chat-gold);
   margin-top: 1px;
   line-height: 1.5;
@@ -692,7 +692,7 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
-  font-size: 10.5px;
+  font-size: 12px;
   font-family: var(--mono);
   color: var(--chat-meta);
   background: var(--chat-meta-bg);
@@ -745,7 +745,7 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   border: none;
   outline: none;
   resize: none;
-  font-size: 13.5px;
+  font-size: 17px;
   line-height: 1.6;
   max-height: 120px;
   padding: 3px 0;
@@ -786,7 +786,7 @@ defineExpose({ send, stop, focus: () => textarea.value?.focus() })
   justify-content: space-between;
   gap: 8px;
   margin-top: 6px;
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-3);
 }
 .composer-brand {

@@ -94,7 +94,7 @@ function remove(tag) {
   border: 1px solid color-mix(in srgb, var(--a-gold) 30%, transparent);
   background: var(--ui-primary-soft);
   color: var(--ui-primary);
-  font-size: 12px;
+  font-size: 13.5px;
   line-height: 1;
 }
 .tone-danger .tag-item {
@@ -118,7 +118,7 @@ function remove(tag) {
   min-width: 90px;
   border: none;
   outline: none;
-  font-size: 12.5px;
+  font-size: 15px;
   height: 24px;
   background: transparent;
 }

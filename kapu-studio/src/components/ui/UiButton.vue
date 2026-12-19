@@ -50,9 +50,9 @@ defineProps({
   outline: 2px solid var(--a-gold, var(--ui-primary));
   outline-offset: 2px;
 }
-.is-sm { height: 30px; padding: 0 10px; font-size: 12.5px; gap: 4px; }
-.is-md { height: 36px; padding: 0 14px; font-size: 13.5px; }
-.is-lg { height: 42px; padding: 0 20px; font-size: 14.5px; }
+.is-sm { height: 34px; padding: 0 10px; font-size: 15px; gap: 4px; }
+.is-md { height: 40px; padding: 0 14px; font-size: 17px; }
+.is-lg { height: 46px; padding: 0 20px; font-size: 18px; }
 .is-primary {
   background: var(--ui-primary);
   color: var(--ui-on-primary, #fff);

@@ -18,6 +18,7 @@ import { createWeaveTextures, disposeWeaveTextures } from '../../engine/weaveTex
 import { settings } from '../../engine/settings.js'
 import { sound } from '../../engine/soundEngine.js'
 import { resolveAssetUrl } from '../../utils/assetUrl.js'
+import { toParagraphs } from '../../utils/paragraphs.js'
 
 const props = defineProps({
   pattern: { type: Object, required: true },
@@ -33,7 +34,11 @@ const failed = ref(false)
 const fallbackUrl = ref('')
 
 const meaning = computed(() => props.exhibit?.shortCopy || props.pattern.meaning || '')
+const meaningParagraphs = computed(() => toParagraphs(meaning.value))
 const grades = computed(() => props.pattern.allowedGrades || [])
+const sizeText = computed(() =>
+  props.pattern.widthMm && props.pattern.heightMm ? `${props.pattern.widthMm} × ${props.pattern.heightMm} mm` : ''
+)
 
 let renderer = null
 let scene = null
@@ -337,7 +342,13 @@ onBeforeUnmount(() => {
           <dl class="ex-plaque">
             <div v-if="meaning">
               <dt>寓意</dt>
-              <dd class="is-lead">{{ meaning }}</dd>
+              <dd class="is-lead">
+                <p v-for="(line, index) in meaningParagraphs" :key="index">{{ line }}</p>
+              </dd>
+            </div>
+            <div v-if="sizeText">
+              <dt>尺寸</dt>
+              <dd>{{ sizeText }}</dd>
             </div>
             <div v-if="exhibit?.touch">
               <dt>触觉评级</dt>
@@ -350,6 +361,10 @@ onBeforeUnmount(() => {
                   <i v-for="grade in grades" :key="grade" class="ex-grade">{{ grade }}</i>
                 </span>
               </dd>
+            </div>
+            <div v-if="pattern.source">
+              <dt>出处</dt>
+              <dd>{{ pattern.source }}</dd>
             </div>
           </dl>
           <div class="ex-side-foot">

@@ -209,7 +209,7 @@ function confirm() {
   min-height: 170px;
   max-height: 260px;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 13.5px;
   line-height: 1.7;
   background: var(--ui-canvas);
 }
@@ -217,7 +217,7 @@ function confirm() {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--text-2);
   background: var(--ui-surface-2);
   border: 1px solid var(--ui-border);
@@ -228,7 +228,7 @@ function confirm() {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--danger);
   background: var(--danger-soft);
   border-radius: 7px;
@@ -244,7 +244,7 @@ function confirm() {
 .preview table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 13.5px;
 }
 .preview thead th {
   position: sticky;
@@ -255,7 +255,7 @@ function confirm() {
   color: var(--text-3);
   padding: 7px 9px;
   border-bottom: 1px solid var(--border);
-  font-size: 11.5px;
+  font-size: 13px;
   white-space: nowrap;
 }
 .preview td {
@@ -281,11 +281,11 @@ function confirm() {
 }
 .kw {
   color: var(--a-gold-ink);
-  font-size: 11.5px;
+  font-size: 13px;
 }
 .preview-more {
   padding: 6px 10px;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--text-3);
   background: var(--ui-surface-2);
   border-top: 1px solid var(--border);

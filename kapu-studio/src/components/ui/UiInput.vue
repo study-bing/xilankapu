@@ -65,8 +65,8 @@ function onInput(event) {
   border-radius: var(--ui-radius-ctrl, 8px);
   background: var(--ui-surface);
   padding: 0 11px;
-  height: 36px;
-  font-size: 13.5px;
+  height: 40px;
+  font-size: 17px;
   color: var(--ui-text);
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;

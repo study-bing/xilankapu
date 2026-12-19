@@ -290,7 +290,7 @@ defineExpose({ open: openPanel, close: closePanel, ask })
   background: var(--ui-surface);
   border: 1px solid var(--border);
   box-shadow: 0 14px 30px -20px rgba(16, 24, 40, 0.45);
-  font-size: 12.5px;
+  font-size: 16px;
   color: var(--text-2);
   text-align: left;
 }
@@ -308,7 +308,7 @@ defineExpose({ open: openPanel, close: closePanel, ask })
 
 /* 面板 */
 .cw-panel {
-  width: 380px;
+  width: 420px;
   height: min(620px, calc(100vh - 130px));
   display: flex;
   flex-direction: column;
@@ -330,7 +330,7 @@ defineExpose({ open: openPanel, close: closePanel, ask })
   background: linear-gradient(180deg, var(--chat-canvas) 0%, var(--ui-surface) 100%);
 }
 .cw-name {
-  font-size: 13.5px;
+  font-size: 17px;
   font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -342,7 +342,7 @@ defineExpose({ open: openPanel, close: closePanel, ask })
   align-items: center;
   gap: 4px;
   margin-top: 1px;
-  font-size: 10.5px;
+  font-size: 13px;
   color: var(--success-ink);
 }
 .cw-state i {
@@ -412,8 +412,8 @@ defineExpose({ open: openPanel, close: closePanel, ask })
     height: 60px;
   }
   .cw-tip {
-    max-width: 210px;
-    font-size: 12px;
+    max-width: 230px;
+    font-size: 15px;
   }
   .cw-root.is-open .cw-fab {
     display: none;

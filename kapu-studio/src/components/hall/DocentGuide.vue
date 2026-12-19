@@ -196,7 +196,7 @@ onBeforeUnmount(() => {
 }
 .docent-bubble {
   position: relative;
-  width: min(360px, 46vw);
+  width: min(400px, 50vw);
   background: var(--m-glass-strong);
   border: 1px solid var(--m-gold-line);
   border-radius: 18px;
@@ -226,7 +226,7 @@ onBeforeUnmount(() => {
 }
 .docent-step {
   flex: 0 0 auto;
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.08em;
   color: var(--m-gold-light);
   background: var(--m-crimson-soft);
@@ -237,7 +237,7 @@ onBeforeUnmount(() => {
 .docent-head strong {
   flex: 1;
   font-family: var(--m-serif);
-  font-size: 14px;
+  font-size: 17px;
   letter-spacing: 0.06em;
   color: var(--m-ink-1);
   white-space: nowrap;
@@ -246,7 +246,7 @@ onBeforeUnmount(() => {
 }
 .docent-tts {
   flex: 0 0 auto;
-  font-size: 11px;
+  font-size: 13px;
   border: 1px solid var(--m-gold-line);
   color: var(--m-gold-light);
   background: transparent;
@@ -258,7 +258,7 @@ onBeforeUnmount(() => {
   color: var(--m-ink-1);
 }
 .docent-speech {
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.75;
   color: var(--m-ink-2);
   min-height: 56px;
@@ -270,7 +270,7 @@ onBeforeUnmount(() => {
   margin-top: 10px;
 }
 .docent-foot button {
-  font-size: 12px;
+  font-size: 14.5px;
   color: var(--m-gold-light);
   background: rgba(217, 178, 111, 0.1);
   border: 1px solid var(--m-gold-line);
@@ -319,7 +319,7 @@ onBeforeUnmount(() => {
 }
 .docent-name {
   margin-top: 2px;
-  font-size: 11.5px;
+  font-size: 13px;
   letter-spacing: 0.04em;
   color: var(--m-gold-light);
   background: var(--m-glass-strong);

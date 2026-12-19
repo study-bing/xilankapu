@@ -393,7 +393,7 @@ onBeforeUnmount(() => document.removeEventListener('click', closeMenu))
   border-radius: 999px;
   background: var(--a-gold-soft);
   color: var(--a-gold-ink);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -407,7 +407,7 @@ onBeforeUnmount(() => document.removeEventListener('click', closeMenu))
   border-radius: 8px;
   background: var(--a-gold-soft);
   color: var(--a-gold-ink);
-  font-size: 12px;
+  font-size: 13.5px;
   white-space: nowrap;
   transition: border-color 0.16s ease, background 0.16s ease;
 }
@@ -451,7 +451,7 @@ onBeforeUnmount(() => document.removeEventListener('click', closeMenu))
   border-radius: 8px;
   background: var(--ui-surface);
   color: var(--ui-text);
-  font-size: 12.5px;
+  font-size: 15px;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -473,7 +473,7 @@ onBeforeUnmount(() => document.removeEventListener('click', closeMenu))
   padding: 0 9px;
   border-radius: 8px;
   color: var(--ui-text-2);
-  font-size: 12.5px;
+  font-size: 15px;
   transition: background 0.15s ease, color 0.15s ease;
 }
 .workspace-link:hover {

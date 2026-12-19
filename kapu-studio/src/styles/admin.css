@@ -52,7 +52,7 @@
     border: 1px solid color-mix(in srgb, var(--a-side-gold) 55%, transparent);
     color: var(--a-side-text);
     font-family: var(--a-serif, serif);
-    font-size: 15px;
+    font-size: 18px;
     font-weight: 700;
     line-height: 1;
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--a-side-bg) 45%, transparent);
@@ -71,7 +71,7 @@
     color: var(--a-side-text);
   }
   .brand-sub {
-    font-size: 10.5px;
+    font-size: 12px;
     letter-spacing: 0.28em;
     color: var(--a-side-gold);
     opacity: 0.86;
@@ -106,7 +106,7 @@
   .nav-label {
     margin: 10px 10px 6px;
     color: color-mix(in srgb, var(--a-side-muted) 84%, var(--a-side-gold));
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 600;
     letter-spacing: 0.14em;
   }
@@ -119,7 +119,7 @@
     padding: 8px 10px 8px 12px;
     border-radius: 8px;
     color: color-mix(in srgb, var(--a-side-text) 78%, var(--a-side-muted));
-    font-size: 13.5px;
+    font-size: 17px;
     text-decoration: none;
     transition: background 0.16s ease, color 0.16s ease;
   }
@@ -187,7 +187,7 @@
     border-radius: 8px;
     background: transparent;
     color: var(--a-side-muted);
-    font-size: 12.5px;
+    font-size: 15px;
     text-align: left;
     text-decoration: none;
     cursor: pointer;
@@ -236,14 +236,14 @@
     border: 1px solid var(--a-gold-line);
     background: var(--a-gold-soft);
     color: var(--a-gold-ink);
-    font-size: 11.5px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.06em;
   }
   .crumb-sep {
     flex: 0 0 auto;
     color: var(--a-line-strong);
-    font-size: 12px;
+    font-size: 13.5px;
   }
   .admin-crumb h1 {
     margin: 0;
@@ -350,8 +350,8 @@
     align-items: center;
     justify-content: center;
     flex: 0 0 auto;
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
     border-radius: 8px;
     color: var(--ui-text-3);
     transition: background 0.15s ease, color 0.15s ease;
@@ -383,7 +383,7 @@
     gap: 12px;
     flex-wrap: wrap;
     min-height: 28px;
-    font-size: 13.5px;
+    font-size: 17px;
     font-weight: 600;
     color: var(--ui-text);
   }
@@ -393,7 +393,7 @@
   .anchor-head > span:first-child,
   .a-row-head-title {
     margin-right: auto;
-    font-size: 13.5px;
+    font-size: 17px;
     font-weight: 600;
     line-height: 1.4;
     color: var(--ui-text);
@@ -437,17 +437,17 @@
   .a-card.is-inner > h4,
   .a-card.is-form > h3 {
     margin: 0;
-    font-size: 14.5px;
+    font-size: 18px;
     font-weight: 600;
     color: var(--ui-text);
   }
-  .a-card.is-inner > h4 { font-size: 13.5px; }
+  .a-card.is-inner > h4 { font-size: 17px; }
   .a-subhead {
     display: flex;
     align-items: center;
     gap: 8px;
     margin: 4px 0 -4px;
-    font-size: 12px;
+    font-size: 13.5px;
     font-weight: 600;
     letter-spacing: 0.08em;
     color: var(--a-gold-ink);
@@ -461,7 +461,7 @@
 
   /* ---------------- 表格 ---------------- */
   .a-card.is-table { overflow-x: auto; }
-  .a-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .a-table { width: 100%; border-collapse: collapse; font-size: 16px; }
   .a-table th,
   .a-table td {
     padding: 10px 14px;
@@ -475,7 +475,7 @@
     background: color-mix(in srgb, var(--a-gold-soft) 48%, var(--ui-surface-2));
     border-bottom: 1px solid var(--ui-border-strong);
     white-space: nowrap;
-    font-size: 12.5px;
+    font-size: 15px;
     letter-spacing: 0.02em;
   }
   .a-table tbody tr { transition: background 0.15s ease; }
@@ -490,7 +490,7 @@
     padding: 44px 16px;
     text-align: center;
     color: var(--a-muted);
-    font-size: 13px;
+    font-size: 16px;
   }
   .num { font-variant-numeric: tabular-nums; }
 
@@ -518,13 +518,13 @@
     box-shadow: var(--shadow-sm);
   }
   .stat b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
-  .stat span { color: var(--a-muted); font-size: 12px; }
+  .stat span { color: var(--a-muted); font-size: 13.5px; }
 
   /* ---------------- 表单 ---------------- */
   .field { display: grid; gap: 6px; }
   .field > label,
-  .field > span:first-child { font-size: 12.5px; font-weight: 600; color: var(--ui-text-2); }
-  .checkline { font-size: 12px; color: var(--a-muted); }
+  .field > span:first-child { font-size: 15px; font-weight: 600; color: var(--ui-text-2); }
+  .checkline { font-size: 13.5px; color: var(--a-muted); }
   .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
   .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 16px; }
   .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 16px; }
@@ -545,7 +545,7 @@
     border: 1px solid var(--a-gold-line);
     border-radius: 10px;
     padding: 10px 12px;
-    font-size: 12.5px;
+    font-size: 15px;
   }
 
   /* ---------------- 分段导航 ---------------- */
@@ -563,13 +563,13 @@
   }
   .a-seg button {
     flex: 0 0 auto;
-    height: 30px;
+    height: 34px;
     padding: 0 12px;
     border: 0;
     border-radius: 7px;
     background: transparent;
     color: var(--ui-text-2);
-    font-size: 12.5px;
+    font-size: 15px;
     font-weight: 500;
     cursor: pointer;
     transition: background 0.15s ease, color 0.15s ease;
@@ -585,14 +585,14 @@
     margin-bottom: 0;
   }
   .a-seg.is-compact button {
-    height: 26px;
+    height: 32px;
     padding: 0 10px;
-    font-size: 12px;
+    font-size: 13.5px;
   }
 
   /* ---------------- 抽屉 ---------------- */
   .a-drawer-form { display: flex; flex-direction: column; gap: 16px; }
-  .a-drawer-foot-hint { margin-right: auto; font-size: 12px; color: var(--a-muted); }
+  .a-drawer-foot-hint { margin-right: auto; font-size: 13.5px; color: var(--a-muted); }
 
   /* ---------------- 画布 / 热区 ---------------- */
   .region-stage {
@@ -696,7 +696,7 @@
   }
   .asset-grid .asset-name {
     padding: 0 2px 1px;
-    font-size: 11px;
+    font-size: 12.5px;
     line-height: 1.35;
     color: var(--ui-text-3);
     overflow: hidden;

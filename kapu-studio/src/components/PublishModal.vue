@@ -217,19 +217,19 @@ function openPortal() {
   gap: 2px;
 }
 .summary-num {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
 .summary-unit {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 400;
   color: var(--text-3);
   margin-left: 1px;
 }
 .summary-label {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--text-3);
 }
 .channel {
@@ -265,7 +265,7 @@ function openPortal() {
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--text-2);
   background: var(--success-soft);
   border-radius: 8px;
@@ -292,12 +292,12 @@ function openPortal() {
 }
 .done-title {
   margin: 0;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
 }
 .done-sub {
   margin: 4px 0 16px;
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--text-3);
 }
 .link-box {
@@ -314,7 +314,7 @@ function openPortal() {
 .link-text {
   flex: 1;
   min-width: 0;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--text-2);
   font-family: var(--mono);
   overflow: hidden;

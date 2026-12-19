@@ -21,10 +21,10 @@ defineProps({
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 21px;
+  height: 24px;
   padding: 0 7px;
   border-radius: 6px;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
 }

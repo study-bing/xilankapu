@@ -1,6 +1,7 @@
 import { deepClone } from './storageAdapter.js'
 import { repriceProduct } from './costEngine.js'
 import { buildSeedDb } from '../data/platformSeed.js'
+import { LEGACY_COPY } from '../data/legacyCopy.js'
 
 const KEY = 'xilan_platform_db'
 const TMP = 'xilan_platform_db_tmp'
@@ -168,7 +169,8 @@ export function findReferences(db, kind, id) {
   }
   if (kind === 'sku') {
     if ((exhibition.productDisplay?.skuIds || []).includes(id)) hits.push('展厅产品')
-    if ((exhibition.base?.featuredSkuIds || []).includes(id)) hits.push('首页精选')
+    // 旧版首页精选（base.featuredSkuIds）前台已不渲染，后台也收进了「旧版首页配置」折叠块，
+    // 这里不再把它算作引用：否则商品会提示「仍被引用」，学生却找不到地方解除。
     for (const work of exhibition.productDisplay?.works || []) {
       if (work.skuId === id) hits.push(`成品作品 ${work.title}`)
     }
@@ -406,6 +408,90 @@ function upgradeRebirth(db) {
   return true
 }
 
+/**
+ * v1：把仍是旧默认文案的字段换成扩写后的新文案（历史、技艺、纹样寓意、商品与作品说明）。
+ * 只替换「与旧默认文案一字不差」的字段：后台改过哪怕一个字的，一律不动。
+ * 织机热点新增的「要点」points 是新字段，只在缺失时补齐，后台清空过（空数组）就不再补。
+ * 不做这一步的话，只改种子数据对已经打开过页面的机器不生效，前台还是那几句短文案。
+ */
+function syncCopy(node, oldNode, newNode) {
+  if (!node || oldNode === null || oldNode === undefined || newNode === null || newNode === undefined) return false
+  let changed = false
+  if (Array.isArray(oldNode)) {
+    if (!Array.isArray(node)) return false
+    oldNode.forEach((oldItem, index) => {
+      if (typeof oldItem === 'string') {
+        const fresh = newNode[index]
+        if (typeof fresh === 'string' && node[index] === oldItem && fresh !== oldItem) {
+          node[index] = fresh
+          changed = true
+        }
+        return
+      }
+      const byId = oldItem && oldItem.id
+      const target = byId ? node.find((row) => row && row.id === byId) : node[index]
+      const fresh = byId ? (newNode || []).find((row) => row && row.id === byId) : newNode[index]
+      if (target && fresh) changed = syncCopy(target, oldItem, fresh) || changed
+    })
+    return changed
+  }
+  if (typeof oldNode !== 'object') return false
+  for (const [key, oldValue] of Object.entries(oldNode)) {
+    const fresh = newNode[key]
+    if (oldValue && typeof oldValue === 'object') {
+      changed = syncCopy(node[key], oldValue, fresh) || changed
+    } else if (typeof oldValue === 'string' && typeof fresh === 'string' && node[key] === oldValue && fresh !== oldValue) {
+      node[key] = fresh
+      changed = true
+    }
+  }
+  return changed
+}
+
+function upgradeCopy(db) {
+  if ((db.meta?.copyVersion || 0) >= 1) return false
+  const seed = buildSeedDb()
+  const legacy = LEGACY_COPY
+  const exhibition = db.exhibition || {}
+  const product = db.product || {}
+  const seedExhibition = seed.exhibition || {}
+  const seedProduct = seed.product || {}
+  let changed = false
+  changed = syncCopy(exhibition.craft, legacy.craft, seedExhibition.craft) || changed
+  changed = syncCopy(exhibition.sections, legacy.sections, seedExhibition.sections) || changed
+  changed = syncCopy(exhibition.historyItems, legacy.history, seedExhibition.historyItems) || changed
+  changed = syncCopy(product.patterns, legacy.patterns, seedProduct.patterns) || changed
+  changed = syncCopy(product.skus, legacy.skus, seedProduct.skus) || changed
+  changed = syncCopy(exhibition.productDisplay?.works, legacy.works, seedExhibition.productDisplay?.works) || changed
+
+  // 纹样「展出短文案」的默认值与纹样寓意同源，按纹样 id 对齐后再比
+  const oldMeaning = new Map(legacy.patterns.map((item) => [item.id, item.meaning]))
+  const newMeaning = new Map((seedProduct.patterns || []).map((item) => [item.id, item.meaning]))
+  for (const item of exhibition.patternDisplay?.items || []) {
+    if (!item.shortCopy || item.shortCopy !== oldMeaning.get(item.patternId)) continue
+    const fresh = newMeaning.get(item.patternId)
+    if (fresh && fresh !== item.shortCopy) {
+      item.shortCopy = fresh
+      changed = true
+    }
+  }
+
+  // 织机热点「要点」：新字段，缺失才补
+  const seedSpots = new Map((seedExhibition.craft?.loom?.hotspots || []).map((item) => [item.id, item]))
+  for (const spot of exhibition.craft?.loom?.hotspots || []) {
+    if (spot.points !== undefined) continue
+    const fresh = seedSpots.get(spot.id)?.points
+    if (fresh?.length) {
+      spot.points = [...fresh]
+      changed = true
+    }
+  }
+
+  db.meta = db.meta || {}
+  db.meta.copyVersion = 1
+  return true
+}
+
 export function ensureDb() {
   if (memory) return memory
   const box = storage()
@@ -414,7 +500,16 @@ export function ensureDb() {
       const parsed = parse(box.getItem(KEY))
       if (parsed) {
         memory = parsed
-        if (upgradeSpatial(memory) | upgradeProduct(memory) | upgradeRebirth(memory) | upgradeOptionalAccessory(memory) | upgradeHotspotContent(memory) | upgradeHotspotImages(memory) | upgradeHotspotMedia(memory)) {
+        if (
+          upgradeSpatial(memory) |
+          upgradeProduct(memory) |
+          upgradeRebirth(memory) |
+          upgradeOptionalAccessory(memory) |
+          upgradeHotspotContent(memory) |
+          upgradeHotspotImages(memory) |
+          upgradeHotspotMedia(memory) |
+          upgradeCopy(memory)
+        ) {
           try {
             commit(memory)
           } catch (error) {
@@ -436,6 +531,7 @@ export function ensureDb() {
           upgradeHotspotContent(memory)
           upgradeHotspotImages(memory)
           upgradeHotspotMedia(memory)
+          upgradeCopy(memory)
           commit(memory)
           return memory
         }

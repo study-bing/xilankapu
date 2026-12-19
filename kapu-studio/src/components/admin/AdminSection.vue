@@ -37,8 +37,8 @@ defineProps({
   border-bottom: 1px solid var(--ui-border);
 }
 .admin-section-head .txt { display: grid; gap: 3px; min-width: 0; }
-.admin-section-head h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--ui-text); letter-spacing: 0.01em; }
-.admin-section-head p { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ui-text-3); }
+.admin-section-head h3 { margin: 0; font-size: 17px; font-weight: 600; color: var(--ui-text); letter-spacing: 0.01em; }
+.admin-section-head p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ui-text-3); }
 .admin-section-head .ops { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 .admin-section-body { display: grid; gap: 16px; padding: 18px 24px 22px; }
 @media (max-width: 720px) {

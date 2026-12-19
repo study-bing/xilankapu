@@ -45,6 +45,10 @@ function load() {
       spot.image = spot.image || ''
     }
   }
+  // 织机热点的「要点」是数组：老数据没有这个字段时补成空数组，避免编辑框读到 undefined
+  for (const spot of next.craft?.loom?.hotspots || []) {
+    spot.points = Array.isArray(spot.points) ? spot.points : []
+  }
   form.value = next
 }
 
@@ -86,8 +90,17 @@ function addHotspot(event) {
     x: ((event.clientX - rect.left) / rect.width) * 100,
     y: ((event.clientY - rect.top) / rect.height) * 100,
     title: '部位',
-    body: ''
+    body: '',
+    points: []
   })
+}
+
+/** 要点：后台每行写一条，存成数组；清空则前台不显示这一栏 */
+function toPoints(text) {
+  return String(text || '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
 }
 
 function save() {
@@ -162,7 +175,7 @@ function reset() {
           <UiField :label="topic.title"><UiInput kind="textarea" v-model="topic.intro" /></UiField>
           <div v-for="(step, index) in topic.steps" :key="index" class="grid-2">
             <UiField :label="`步骤 ${index + 1} 标题`"><UiInput v-model="step.title" /></UiField>
-            <UiField label="步骤说明"><UiInput v-model="step.body" /></UiField>
+            <UiField label="步骤说明" hint="空行分段"><UiInput kind="textarea" v-model="step.body" /></UiField>
           </div>
           <div>
             <UiButton size="sm" @click="topic.steps.push({ title: '新步骤', body: '' })">添加步骤</UiButton>
@@ -190,10 +203,15 @@ function reset() {
               <Trash2 :size="14" aria-hidden="true" />
             </button>
           </div>
-          <div class="grid-2">
-            <UiField label="部位名称"><UiInput v-model="spot.title" /></UiField>
-            <UiField label="说明"><UiInput v-model="spot.body" /></UiField>
-          </div>
+          <UiField label="部位名称"><UiInput v-model="spot.title" /></UiField>
+          <UiField label="说明" hint="空行分段，前台按段落显示"><UiInput kind="textarea" v-model="spot.body" /></UiField>
+          <UiField label="要点" hint="每行一条，显示在正文下方；留空则不显示这一栏">
+            <UiInput
+              kind="textarea"
+              :model-value="spot.points.join('\n')"
+              @update:model-value="spot.points = toPoints($event)"
+            />
+          </UiField>
         </div>
       </AdminSection>
 
@@ -259,7 +277,7 @@ function reset() {
                 </UiInput>
               </UiField>
             </div>
-            <UiField label="直达路径" hint="留空则打开上面选择的面板"><UiInput v-model="spot.to" placeholder="/hall/..." /></UiField>
+            <UiField label="直达路径" hint="留空则打开上面选择的面板；填了则直接跳到该页面，必须写完整路径，例如 /portal/diy、/portal/rebirth（只写 /hall/xxx 会被送回展厅首页）"><UiInput v-model="spot.to" placeholder="/portal/diy" /></UiField>
             <AssetUploader v-model="spot.image" label="配图" />
             <UiField
               label="正文"
@@ -301,8 +319,8 @@ function reset() {
     0 2px 8px color-mix(in srgb, var(--a-side-bg) 45%, transparent);
   cursor: pointer;
 }
-.tip { margin: 0; font-size: 12px; color: var(--ui-text-3); }
-.section-title { font-size: 13.5px; color: var(--ui-text); }
+.tip { margin: 0; font-size: 13.5px; color: var(--ui-text-3); }
+.section-title { font-size: 17px; color: var(--ui-text); }
 .spot-card { background: var(--ui-surface); }
 .compare-grid { align-items: start; }
 </style>

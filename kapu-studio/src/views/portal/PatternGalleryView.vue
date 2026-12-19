@@ -18,6 +18,7 @@ import { findAsset } from '../../data/assetCatalog.js'
 import { sound } from '../../engine/soundEngine.js'
 import { useExhibitionStore } from '../../stores/exhibitionStore.js'
 import { useProductStore } from '../../stores/productStore.js'
+import { toParagraphs } from '../../utils/paragraphs.js'
 
 /** 展厅热区点进来时带上的热区 id：HZ-P1 寓意长卷、HZ-P2 原纹样、HZ-P3 拼接纹样 */
 const props = defineProps({ focusSpot: { type: String, default: '' } })
@@ -29,6 +30,7 @@ const products = useProductStore()
 const display = computed(() => exhibition.publicExhibition.patternDisplay || {})
 const section = computed(() => (exhibition.publicExhibition.sections || []).find((item) => item.id === 'patterns'))
 const notes = computed(() => exhibition.publicExhibition.mediaNotes || {})
+const introParagraphs = computed(() => toParagraphs(section.value?.intro))
 
 const q = ref('')
 const grade = ref('')
@@ -133,7 +135,7 @@ watch(() => props.focusSpot, applyFocus)
     <header class="ex-head">
       <p class="ex-kicker">{{ section?.plaque || '纹样' }}</p>
       <h1 class="ex-title">{{ section?.title || '纹样寓意' }}</h1>
-      <p class="ex-intro">{{ section?.intro }}</p>
+      <p v-for="(line, index) in introParagraphs" :key="index" class="ex-intro">{{ line }}</p>
     </header>
     <div class="ex-rule" />
 
@@ -249,7 +251,14 @@ watch(() => props.focusSpot, applyFocus)
       @customize="customize"
     />
 
-    <ZoomLightbox v-if="lightbox" :src="lightbox.path" :alt="lightbox.name" @close="lightbox = null">
+    <!-- 寓意长卷的图自带标题与解读，点开只做纯图鉴赏，不带右侧铭牌 -->
+    <ZoomLightbox
+      v-if="lightbox"
+      :src="lightbox.path"
+      :alt="lightbox.name"
+      :side="lightbox.group !== 'meanings'"
+      @close="lightbox = null"
+    >
       <p class="ex-kicker">{{ lightbox.group === 'meanings' ? '纹样寓意' : '拼接纹样' }}</p>
       <h2>{{ lightbox.name }}</h2>
       <dl class="ex-plaque">

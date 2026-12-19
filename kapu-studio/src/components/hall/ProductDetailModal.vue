@@ -8,6 +8,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ChevronLeft, ChevronRight, Hammer, ShoppingBag, X } from 'lucide-vue-next'
 import MuseumFrame from './MuseumFrame.vue'
 import { sound } from '../../engine/soundEngine.js'
+import { toParagraphs } from '../../utils/paragraphs.js'
 
 const props = defineProps({
   kicker: { type: String, default: '' },
@@ -26,6 +27,7 @@ const emit = defineEmits(['close', 'diy', 'buy'])
 const target = typeof document !== 'undefined' ? document.querySelector('.portal-root') : null
 const index = ref(0)
 const current = computed(() => props.images[index.value] || null)
+const descriptionParagraphs = computed(() => toParagraphs(props.description))
 watch(
   () => props.images,
   () => {
@@ -99,7 +101,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true))
           <dl class="ex-plaque">
             <div v-if="description">
               <dt>说明</dt>
-              <dd class="is-lead">{{ description }}</dd>
+              <dd class="is-lead">
+                <p v-for="(line, index) in descriptionParagraphs" :key="index">{{ line }}</p>
+              </dd>
             </div>
             <div v-if="grades.length">
               <dt>可选等级</dt>

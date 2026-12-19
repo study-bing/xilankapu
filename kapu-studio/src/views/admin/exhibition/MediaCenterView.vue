@@ -158,7 +158,7 @@ async function remove(row) {
     <UiModal
       :model-value="!!editing"
       title="素材信息"
-      subtitle="分类与授权备注会显示在资料库中"
+      subtitle="分类与授权备注会作为角标显示在前台图片上；名称只用于后台检索"
       width="520"
       @update:model-value="(v) => !v && close()"
     >
@@ -177,6 +177,6 @@ async function remove(row) {
 </template>
 
 <style scoped>
-.video-tag { font-size: 12px; color: var(--ui-text-3); }
+.video-tag { font-size: 13.5px; color: var(--ui-text-3); }
 .modal-form { display: grid; gap: 14px; padding: 6px 0 4px; }
 </style>

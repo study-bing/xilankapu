@@ -360,7 +360,7 @@ function remove(row) {
   touch-action: none;
 }
 .pagerow .tip { margin: 0; }
-.tip { margin: -6px 0 0; font-size: 12px; color: var(--ui-text-3); }
+.tip { margin: -6px 0 0; font-size: 13.5px; color: var(--ui-text-3); }
 .anchor-row { gap: 10px; }
 .preview-head {
   display: flex;

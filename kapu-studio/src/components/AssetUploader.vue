@@ -180,7 +180,7 @@ function preview() {
 
 <style scoped>
 .asset-uploader { display: grid; gap: 8px; }
-.asset-label { font-size: 12.5px; font-weight: 600; color: var(--ui-text-2); }
+.asset-label { font-size: 15px; font-weight: 600; color: var(--ui-text-2); }
 .asset-main { display: flex; align-items: center; gap: 12px; }
 .asset-box {
   flex: 0 0 auto;
@@ -209,7 +209,7 @@ function preview() {
 .asset-box :deep(img) { width: 100%; height: 100%; display: block; }
 .asset-box.fit-contain :deep(img) { object-fit: contain; }
 .asset-box.fit-cover :deep(img) { object-fit: cover; }
-.ph-text { font-size: 11.5px; color: var(--ui-text-3); }
+.ph-text { font-size: 13px; color: var(--ui-text-3); }
 .asset-info { display: grid; gap: 6px; min-width: 0; }
 .ops { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .asset-bg-switch {
@@ -226,7 +226,7 @@ function preview() {
   padding: 0 8px;
   border-radius: 999px;
   color: var(--ui-text-3);
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1;
   transition: background 0.14s ease, color 0.14s ease;
 }
@@ -239,7 +239,7 @@ function preview() {
 }
 .path {
   margin: 0;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--ui-text-3);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -266,13 +266,13 @@ function preview() {
   color: var(--ui-text-3);
 }
 .lib-close:hover { background: var(--ui-surface); color: var(--ui-text); }
-.lib-empty { grid-column: 1 / -1; margin: 0; padding: 12px 0; text-align: center; font-size: 12px; color: var(--ui-text-3); }
+.lib-empty { grid-column: 1 / -1; margin: 0; padding: 12px 0; text-align: center; font-size: 13.5px; color: var(--ui-text-3); }
 .asset-video {
   height: 68px;
   display: grid;
   place-items: center;
   border-radius: 6px;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--ui-text-3);
 }
 .preview-tools {
@@ -283,7 +283,7 @@ function preview() {
   flex-wrap: wrap;
   margin-bottom: 10px;
 }
-.preview-tip { font-size: 11.5px; color: var(--ui-text-3); }
+.preview-tip { font-size: 13px; color: var(--ui-text-3); }
 .preview-stage,
 .asset-box,
 .asset-grid {

@@ -11,6 +11,7 @@ import ZoomLightbox from '../../components/hall/ZoomLightbox.vue'
 import { useTiltTrack } from '../../components/hall/useTiltTrack.js'
 import { sound } from '../../engine/soundEngine.js'
 import { useExhibitionStore } from '../../stores/exhibitionStore.js'
+import { toParagraphs } from '../../utils/paragraphs.js'
 
 /** 展厅热区点进来时带上的热区 id：织史卷轴→时间卷、非遗光柱→二〇〇六里程碑、壁上织锦→历史图廊 */
 const props = defineProps({ focusSpot: { type: String, default: '' } })
@@ -24,6 +25,9 @@ const items = computed(() =>
     .sort((a, b) => a.sort - b.sort)
 )
 const notes = computed(() => exhibition.publicExhibition.mediaNotes || {})
+const introParagraphs = computed(() => toParagraphs(section.value?.intro))
+const activeParagraphs = computed(() => toParagraphs(active.value?.body))
+const lightboxParagraphs = computed(() => toParagraphs(lightbox.value?.body))
 
 function noteOf(ref) {
   const note = notes.value[ref]
@@ -157,7 +161,7 @@ const galleryOnly = computed(() => props.focusSpot === 'HZ-H3')
     <header class="ex-head">
       <p class="ex-kicker">{{ section?.plaque || '历史' }}</p>
       <h1 class="ex-title">{{ section?.title || '历史文化' }}</h1>
-      <p class="ex-intro">{{ section?.intro }}</p>
+      <p v-for="(line, index) in introParagraphs" :key="index" class="ex-intro">{{ line }}</p>
     </header>
     <div class="ex-rule" />
 
@@ -219,7 +223,7 @@ const galleryOnly = computed(() => props.focusSpot === 'HZ-H3')
 
       <div v-if="active" class="ex-gallery-cap">
         <h3>{{ active.title }}</h3>
-        <p>{{ active.body }}</p>
+        <p v-for="(line, index) in activeParagraphs" :key="index">{{ line }}</p>
       </div>
       <p class="ex-note">点任一画面进入暗室鉴赏，可滚轮放大细看经纬。</p>
     </template>
@@ -239,7 +243,9 @@ const galleryOnly = computed(() => props.focusSpot === 'HZ-H3')
         </div>
         <div>
           <dt>说明</dt>
-          <dd class="is-lead">{{ lightbox.body }}</dd>
+          <dd class="is-lead">
+            <p v-for="(line, index) in lightboxParagraphs" :key="index">{{ line }}</p>
+          </dd>
         </div>
         <div v-if="lightbox.source">
           <dt>出处</dt>

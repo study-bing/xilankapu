@@ -66,7 +66,7 @@ function save() {
 <template>
   <div v-if="form" class="a-form-page">
     <div class="a-stack">
-      <AdminSection title="寓意长卷" description="首页长卷的寓意顺序，上下移动即调整">
+      <AdminSection title="寓意长卷" description="叁厅展项面板顶部「寓意长卷」的图片顺序，上下移动即调整">
         <div v-for="(id, index) in form.meaningIds" :key="id" class="order-row">
           <span class="order-index num">{{ index + 1 }}</span>
           <span class="order-name">{{ assetCatalog.meanings.find((item) => item.id === id)?.name || id }}</span>
@@ -81,13 +81,13 @@ function save() {
         </div>
       </AdminSection>
 
-      <AdminSection title="展陈纹样" description="控制每款纹样的展出与首页精选（精选 3–5 款）">
+      <AdminSection title="展陈纹样" description="控制每款纹样在叁厅「原始纹样」区块是否展出，以及哪几款置顶放大（精选 3–5 款）">
         <div v-for="item in form.items" :key="item.patternId" class="a-card is-inner">
           <div class="item-head">
             <strong>{{ patternName(item.patternId) }}</strong>
             <UiSwitch v-model="item.enabled" label="展出" />
             <UiSwitch
-              label="首页精选"
+              label="置顶精选"
               :model-value="form.featuredIds.includes(item.patternId)"
               @update:model-value="(v) => toggleFeature(item.patternId, v)"
             />
@@ -101,7 +101,7 @@ function save() {
         </div>
       </AdminSection>
 
-      <AdminSection title="拼接纹样顺序" description="互动拼图可选纹样的先后顺序">
+      <AdminSection title="拼接纹样顺序" description="叁厅「拼接灵感墙」里纹样的先后顺序；互动拼图用的纹样在「互动与礼遇券」里选">
         <div v-for="(id, index) in form.splicingIds" :key="id" class="order-row">
           <span class="order-index num">{{ index + 1 }}</span>
           <span class="order-name">{{ patternName(id) }}</span>
@@ -134,7 +134,7 @@ function save() {
   border-radius: 10px;
   background: var(--ui-surface-2);
 }
-.order-index { font-size: 12px; color: var(--ui-text-3); text-align: center; }
-.order-name { font-size: 13px; color: var(--ui-text); }
+.order-index { font-size: 13.5px; color: var(--ui-text-3); text-align: center; }
+.order-name { font-size: 16px; color: var(--ui-text); }
 .order-ops { display: inline-flex; gap: 4px; }
 </style>

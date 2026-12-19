@@ -14,24 +14,63 @@ import { resolveAssetUrl } from '../../utils/assetUrl.js'
 const props = defineProps({
   /** 素材引用（asset://… 或站内路径）或已解析的地址 */
   src: { type: String, default: '' },
-  alt: { type: String, default: '' }
+  alt: { type: String, default: '' },
+  /** 是否显示右侧铭牌；图自带全部信息、铭牌没几行字时关掉，只留纯图鉴赏 */
+  side: { type: Boolean, default: true }
 })
 const emit = defineEmits(['close'])
 
 const target = typeof document !== 'undefined' ? document.querySelector('.portal-root') : null
 const url = ref('')
-watch(
-  () => props.src,
-  async (src) => {
-    url.value = src ? await resolveAssetUrl(src) : ''
-  },
-  { immediate: true }
-)
 const scale = ref(1)
 const offset = ref({ x: 0, y: 0 })
 const dragging = ref(false)
 const stage = ref(null)
 let start = null
+
+/**
+ * 画幅自适应：灯箱舞台原先固定铺满 1500×900，竖图（寓意长图）两边会留大片黑。
+ * 这里按图片真实宽高比把面板收窄/收矮到刚好贴住图，右侧铭牌仍固定 320px。
+ * 窄屏（≤1100px）走 CSS 的上下堆叠布局，不做内联尺寸。
+ */
+const SIDE_WIDTH = 320
+const natural = ref(null)
+const panelStyle = ref(null)
+
+function fitPanel() {
+  const size = natural.value
+  if (!size?.w || !size?.h || window.innerWidth <= 1100) {
+    panelStyle.value = null
+    return
+  }
+  const sideWidth = props.side ? SIDE_WIDTH : 0
+  const maxW = Math.min(1500, window.innerWidth * 0.94) - sideWidth
+  const maxH = Math.min(900, window.innerHeight * 0.9)
+  const ratio = size.w / size.h
+  let height = maxH
+  let width = height * ratio
+  if (width > maxW) {
+    width = maxW
+    height = width / ratio
+  }
+  panelStyle.value = { width: `${Math.round(width) + sideWidth}px`, height: `${Math.round(height)}px` }
+}
+function onImageLoad(event) {
+  const el = event.target
+  natural.value = { w: el.naturalWidth, h: el.naturalHeight }
+  fitPanel()
+}
+// 换图时把缩放/平移和画幅一起归零；放在 refs 之后，避免 immediate 立即执行时取到未初始化的引用
+watch(
+  () => props.src,
+  async (src) => {
+    url.value = src ? await resolveAssetUrl(src) : ''
+    natural.value = null
+    panelStyle.value = null
+    reset()
+  },
+  { immediate: true }
+)
 
 function clampScale(value) {
   return Math.min(5, Math.max(1, value))
@@ -90,18 +129,26 @@ function onKey(event) {
 onMounted(() => {
   window.addEventListener('keydown', onKey, true)
   window.addEventListener('pointerup', onUp)
+  window.addEventListener('resize', fitPanel)
   sound.playOpen()
 })
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKey, true)
   window.removeEventListener('pointerup', onUp)
+  window.removeEventListener('resize', fitPanel)
 })
 </script>
 
 <template>
   <Teleport to=".portal-root" :disabled="!target">
     <div class="ex-mask" data-museum="1" @click.self="close">
-      <MuseumFrame as="section" class="ex-panel ex-lightbox" :inner="false">
+      <MuseumFrame
+        as="section"
+        class="ex-panel ex-lightbox"
+        :class="{ 'is-bare': !side }"
+        :inner="false"
+        :style="panelStyle"
+      >
         <button class="ex-icon-btn ex-close" type="button" aria-label="关闭" @click="close">
           <X :size="18" />
         </button>
@@ -119,6 +166,7 @@ onBeforeUnmount(() => {
             :alt="alt"
             draggable="false"
             :style="{ '--s': scale, '--tx': `${offset.x}px`, '--ty': `${offset.y}px` }"
+            @load="onImageLoad"
           />
           <div class="ex-lightbox-tools" @pointerdown.stop @dblclick.stop>
             <button class="ex-icon-btn" type="button" aria-label="放大" @click="zoomBy(1.25)">
@@ -133,7 +181,7 @@ onBeforeUnmount(() => {
           </div>
           <span class="ex-lightbox-zoom">{{ Math.round(scale * 100) }}%</span>
         </div>
-        <aside class="ex-side">
+        <aside v-if="side" class="ex-side">
           <slot />
         </aside>
       </MuseumFrame>

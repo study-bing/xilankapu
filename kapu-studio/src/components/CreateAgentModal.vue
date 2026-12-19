@@ -305,7 +305,7 @@ function submit() {
 .counter {
   margin-left: auto;
   font-weight: 400;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--text-3);
 }
 .upload-btn {
@@ -318,7 +318,7 @@ function submit() {
   height: 24px;
   border-radius: 6px;
   border: 1px solid var(--border);
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--text-3);
   background: var(--ui-surface);
 }
@@ -340,7 +340,7 @@ function submit() {
 .emoji-cell {
   aspect-ratio: 1;
   border-radius: 6px;
-  font-size: 15px;
+  font-size: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -387,7 +387,7 @@ function submit() {
   border-radius: 7px;
   border: 1px solid var(--border);
   background: var(--ui-surface);
-  font-size: 12.5px;
+  font-size: 15px;
   color: var(--text-2);
   transition: all 0.15s ease;
 }
@@ -432,18 +432,18 @@ function submit() {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  font-size: 18px;
   flex: 0 0 auto;
 }
 .template-name {
   display: block;
-  font-size: 12.5px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--text);
 }
 .template-desc {
   display: block;
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-3);
   line-height: 1.5;
 }
@@ -461,7 +461,7 @@ function submit() {
   justify-content: center;
 }
 .error-text {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--danger);
 }
 </style>

@@ -662,7 +662,7 @@ function backToList() {
   border-radius: 8px;
   background: var(--studio-top-surface);
   color: var(--studio-top-text);
-  font-size: 12.5px;
+  font-size: 15px;
   font-weight: 500;
   white-space: nowrap;
   transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
@@ -686,7 +686,7 @@ function backToList() {
   border-radius: 7px;
   background: transparent;
   color: var(--studio-top-text);
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   letter-spacing: -0.01em;
   outline: none;
@@ -711,14 +711,14 @@ function backToList() {
   border-radius: 6px;
   background: var(--studio-top-gold-soft);
   color: var(--studio-top-gold);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }
 .topbar-hint {
   margin-left: 2px;
   color: var(--studio-top-muted);
-  font-size: 11px;
+  font-size: 12.5px;
   white-space: nowrap;
 }
 .topbar-action {
@@ -732,7 +732,7 @@ function backToList() {
   border-radius: 8px;
   background: var(--studio-top-surface);
   color: var(--studio-top-text);
-  font-size: 12.5px;
+  font-size: 15px;
   font-weight: 500;
   white-space: nowrap;
   transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease,

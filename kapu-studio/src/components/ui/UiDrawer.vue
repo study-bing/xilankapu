@@ -113,8 +113,8 @@ onBeforeUnmount(() => {
   padding: 16px 20px 14px;
   border-bottom: 1px solid var(--ui-border);
 }
-.ui-drawer-head h3 { margin: 0; font-size: 15px; font-weight: 600; }
-.ui-drawer-head p { margin: 4px 0 0; font-size: 11.5px; color: var(--ui-text-3); }
+.ui-drawer-head h3 { margin: 0; font-size: 18px; font-weight: 600; }
+.ui-drawer-head p { margin: 4px 0 0; font-size: 13px; color: var(--ui-text-3); }
 .ui-drawer-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 20px 20px; }
 .ui-drawer-foot {
   display: flex;

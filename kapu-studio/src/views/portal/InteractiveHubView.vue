@@ -11,6 +11,7 @@ import WeaveBurst from '../../components/hall/WeaveBurst.vue'
 import { sound } from '../../engine/soundEngine.js'
 import { useExhibitionStore } from '../../stores/exhibitionStore.js'
 import { useProductStore } from '../../stores/productStore.js'
+import { toParagraphs } from '../../utils/paragraphs.js'
 import { useWorkSessionStore } from '../../stores/workSessionStore.js'
 import { resolveAssetUrl } from '../../utils/assetUrl.js'
 import { yuan } from '../../utils/format.js'
@@ -27,6 +28,7 @@ const games = computed(() => exhibition.publicExhibition.games || {})
 const coupon = computed(() => exhibition.publicExhibition.coupon || {})
 const opening = computed(() => exhibition.publicExhibition.rebirth?.opening || {})
 const section = computed(() => (exhibition.publicExhibition.sections || []).find((item) => item.id === 'interactive'))
+const introParagraphs = computed(() => toParagraphs(section.value?.intro))
 const puzzle = computed(() => (games.value.puzzle?.enabled !== false ? games.value.puzzle : null))
 const quiz = computed(() =>
   games.value.quiz?.enabled !== false && (games.value.quiz?.questions || []).length ? games.value.quiz : null
@@ -218,7 +220,7 @@ function tileStyle(tile) {
     <header class="ex-head">
       <p class="ex-kicker">{{ section?.plaque || '互动' }}</p>
       <h1 class="ex-title">{{ section?.title || '互动礼遇' }}</h1>
-      <p class="ex-intro">{{ section?.intro }}</p>
+      <p v-for="(line, index) in introParagraphs" :key="index" class="ex-intro">{{ line }}</p>
     </header>
     <div class="ex-rule" />
 
@@ -240,6 +242,8 @@ function tileStyle(tile) {
       </button>
     </section>
 
+    <!-- 拼图与问答并排：宽屏一屏能同时看到两个玩法，窄屏自动回落成上下排列 -->
+    <div class="ex-duo">
     <section v-if="puzzle && pattern" ref="puzzleSection" class="ex-play">
       <div
         ref="puzzleEl"
@@ -309,6 +313,7 @@ function tileStyle(tile) {
         </div>
       </div>
     </section>
+    </div>
 
     <section ref="ticketSection" class="ex-ticket" :class="{ 'is-sealed': claimed }">
       <i v-if="claimed" class="ex-seal" :class="{ 'is-stamping': stamping }">已领</i>

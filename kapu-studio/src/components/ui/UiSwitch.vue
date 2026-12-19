@@ -43,8 +43,8 @@ function onChange(event) {
 }
 .ui-switch-row.is-bare { gap: 0; }
 .ui-switch-text { display: grid; gap: 2px; min-width: 0; }
-.ui-switch-text .t { font-size: 13px; font-weight: 500; color: var(--ui-text); }
-.ui-switch-text .h { font-size: 11.5px; line-height: 1.4; color: var(--ui-text-3); }
+.ui-switch-text .t { font-size: 16px; font-weight: 500; color: var(--ui-text); }
+.ui-switch-text .h { font-size: 13px; line-height: 1.4; color: var(--ui-text-3); }
 .ui-switch {
   position: relative;
   flex: 0 0 auto;

@@ -24,13 +24,14 @@ defineProps({
 .ui-field { display: grid; gap: 6px; }
 .ui-field-label {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--ui-text-2);
 }
 .req { color: var(--danger, #9f1239); }
-.ui-field-hint { font-size: 11.5px; font-weight: 400; color: var(--ui-text-3); }
-.ui-field-error { margin: 0; font-size: 12px; color: var(--danger, #9f1239); }
+.ui-field-hint { font-size: 13px; font-weight: 400; color: var(--ui-text-3); }
+.ui-field-error { margin: 0; font-size: 13.5px; color: var(--danger, #9f1239); }
 </style>

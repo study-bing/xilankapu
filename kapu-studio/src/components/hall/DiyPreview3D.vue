@@ -2,6 +2,7 @@
 /**
  * 3D 成品实时预览：把当前画布的合成图贴到一件微立体的展品模型上。
  *  - 几何按商品类型适配：挂饰 → 圆牌、杯垫 → 方片、卡套 → 卡套、拼贴画 → 画框、玩偶 → 布牌；
+ *  - 正反两面都是同一块织锦（背面看到的是和正面一样的图案），只有侧边是深色包边，转到背面不会变成一块黑板；
  *  - 材质：合成图做 map，Phase 1 的 weaveTexture 提供法线与粗糙度，再加 sheen 模拟丝线掠射光；
  *  - 灯光：暖金三点打光（主光 / 补光 / 轮廓光）+ 低强度环境光；
  *  - 交互：拖拽 360° 旋转、滚轮缩放、双击复位、可选自动旋转；
@@ -141,6 +142,16 @@ function makeFabric(faceW, faceH) {
   return fabric
 }
 
+/** 正反两面共用同一块布：背面绕 Y 轴转 180° 贴到另一侧，转到背面看到的是和正面一样、不镜像的图案。 */
+function addFaces(geometry, z, material) {
+  const front = new THREE.Mesh(geometry, material)
+  front.position.z = z
+  const back = new THREE.Mesh(geometry, material)
+  back.position.z = -z
+  back.rotation.y = Math.PI
+  model.add(front, back)
+}
+
 function buildModel() {
   model = new THREE.Group()
   const edge = track(new THREE.MeshStandardMaterial({ color: 0x241b15, roughness: 0.86, metalness: 0.04 }))
@@ -153,9 +164,7 @@ function buildModel() {
     const body = new THREE.Mesh(track(new THREE.CylinderGeometry(r, r, depth, 72)), edge)
     body.rotation.x = Math.PI / 2
     model.add(body)
-    const face = new THREE.Mesh(track(new THREE.CircleGeometry(r * 0.985, 72)), makeFabric(r * 2, r * 2))
-    face.position.z = depth / 2 + 0.003
-    model.add(face)
+    addFaces(track(new THREE.CircleGeometry(r * 0.985, 72)), depth / 2 + 0.003, makeFabric(r * 2, r * 2))
     const ring = new THREE.Mesh(track(new THREE.TorusGeometry(r * 0.17, 0.022, 12, 40)), gold)
     ring.position.set(0, r + r * 0.15, 0)
     model.add(ring)
@@ -173,9 +182,7 @@ function buildModel() {
     )
     body.position.z = -depth / 2
     model.add(body)
-    const face = new THREE.Mesh(normalizeUv(track(new THREE.ShapeGeometry(shape, 16)), w, h), makeFabric(w, h))
-    face.position.z = depth / 2 + 0.003
-    model.add(face)
+    addFaces(normalizeUv(track(new THREE.ShapeGeometry(shape, 16)), w, h), depth / 2 + 0.003, makeFabric(w, h))
     if (sleeve) {
       const slot = new THREE.Mesh(track(new THREE.BoxGeometry(w * 0.6, 0.045, 0.02)), edge)
       slot.position.set(0, h / 2 - 0.17, depth / 2 + 0.012)
@@ -188,10 +195,9 @@ function buildModel() {
     const bar = 0.15
     const body = new THREE.Mesh(track(new THREE.BoxGeometry(w, h, depth)), edge)
     model.add(body)
-    const face = new THREE.Mesh(track(new THREE.PlaneGeometry(w, h)), makeFabric(w, h))
-    face.position.z = depth / 2 + 0.003
-    model.add(face)
-    const barGeometry = track(new THREE.BoxGeometry(1, 1, 0.16))
+    addFaces(track(new THREE.PlaneGeometry(w, h)), depth / 2 + 0.003, makeFabric(w, h))
+    // 画框条前后对称（居中、厚度 0.2），正反两面看都是装裱好的画
+    const barGeometry = track(new THREE.BoxGeometry(1, 1, 0.2))
     const bars = [
       [w + bar * 2, bar, 0, h / 2 + bar / 2],
       [w + bar * 2, bar, 0, -h / 2 - bar / 2],
@@ -201,22 +207,25 @@ function buildModel() {
     for (const [bw, bh, bx, by] of bars) {
       const piece = new THREE.Mesh(barGeometry, edge)
       piece.scale.set(bw, bh, 1)
-      piece.position.set(bx, by, 0.02)
+      piece.position.set(bx, by, 0)
       model.add(piece)
     }
     const line = track(new THREE.LineBasicMaterial({ color: 0xd9b26f, transparent: true, opacity: 0.7 }))
     const outline = track(new THREE.EdgesGeometry(new THREE.PlaneGeometry(w + 0.03, h + 0.03)))
-    const inner = new THREE.LineSegments(outline, line)
-    inner.position.z = depth / 2 + 0.02
-    model.add(inner)
+    for (const side of [1, -1]) {
+      const inner = new THREE.LineSegments(outline, line)
+      inner.position.z = side * (depth / 2 + 0.02)
+      model.add(inner)
+    }
   } else {
     const sx = 0.84
     const sy = 1.06
     const sz = 0.44
-    const front = new THREE.Mesh(track(new THREE.SphereGeometry(1, 56, 36, 0, Math.PI)), makeFabric(sx * 2, sy * 2))
+    const fabric = makeFabric(sx * 2, sy * 2)
+    const front = new THREE.Mesh(track(new THREE.SphereGeometry(1, 56, 36, 0, Math.PI)), fabric)
     front.scale.set(sx, sy, sz)
     model.add(front)
-    const back = new THREE.Mesh(track(new THREE.SphereGeometry(1, 56, 36, Math.PI, Math.PI)), edge)
+    const back = new THREE.Mesh(track(new THREE.SphereGeometry(1, 56, 36, Math.PI, Math.PI)), fabric)
     back.scale.set(sx, sy, sz)
     model.add(back)
     const loop = new THREE.Mesh(track(new THREE.TorusGeometry(0.13, 0.02, 12, 36)), gold)

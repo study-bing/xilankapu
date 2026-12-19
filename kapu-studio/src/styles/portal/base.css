@@ -54,7 +54,7 @@
   border-radius: 999px;
   border: 1px solid transparent;
   color: var(--m-ink-2);
-  font-size: 14px;
+  font-size: 17px;
   transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
 }
 .p-links a:hover { color: var(--m-ink-1); background: rgba(217, 178, 111, 0.08); }
@@ -70,7 +70,7 @@
   padding: 28px 32px 88px;
   color: var(--m-ink-3);
   background: transparent;
-  font-size: 13px;
+  font-size: 16px;
 }
 .weave-rule {
   height: 14px;
@@ -108,13 +108,13 @@
   box-shadow: 0 18px 40px -32px rgba(37, 37, 35, 0.45);
 }
 .hero-frame img { width: auto; max-width: 100%; height: auto; max-height: min(62vh, 560px); object-fit: contain; background: #f6f2eb; border-radius: 4px; margin-inline: auto; }
-.hero-cap { margin-top: 10px; color: var(--p-text-3); font-size: 13px; letter-spacing: 0.08em; }
+.hero-cap { margin-top: 10px; color: var(--p-text-3); font-size: 16px; letter-spacing: 0.08em; }
 
 .p-btn {
   border: 1px solid transparent;
   border-radius: 999px;
   padding: 10px 18px;
-  font-size: 14px;
+  font-size: 17px;
   background: transparent;
 }
 .portal-root .p-btn-primary { background: var(--p-primary); color: #f7ecd8; }
@@ -151,9 +151,9 @@
 @keyframes sheen { to { transform: translateX(120%); } }
 .zone-card { padding: 16px 16px 18px; min-height: 148px; display: flex; flex-direction: column; }
 .zone-card:hover { transform: translateY(-4px); transition: transform 0.25s ease; }
-.zone-index { color: var(--p-accent); font-variant-numeric: tabular-nums; font-size: 13px; }
+.zone-index { color: var(--p-accent); font-variant-numeric: tabular-nums; font-size: 16px; }
 .zone-card strong { display: block; margin: 12px 0 8px; font-family: var(--p-serif); font-size: 20px; letter-spacing: 0.06em; font-weight: 600; }
-.zone-card span { color: var(--p-text-2); font-size: 13px; line-height: 1.6; }
+.zone-card span { color: var(--p-text-2); font-size: 16px; line-height: 1.6; }
 
 .card-grid { grid-template-columns: repeat(3, 1fr); }
 /* 底板选择卡：封面统一按 4:3 裁切。原来的 contain + 无高度约束会让竖长图
@@ -181,7 +181,7 @@
 }
 .mat-body { padding: 14px 16px 16px; }
 .mat-body h3 { margin: 0 0 6px; font-family: var(--p-serif); letter-spacing: 0.06em; font-size: 20px; font-weight: 600; }
-.mat-body p { margin: 0; color: var(--p-text-2); font-size: 14px; line-height: 1.7; }
+.mat-body p { margin: 0; color: var(--p-text-2); font-size: 17px; line-height: 1.7; }
 .price { color: var(--p-accent); font-variant-numeric: tabular-nums; font-weight: 600; }
 
 .exhibit { max-width: 1100px; margin: 0 auto; padding: 28px 32px 48px; }
@@ -210,7 +210,7 @@
   background: var(--p-primary);
   color: #f7ecd8;
   transform: translate(-50%, -50%);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .hot-card { margin-top: 12px; padding: 12px 14px; background: #fff; border: 1px solid var(--p-border); border-radius: 12px; }
 .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -225,7 +225,7 @@
   background: #fff;
   border-radius: 10px;
   padding: 9px 12px;
-  font-size: 14px;
+  font-size: 17px;
 }
 .detail-mask, .p-drawer-mask {
   position: fixed; inset: 0; background: rgba(30, 28, 26, 0.46);
@@ -356,7 +356,7 @@
     border-radius: 10px;
     border: 1px solid transparent;
     color: var(--m-ink-2);
-    font-size: 14px;
+    font-size: 17px;
     transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
   }
   .p-drawer a:hover { color: var(--m-ink-1); background: rgba(217, 178, 111, 0.08); }
@@ -519,7 +519,7 @@
   margin: 0 0 10px;
   color: var(--p-accent);
   letter-spacing: 0.32em;
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 600;
 }
 .diy-hero .lead { margin: 10px auto 0; }
@@ -542,7 +542,7 @@
 .card-grid.is-tile .tool-row .p-btn {
   border-radius: 999px;
   padding: 9px 16px;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 /* ============ 非展厅页：背景层次与卡片 3D 纵深 ============ */
@@ -656,7 +656,7 @@
   padding: 10px 20px;
   border: 1px solid transparent;
   border-radius: 999px;
-  font-size: 14px;
+  font-size: 17px;
   letter-spacing: 0.08em;
   white-space: nowrap;
   transition: transform 0.2s var(--m-ease-out), border-color 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
@@ -751,7 +751,7 @@ html[data-lite-fx='1'] .gold-sheen::after {
 .ritual-eyebrow {
   position: relative;
   margin: 0 0 10px;
-  font-size: 12px;
+  font-size: 13.5px;
   letter-spacing: 0.42em;
   text-indent: 0.42em;
   color: var(--m-gold);
@@ -769,7 +769,7 @@ html[data-lite-fx='1'] .gold-sheen::after {
 .ritual-body {
   position: relative;
   margin: 0;
-  font-size: 14px;
+  font-size: 17px;
   line-height: 1.85;
   color: var(--m-ink-2);
 }

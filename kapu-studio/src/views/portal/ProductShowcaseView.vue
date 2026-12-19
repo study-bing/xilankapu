@@ -15,6 +15,7 @@ import { defaultQuantities, lookupQuote } from '../../engine/costEngine.js'
 import { sound } from '../../engine/soundEngine.js'
 import { useExhibitionStore } from '../../stores/exhibitionStore.js'
 import { useProductStore } from '../../stores/productStore.js'
+import { toParagraphs } from '../../utils/paragraphs.js'
 import { resolveAssetUrl } from '../../utils/assetUrl.js'
 import { yuan } from '../../utils/format.js'
 
@@ -26,6 +27,7 @@ const products = useProductStore()
 const section = computed(() => (exhibition.publicExhibition.sections || []).find((item) => item.id === 'products'))
 const display = computed(() => exhibition.publicExhibition.productDisplay || {})
 const notes = computed(() => exhibition.publicExhibition.mediaNotes || {})
+const introParagraphs = computed(() => toParagraphs(section.value?.intro))
 const skus = computed(() =>
   (display.value.skuIds || []).map((id) => (products.publicProduct.skus || []).find((item) => item.id === id)).filter(Boolean)
 )
@@ -134,7 +136,7 @@ function buy() {
     <header class="ex-head">
       <p class="ex-kicker">{{ section?.plaque || '产品' }}</p>
       <h1 class="ex-title">{{ section?.title || '产品与定制' }}</h1>
-      <p class="ex-intro">{{ section?.intro }}</p>
+      <p v-for="(line, index) in introParagraphs" :key="index" class="ex-intro">{{ line }}</p>
     </header>
     <div class="ex-rule" />
 

@@ -110,7 +110,9 @@ function gradeTone(level) {
       <template v-if="editing">
         <p class="a-subhead">图像素材</p>
         <AssetUploader v-model="editing.image" label="原图" />
-        <AssetUploader v-model="editing.vectorImage" label="矢量或线稿" />
+        <UiField label="矢量或线稿" hint="当前前台只展示「原图」，这个字段仅留档，不会出现在任何前台页面">
+          <AssetUploader v-model="editing.vectorImage" label="矢量或线稿" />
+        </UiField>
         <p class="a-subhead">基本信息</p>
         <UiField label="名称" required><UiInput v-model="editing.name" placeholder="如：四十八勾" /></UiField>
         <UiField label="寓意" hint="前台档案会展示这段文字"><UiInput kind="textarea" v-model="editing.meaning" /></UiField>

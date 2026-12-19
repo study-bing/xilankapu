@@ -105,8 +105,8 @@ onBeforeUnmount(() => {
   gap: 12px;
   padding: 18px 20px 14px;
 }
-.ui-modal-title { font-size: 15.5px; font-weight: 600; letter-spacing: -0.01em; }
-.ui-modal-sub { margin-top: 3px; font-size: 12px; color: var(--ui-text-3); }
+.ui-modal-title { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+.ui-modal-sub { margin-top: 3px; font-size: 13.5px; color: var(--ui-text-3); }
 .ui-modal-body { padding: 4px 20px 18px; overflow-y: auto; }
 .ui-modal-foot {
   display: flex;

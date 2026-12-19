@@ -96,5 +96,5 @@ function save() {
   align-items: center;
   gap: 12px;
 }
-.frag-id { font-size: 12px; color: var(--ui-text-3); }
+.frag-id { font-size: 13.5px; color: var(--ui-text-3); }
 </style>

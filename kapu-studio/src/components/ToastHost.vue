@@ -58,7 +58,7 @@ const theme = computed(() => {
   border-radius: 9px;
   background: var(--ui-surface);
   color: var(--ui-text);
-  font-size: 13px;
+  font-size: 16px;
   box-shadow: var(--shadow-pop);
   border: 1px solid var(--ui-border);
   pointer-events: auto;

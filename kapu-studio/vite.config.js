@@ -11,7 +11,13 @@ export default defineConfig({
     dedupe: ['three']
   },
   optimizeDeps: {
-    include: ['three', 'three/addons/environments/RoomEnvironment.js']
+    // 凡是 addons 里直接 import three 的模块都要列进来一起预构建，
+    // 漏一个就会多出一份 three 实例（开发态报 Multiple instances，渲染直接空白）
+    include: [
+      'three',
+      'three/addons/environments/RoomEnvironment.js',
+      'three/addons/geometries/RoundedBoxGeometry.js'
+    ]
   },
   server: {
     port: 5273,

@@ -96,7 +96,7 @@ function onBlur(event) {
   background: var(--ui-surface);
   color: var(--ui-text);
   font-family: var(--mono, ui-monospace, monospace);
-  font-size: 12.5px;
+  font-size: 15px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   outline: none;

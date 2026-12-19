@@ -218,7 +218,7 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
   border: 1px solid var(--m-gold-line);
   color: var(--m-ink-1);
   font-family: var(--m-serif);
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: 0.12em;
   white-space: nowrap;
   pointer-events: none;
@@ -324,7 +324,7 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
 .hall-brand-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .hall-brand-text b {
   font-family: var(--m-serif);
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
   letter-spacing: 0.22em;
   color: var(--m-ink-1);
@@ -332,7 +332,7 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
 }
 .hall-brand-text span {
   font-family: var(--m-mono);
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0.24em;
   color: var(--m-gold);
   white-space: nowrap;
@@ -349,12 +349,12 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 34px;
+  height: 40px;
   padding: 0 12px;
   border-radius: 999px;
   border: 1px solid transparent;
   color: var(--m-ink-2);
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: 0.06em;
   white-space: nowrap;
   transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
@@ -402,7 +402,7 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
 .hall-plaque p {
   margin: 0;
   font-family: var(--m-mono);
-  font-size: 12px;
+  font-size: 13.5px;
   letter-spacing: 0.24em;
   color: var(--m-gold);
 }
@@ -416,7 +416,7 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
 .hall-plaque button {
   padding: 0;
   color: var(--m-ink-2);
-  font-size: 12.5px;
+  font-size: 15px;
   letter-spacing: 0.1em;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -457,11 +457,11 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 38px;
+  height: 44px;
   padding: 0 14px;
   border-radius: 999px;
   color: var(--m-ink-2);
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: 0.08em;
   white-space: nowrap;
   transition: color 0.2s ease;
@@ -481,13 +481,13 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 38px;
+  height: 44px;
   border-radius: 999px;
   color: var(--m-ink-2);
   transition: color 0.2s ease, background 0.2s ease;
 }
-.hall-dock-arrow { width: 38px; }
-.hall-dock-more { padding: 0 14px; font-size: 13px; letter-spacing: 0.06em; white-space: nowrap; }
+.hall-dock-arrow { width: 44px; }
+.hall-dock-more { padding: 0 14px; font-size: 16px; letter-spacing: 0.06em; white-space: nowrap; }
 .hall-dock-arrow:hover:not(:disabled),
 .hall-dock-more:hover { color: var(--m-ink-1); background: rgba(217, 178, 111, 0.1); }
 .hall-dock-arrow:disabled { opacity: 0.35; cursor: not-allowed; }
@@ -523,7 +523,7 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
   color: var(--m-ink-1);
   border-radius: 10px;
   padding: 10px 12px;
-  font-size: 13.5px;
+  font-size: 17px;
   transition: border-color 0.2s ease, background 0.2s ease;
 }
 .hall-drawer button:hover { border-color: var(--m-gold); background: var(--m-surface); }
@@ -570,71 +570,116 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
   to { opacity: 1; transform: none; }
 }
 
-/* 展柜弹窗：92vw × 88vh，最大 1560 × 920 */
+/* 展柜弹窗：单列（顶部细栏 + 通栏正文），最大 1680 × 960。
+   早先左侧有 268px 竖栏只放厅名和关闭键，14 寸屏上正文被挤窄、还得滚动，改成顶栏后通栏显示。 */
 .portal-root .hall-archive.museum-frame {
-  width: min(1560px, 92vw);
-  height: min(920px, 88vh);
-  max-width: 92vw;
-  max-height: 88vh;
-  display: grid;
-  grid-template-columns: 268px minmax(0, 1fr);
+  width: min(1680px, 95vw);
+  height: min(960px, 92vh);
+  max-width: 95vw;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
   border-radius: 22px;
   overflow: hidden;
   animation: archive-in 0.5s var(--m-ease-out) both;
 }
-.hall-archive header {
-  grid-column: 1;
-  grid-row: 1;
-  position: relative;
+/* 顶栏：左右各留 56px 让开四角回纹角标。
+   必须写「> header」只命中弹窗自己的顶栏：展柜正文里每个展区的 .ex-head 也是 <header>，
+   写成后代选择器会把它们一起变成横向 flex 顶栏（标题被挤成竖排、导语撑出弹窗、还被刷成金色）。 */
+.hall-archive > header {
+  flex: 0 0 auto;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 38px 24px 26px;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 56px;
   background:
-    linear-gradient(180deg, rgba(217, 178, 111, 0.12), transparent 44%),
+    linear-gradient(180deg, rgba(217, 178, 111, 0.12), transparent 60%),
     var(--m-bg-deep);
-  border-right: 1px solid var(--m-gold-line);
+  border-bottom: 1px solid var(--m-gold-line);
 }
-.hall-archive header p {
+.hall-archive > header p {
   position: relative;
   margin: 0;
+  flex: 0 0 auto;
   color: var(--m-gold);
-  font-size: 12px;
+  font-size: 13.5px;
   letter-spacing: 0.28em;
 }
-.hall-archive header h2 {
+.hall-archive > header h2 {
   position: relative;
   margin: 0;
+  min-width: 0;
   font-family: var(--m-serif);
-  font-size: 30px;
+  font-size: 22px;
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: 0.08em;
   color: var(--m-ink-1);
 }
-.hall-archive header h2::after {
+.hall-archive > header h2::before {
   content: "";
-  display: block;
-  width: 56px;
-  height: 2px;
-  margin-top: 14px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--m-gold), transparent);
+  display: inline-block;
+  width: 1px;
+  height: 18px;
+  margin-right: 16px;
+  vertical-align: -3px;
+  background: var(--m-gold-line);
 }
-.hall-archive header .hall-modal-close { margin-top: auto; }
+.hall-archive > header .hall-modal-close { margin-left: auto; }
 .hall-archive-body {
-  grid-column: 2;
-  grid-row: 1;
+  flex: 1 1 auto;
   min-width: 0;
   min-height: 0;
   overflow: auto;
-  padding: 26px 30px 30px;
+  padding: 18px 26px 24px;
 }
 .hall-archive-body .exhibit { padding: 4px 0 12px; }
 .hall-archive .mat-card img,
 .hall-archive .meaning-grid img { max-height: calc(100vh - 250px); }
 .hall-archive .detail-mask { z-index: 80; }
+
+/* ---------- 弹窗内的密度压缩：同样的屏高能看到更多展项 ---------- */
+/* 面板自己的头部压成一行：顶栏已经有厅名和展项名，正文不再重复占高 */
+.hall-archive-body .ex { gap: 14px; }
+.hall-archive-body .ex-head {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 22px;
+  row-gap: 4px;
+}
+.hall-archive-body .ex-head .ex-kicker { display: none; }
+/* 导语按段渲染后会变成多个 <p class="ex-intro">，必须钉在第二列：
+   否则自动排布会把第 2 段塞回第一列，把 auto 列撑到整段文字的最小宽度（中文里就是一个字），
+   标题被挤成竖排、导语撑出弹窗右边框。 */
+.hall-archive-body .ex-head .ex-intro { grid-column: 2; }
+.hall-archive-body .ex-title { font-size: 24px; }
+.hall-archive-body .ex-intro { max-width: none; font-size: 17px; line-height: 1.7; }
+.hall-archive-body .ex-rule { display: none; }
+/* 图廊：单张收窄，一屏能看到更多张 */
+.hall-archive-body .ex-gallery-track { gap: 16px; padding: 8px calc(50% - 150px) 12px; }
+.hall-archive-body .ex-gallery-item { flex-basis: 300px; }
+.hall-archive-body .ex-gallery-cap { min-height: 0; }
+.hall-archive-body .ex-timeline { padding: 10px 6px 4px; }
+.hall-archive-body .ex-node { width: 132px; }
+/* 技艺：斜织机图限宽，正方形图不再顶出一屏；右侧图解卡跟着拉满同高 */
+.hall-archive-body .ex-stage { grid-template-columns: minmax(0, 580px) minmax(300px, 1fr); align-items: stretch; }
+.hall-archive-body .ex-blueprint { align-content: start; }
+.hall-archive-body .ex-video video { max-height: 300px; }
+/* 手工 vs 机织：对比镜与说明并排，16:9 的对比镜不再独占一整屏 */
+.hall-archive-body .ex-thread:has(> .ex-compare) {
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+  gap: 20px;
+  align-items: start;
+}
+.hall-archive-body .ex-thread:has(> .ex-compare) .ex-versus { grid-template-columns: minmax(0, 1fr); }
+/* 卡片墙：列宽收窄，一行多排几款 */
+.hall-archive-body .ex-grid { grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); gap: 16px; }
+/* 互动：三联门收矮；拼图与问答并排，一屏能同时看到两个玩法 */
+.hall-archive-body .ex-gate { min-height: 150px; padding: 16px 20px; }
+.hall-archive-body .ex-gate.is-main { min-height: 170px; }
+.hall-archive-body .ex-duo { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 26px; align-items: start; }
+.hall-archive-body .ex-duo .ex-play { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.hall-archive-body .ex-quiz { padding: 20px 24px; }
 
 /* 热区自己的内容：有配图时左图右文，窄屏堆叠 */
 .spot-detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
@@ -653,6 +698,8 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
 .spot-detail .lead { margin: 0; white-space: pre-line; }
 @media (max-width: 1100px) {
   .spot-detail.has-figure { grid-template-columns: minmax(0, 1fr); }
+  .hall-archive-body .ex-duo { grid-template-columns: minmax(0, 1fr); }
+  .hall-archive-body .ex-thread:has(> .ex-compare) { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* 全馆导览 */
@@ -676,7 +723,7 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
 .hall-coupons header p {
   margin: 0;
   color: var(--m-gold);
-  font-size: 12px;
+  font-size: 13.5px;
   letter-spacing: 0.28em;
 }
 .hall-map header .hall-modal-close,
@@ -702,7 +749,7 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
 .hall-map-legend {
   margin: 0;
   text-align: center;
-  font-size: 12px;
+  font-size: 13.5px;
   letter-spacing: 0.14em;
   color: var(--m-ink-3);
 }
@@ -757,7 +804,7 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
   background: rgba(14, 12, 10, 0.88);
   color: var(--m-ink-1);
   font-family: var(--m-serif);
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: 0.08em;
   white-space: nowrap;
   backdrop-filter: blur(8px);
@@ -775,7 +822,7 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
   border-radius: 50%;
   border: 1px solid var(--m-gold);
   color: var(--m-gold-light);
-  font-size: 12px;
+  font-size: 13.5px;
 }
 .hall-map-spot:hover { transform: translate(-50%, -50%) translateY(-3px); border-color: var(--m-gold); }
 .hall-map-spot.on {
@@ -806,14 +853,14 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
 .hall-map-card b {
   display: block;
   font-family: var(--m-serif);
-  font-size: 15px;
+  font-size: 18px;
   letter-spacing: 0.08em;
   color: var(--m-ink-1);
 }
-.hall-map-card p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--m-ink-2); }
+.hall-map-card p { margin: 4px 0 0; font-size: 15px; line-height: 1.65; color: var(--m-ink-2); }
 .hall-map-card i {
   font-style: normal;
-  font-size: 12px;
+  font-size: 13.5px;
   letter-spacing: 0.1em;
   color: var(--m-gold);
   white-space: nowrap;
@@ -835,7 +882,7 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
   border: 1px solid var(--m-gold-line);
   background: rgba(217, 178, 111, 0.12);
   color: var(--m-gold-light);
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0.22em;
 }
 .coupon-chip.is-crimson {
@@ -880,8 +927,8 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
   font-weight: 600;
   letter-spacing: 0.06em;
 }
-.coupon-rule { margin: 0; font-size: 14px; color: var(--m-gold-light); letter-spacing: 0.06em; }
-.coupon-note { margin: 8px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--m-ink-2); }
+.coupon-rule { margin: 0; font-size: 17px; color: var(--m-gold-light); letter-spacing: 0.06em; }
+.coupon-note { margin: 8px 0 0; font-size: 15px; line-height: 1.7; color: var(--m-ink-2); }
 .coupon-stub {
   display: flex;
   flex-direction: column;
@@ -898,12 +945,12 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
   color: var(--m-gold-light);
   letter-spacing: 0.02em;
 }
-.coupon-stub span { font-size: 11px; letter-spacing: 0.2em; color: var(--m-ink-3); }
+.coupon-stub span { font-size: 12.5px; letter-spacing: 0.2em; color: var(--m-ink-3); }
 .coupon-foot {
   grid-column: 1 / -1;
   padding: 10px 26px 14px;
   border-top: 1px solid var(--m-gold-line);
-  font-size: 12px;
+  font-size: 13.5px;
   letter-spacing: 0.12em;
   color: var(--m-ink-3);
 }
@@ -919,7 +966,7 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
   box-shadow: 0 22px 44px -24px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(245, 223, 169, 0.12);
   text-align: center;
 }
-.coupon-slip p { margin: 14px 0 18px; font-size: 14px; line-height: 1.85; color: var(--m-ink-1); }
+.coupon-slip p { margin: 14px 0 18px; font-size: 17px; line-height: 1.85; color: var(--m-ink-1); }
 
 /* ---------------- 迎宾序幕：丝绸帷幕 + 流动丝线经纬网 ---------------- */
 .gate {
@@ -1025,7 +1072,7 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
   align-items: center;
   gap: 14px;
   margin: 0;
-  font-size: 12px;
+  font-size: 13.5px;
   letter-spacing: 0.42em;
   color: var(--m-gold);
   opacity: 0;
@@ -1064,7 +1111,7 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
 .gate-verse {
   margin: 0;
   white-space: pre-line;
-  font-size: 15px;
+  font-size: 18px;
   line-height: 2;
   letter-spacing: 0.16em;
   color: var(--m-ink-2);
@@ -1088,7 +1135,7 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
   pointer-events: auto;
 }
 .gate-hint {
-  font-size: 11.5px;
+  font-size: 13px;
   letter-spacing: 0.24em;
   color: var(--m-ink-3);
 }
@@ -1103,7 +1150,7 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
   border: 1px solid var(--m-gold-line);
   background: var(--m-glass);
   color: var(--m-ink-2);
-  font-size: 12.5px;
+  font-size: 15px;
   letter-spacing: 0.14em;
   backdrop-filter: var(--m-blur);
   -webkit-backdrop-filter: var(--m-blur);
@@ -1153,7 +1200,7 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
 .welcome-gate.leaving .welcome-copy { opacity: 0; transition: opacity 0.4s ease; }
 .welcome-gate.leaving { pointer-events: none; }
 .welcome-copy { position: relative; z-index: 2; text-align: center; padding: 24px; }
-.welcome-kicker { margin: 0; letter-spacing: 0.28em; font-size: 13px; }
+.welcome-kicker { margin: 0; letter-spacing: 0.28em; font-size: 16px; }
 .welcome-copy h1 {
   margin: 12px 0;
   font-family: var(--p-serif);
@@ -1173,7 +1220,7 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
   font-family: var(--p-serif);
   font-size: 16px;
 }
-.welcome-hint { margin-top: 16px; font-size: 13px; letter-spacing: 0.08em; color: rgba(248, 244, 237, 0.82); }
+.welcome-hint { margin-top: 16px; font-size: 16px; letter-spacing: 0.08em; color: rgba(248, 244, 237, 0.82); }
 
 /* ---------------- 响应式 ---------------- */
 @media (max-width: 1100px) {
@@ -1184,26 +1231,19 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
 }
 @media (max-width: 860px) {
   .hall-top { top: 10px; }
-  .hall-tool { padding: 0 9px; font-size: 12px; }
+  .hall-tool { padding: 0 9px; font-size: 15px; }
   .hall-plaque { bottom: 96px; padding-left: 16px; }
   .hall-plaque span { font-size: 28px; }
   .hall-plaque h2 { font-size: 18px; }
   .hall-dock { gap: 2px; }
   .hall-dock-item { padding: 0 10px; }
-  .portal-root .hall-archive.museum-frame { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
-  .hall-archive header {
-    grid-column: 1;
-    grid-row: 1;
-    flex-direction: row;
-    align-items: center;
-    padding: 18px 20px;
-    border-right: 0;
-    border-bottom: 1px solid var(--m-gold-line);
-  }
-  .hall-archive header h2 { font-size: 22px; }
-  .hall-archive header h2::after { display: none; }
-  .hall-archive header .hall-modal-close { margin: 0 0 0 auto; }
-  .hall-archive-body { grid-column: 1; grid-row: 2; padding: 18px 20px 22px; }
+  .hall-archive > header { gap: 10px; padding: 10px 48px; }
+  .hall-archive > header h2 { font-size: 19px; }
+  .hall-archive > header h2::before { margin-right: 10px; }
+  .hall-archive-body { padding: 16px 18px 20px; }
+  .hall-archive-body .ex-head { grid-template-columns: minmax(0, 1fr); }
+  .hall-archive-body .ex-head .ex-intro { grid-column: 1; }
+  .hall-archive-body .ex-stage { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 720px) {
   .hall-brand-text span { display: none; }
@@ -1212,9 +1252,9 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
   .hall-dock { max-width: calc(100vw - 16px); bottom: 10px; }
   .hall-dock-nav { overflow-x: auto; scrollbar-width: none; }
   .hall-dock-nav::-webkit-scrollbar { height: 0; }
-  .hall-dock-item { height: 34px; padding: 0 9px; font-size: 12px; }
-  .hall-dock-arrow { width: 34px; height: 34px; }
-  .hall-dock-more { height: 34px; padding: 0 10px; font-size: 12px; }
+  .hall-dock-item { height: 38px; padding: 0 9px; font-size: 14.5px; }
+  .hall-dock-arrow { width: 38px; height: 38px; }
+  .hall-dock-more { height: 38px; padding: 0 10px; font-size: 14.5px; }
   .hall-drawer {
     left: 8px;
     right: 8px;
@@ -1227,7 +1267,7 @@ html[data-lite-fx='1'] .hall-dawn.is-dawning .hall-dawn-glow { animation: none; 
   .portal-root.is-hall .cw-root { left: 10px; right: 10px; bottom: 78px; }
   .gate-seal { width: 64px; height: 64px; font-size: 18px; }
   .gate-title { font-size: clamp(44px, 13vw, 64px); letter-spacing: 0.1em; }
-  .gate-verse { font-size: 13px; }
+  .gate-verse { font-size: 16px; }
   .gate-hint { display: none; }
   .gate-skip { top: 14px; right: 14px; }
   .gate-copy { padding-bottom: 60px; }

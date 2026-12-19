@@ -79,16 +79,10 @@ function reset() {
 <template>
   <div v-if="form" class="a-form-page">
     <div class="a-stack">
-      <AdminSection title="品牌与主视觉" description="展厅名称、标志与首屏画面">
-        <div class="grid-2">
-          <UiField label="品牌名" required><UiInput v-model="form.base.brand" /></UiField>
-          <UiField label="副标题"><UiInput v-model="form.base.subtitle" /></UiField>
-        </div>
-        <div class="grid-2">
-          <AssetUploader v-model="form.base.logo" label="品牌标志" />
-          <AssetUploader v-model="form.base.hero" label="主视觉" />
-        </div>
-        <UiField label="主视觉说明" hint="显示在主视觉下方的小字"><UiInput v-model="form.base.heroCaption" /></UiField>
+      <AdminSection title="品牌与主视觉" description="前台只读取品牌名；副标题、标志与主视觉图属于旧版首页配置，已挪到页面底部">
+        <UiField label="品牌名" required hint="展厅顶栏、迎宾幕主标题兜底、DIY 与重生页顶栏都用它">
+          <UiInput v-model="form.base.brand" />
+        </UiField>
       </AdminSection>
 
       <AdminSection title="主题配色" description="暗金展厅实际生效的是朱砂主色与鎏金点缀色；保存并刷新前台后即时生效">
@@ -118,13 +112,12 @@ function reset() {
               <span class="pv-badge">OBSIDIAN</span>
             </div>
             <div class="pv-stage">
-              <p class="pv-title">{{ form.base.brand || '西兰卡普' }}</p>
-              <p class="pv-sub">{{ form.base.subtitle || '土家织锦的经纬与再生' }}</p>
+              <p class="pv-title">{{ form.base.welcome?.title || form.base.brand || '西兰卡普' }}</p>
+              <p class="pv-sub">{{ form.base.welcome?.kicker || '土家织锦 · 国家级非物质文化遗产' }}</p>
               <div class="pv-rule" aria-hidden="true" />
               <p class="pv-verse">{{ (form.base.welcome?.verse || '经线不断，纬线成花。').split('\n')[0] }}</p>
               <div class="pv-actions">
-                <span class="pv-btn pv-btn-primary">{{ form.base.primaryAction?.label || '启门入厅' }}</span>
-                <span class="pv-btn pv-btn-secondary">{{ form.base.secondaryAction?.label || '动手定制' }}</span>
+                <span class="pv-btn pv-btn-primary">{{ form.base.welcome?.button || '推开织锦之门' }}</span>
               </div>
               <div class="pv-tags">
                 <span>鎏金标签</span>
@@ -136,13 +129,7 @@ function reset() {
         </div>
       </AdminSection>
 
-      <AdminSection title="按钮与页脚" description="首屏两个入口按钮的去向与页脚署名">
-        <div class="grid-2">
-          <UiField label="主按钮文字"><UiInput v-model="form.base.primaryAction.label" /></UiField>
-          <UiField label="主按钮去向" hint="站内路由或外链"><UiInput v-model="form.base.primaryAction.to" /></UiField>
-          <UiField label="次按钮文字"><UiInput v-model="form.base.secondaryAction.label" /></UiField>
-          <UiField label="次按钮去向"><UiInput v-model="form.base.secondaryAction.to" /></UiField>
-        </div>
+      <AdminSection title="页脚" description="DIY 与重生挑战页底部的署名文案；展厅页不显示页脚">
         <UiField label="页脚文案"><UiInput v-model="form.base.footer" /></UiField>
       </AdminSection>
 
@@ -174,19 +161,41 @@ function reset() {
             </div>
           </div>
         </div>
-        <UiField label="首页精选纹样" hint="选中的纹样会出现在首页长卷">
+      </AdminSection>
+
+      <details class="legacy-theme">
+        <summary>旧版首页配置（当前前台不使用）</summary>
+        <p class="legacy-note">
+          下面这些字段来自早期带「首页长卷 + 首页展柜」的版本。现在前台已经改成迎宾幕 + 五大展厅，
+          这些内容不会出现在任何前台页面，改完保存也不会有任何变化；保留它们只是为了兼容已经导出的配置文件，可以不用管。
+        </p>
+        <div class="grid-2">
+          <UiField label="副标题"><UiInput v-model="form.base.subtitle" /></UiField>
+          <UiField label="主视觉说明"><UiInput v-model="form.base.heroCaption" /></UiField>
+        </div>
+        <div class="grid-2">
+          <AssetUploader v-model="form.base.logo" label="品牌标志" />
+          <AssetUploader v-model="form.base.hero" label="主视觉" />
+        </div>
+        <div class="grid-2">
+          <UiField label="主按钮文字"><UiInput v-model="form.base.primaryAction.label" /></UiField>
+          <UiField label="主按钮去向"><UiInput v-model="form.base.primaryAction.to" /></UiField>
+          <UiField label="次按钮文字"><UiInput v-model="form.base.secondaryAction.label" /></UiField>
+          <UiField label="次按钮去向"><UiInput v-model="form.base.secondaryAction.to" /></UiField>
+        </div>
+        <UiField label="首页精选纹样" hint="旧版首页长卷用，当前前台不显示">
           <UiChipGroup
             v-model="form.base.featuredPatternIds"
             :options="(products.product.patterns || []).map((item) => ({ value: item.id, label: item.name }))"
           />
         </UiField>
-        <UiField label="首页精选商品" hint="选中的商品会出现在首页展柜">
+        <UiField label="首页精选商品" hint="旧版首页展柜用，当前前台不显示">
           <UiChipGroup
             v-model="form.base.featuredSkuIds"
             :options="(products.product.skus || []).map((item) => ({ value: item.id, label: item.name }))"
           />
         </UiField>
-      </AdminSection>
+      </details>
 
       <AdminStickyBar :hint="saved ? `上次保存：${saved}，修改后需再次保存` : '修改后需点击保存才会同步到前台'">
         <UiButton @click="reset">重置</UiButton>
@@ -208,7 +217,7 @@ function reset() {
   border-radius: 10px;
   background: var(--ui-surface-2);
 }
-.nav-index { font-size: 12px; color: var(--ui-text-3); text-align: center; }
+.nav-index { font-size: 13.5px; color: var(--ui-text-3); text-align: center; }
 .nav-ops { display: inline-flex; gap: 4px; }
 .theme-grid {
   display: grid;
@@ -228,7 +237,7 @@ function reset() {
   align-items: center;
   gap: 6px;
   cursor: pointer;
-  font-size: 12.5px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--ui-text-2);
   list-style: none;
@@ -241,7 +250,7 @@ function reset() {
   font-weight: 700;
 }
 .legacy-theme[open] summary::before { content: '−'; }
-.legacy-note { margin: 8px 0 10px; font-size: 11.5px; line-height: 1.55; color: var(--ui-text-3); }
+.legacy-note { margin: 8px 0 10px; font-size: 13px; line-height: 1.55; color: var(--ui-text-3); }
 .a-theme-preview {
   display: grid;
   gap: 10px;
@@ -257,7 +266,7 @@ function reset() {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.14em;
   color: var(--pv-gold, #d9b26f);
 }
@@ -266,7 +275,7 @@ function reset() {
   border: 1px solid var(--pv-gold-line);
   border-radius: 999px;
   background: var(--pv-gold-soft);
-  font-size: 9.5px;
+  font-size: 12px;
   letter-spacing: 0.12em;
 }
 .pv-stage {
@@ -288,7 +297,7 @@ function reset() {
 }
 .pv-sub {
   margin: -4px 0 0;
-  font-size: 11.5px;
+  font-size: 13px;
   color: color-mix(in srgb, var(--pv-gold) 52%, white);
 }
 .pv-rule {
@@ -298,7 +307,7 @@ function reset() {
 }
 .pv-verse {
   margin: 0;
-  font-size: 12px;
+  font-size: 13.5px;
   line-height: 1.7;
   color: color-mix(in srgb, var(--pv-gold-light, #fff6dc) 78%, transparent);
 }
@@ -316,7 +325,7 @@ function reset() {
   min-height: 30px;
   padding: 0 12px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 600;
 }
 .pv-btn-primary {
@@ -342,7 +351,7 @@ function reset() {
   border-radius: 999px;
   background: var(--pv-gold-soft);
   color: var(--pv-gold-light, #fff6dc);
-  font-size: 10.5px;
+  font-size: 12px;
 }
 .pv-tags span:last-child {
   border-color: color-mix(in srgb, var(--pv-crimson) 55%, transparent);
@@ -352,7 +361,7 @@ function reset() {
 .pv-hint {
   margin: 0;
   text-align: center;
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.5;
   color: color-mix(in srgb, var(--pv-gold) 45%, white);
 }

@@ -14,7 +14,7 @@
   font-family: var(--m-sans);
 }
 .ex-head { display: grid; gap: 8px; }
-.ex-kicker { margin: 0; font-size: 12px; letter-spacing: 0.34em; color: var(--m-gold); }
+.ex-kicker { margin: 0; font-size: 13.5px; letter-spacing: 0.34em; color: var(--m-gold); }
 .ex-title {
   margin: 0;
   font-family: var(--m-serif);
@@ -24,7 +24,7 @@
   letter-spacing: 0.08em;
   color: var(--m-ink-1);
 }
-.ex-intro { margin: 0; max-width: 46em; font-size: 14.5px; line-height: 1.85; color: var(--m-ink-2); }
+.ex-intro { margin: 0; max-width: 46em; font-size: 18px; line-height: 1.85; color: var(--m-ink-2); }
 .ex-rule { height: 1px; background: linear-gradient(90deg, var(--m-gold-line), transparent); }
 .ex-h {
   display: flex;
@@ -36,7 +36,7 @@
   letter-spacing: 0.1em;
   color: var(--m-ink-1);
 }
-.ex-h small { font-family: var(--m-sans); font-size: 12px; letter-spacing: 0.12em; color: var(--m-ink-3); }
+.ex-h small { font-family: var(--m-sans); font-size: 13.5px; letter-spacing: 0.12em; color: var(--m-ink-3); }
 .ex-empty {
   margin: 0;
   padding: 26px;
@@ -54,7 +54,7 @@
   border: 1px solid var(--m-gold-line);
   background: transparent;
   color: var(--m-ink-2);
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: 0.06em;
   transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
 }
@@ -73,7 +73,7 @@
   border: 1px solid var(--m-gold-line);
   background: var(--m-glass-strong);
   color: var(--m-gold-light);
-  font-size: 11.5px;
+  font-size: 13px;
   letter-spacing: 0.12em;
 }
 .ex-grade {
@@ -85,7 +85,7 @@
   border-radius: 999px;
   border: 1px solid var(--m-gold);
   color: var(--m-gold-light);
-  font-size: 12px;
+  font-size: 13.5px;
   line-height: 1;
 }
 .ex-search {
@@ -95,11 +95,11 @@
   border: 1px solid var(--m-gold-line);
   background: var(--m-bg-deep);
   color: var(--m-ink-1);
-  font-size: 13.5px;
+  font-size: 17px;
 }
 .ex-search::placeholder { color: var(--m-ink-3); }
 .ex-search:focus { outline: none; border-color: var(--m-gold); box-shadow: 0 0 0 3px var(--m-gold-soft); }
-.ex-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.ex-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 10px; }
 
 /* ---------- 3D 倾斜图廊（历史 / 寓意长卷共用） ---------- */
 .ex-gallery { position: relative; perspective: 1400px; }
@@ -141,13 +141,13 @@
 .ex-gallery-frame .ex-badge { position: absolute; top: 10px; left: 10px; }
 .ex-gallery-cap { display: grid; gap: 6px; min-height: 76px; padding: 0 4px; }
 .ex-gallery-cap h3 { margin: 0; font-family: var(--m-serif); font-size: 20px; letter-spacing: 0.08em; color: var(--m-ink-1); }
-.ex-gallery-cap p { margin: 0; font-size: 13.5px; line-height: 1.8; color: var(--m-ink-2); }
+.ex-gallery-cap p { margin: 0; font-size: 17px; line-height: 1.8; color: var(--m-ink-2); }
 .ex-gallery-nav { display: flex; justify-content: flex-end; gap: 8px; }
 .ex-icon-btn {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 1px solid var(--m-gold-line);
   background: var(--m-glass-strong);
@@ -204,8 +204,8 @@
   box-shadow: 0 0 0 4px var(--m-gold-soft);
   transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 }
-.ex-node b { display: block; font-family: var(--m-mono); font-size: 12px; letter-spacing: 0.14em; color: var(--m-gold); }
-.ex-node span { display: block; margin-top: 4px; font-size: 13px; line-height: 1.5; color: var(--m-ink-2); }
+.ex-node b { display: block; font-family: var(--m-mono); font-size: 13.5px; letter-spacing: 0.14em; color: var(--m-gold); }
+.ex-node span { display: block; margin-top: 4px; font-size: 16px; line-height: 1.5; color: var(--m-ink-2); }
 .ex-node:hover i { transform: scale(1.2); }
 .ex-node.is-on i { background: var(--m-gold-light); box-shadow: 0 0 0 6px var(--m-gold-soft), 0 0 18px var(--m-gold); }
 .ex-node.is-on span { color: var(--m-ink-1); }
@@ -254,9 +254,11 @@
 .ex-close { position: absolute; top: 14px; right: 14px; z-index: 2; }
 .ex-plaque { display: grid; gap: 12px; margin: 0; }
 .ex-plaque div { display: grid; gap: 4px; }
-.ex-plaque dt { font-size: 11.5px; letter-spacing: 0.24em; color: var(--m-gold); }
-.ex-plaque dd { margin: 0; font-size: 14px; line-height: 1.8; color: var(--m-ink-2); }
-.ex-plaque dd.is-lead { font-family: var(--m-serif); font-size: 15.5px; line-height: 1.9; color: var(--m-ink-1); }
+.ex-plaque dt { font-size: 13px; letter-spacing: 0.24em; color: var(--m-gold); }
+.ex-plaque dd { margin: 0; font-size: 17px; line-height: 1.8; color: var(--m-ink-2); }
+.ex-plaque dd.is-lead { font-family: var(--m-serif); font-size: 19px; line-height: 1.9; color: var(--m-ink-1); }
+.ex-plaque dd.is-lead { display: grid; gap: 10px; }
+.ex-plaque dd.is-lead p { margin: 0; }
 
 /* ---------- 高清暗室灯箱 ---------- */
 .portal-root .ex-lightbox.museum-frame {
@@ -264,6 +266,10 @@
   grid-template-columns: minmax(0, 1fr) 320px;
   width: min(1500px, 94vw);
   height: min(900px, 90vh);
+}
+/* 纯图鉴赏：图自带全部信息，不留铭牌栏，单列铺满 */
+.portal-root .ex-lightbox.is-bare.museum-frame {
+  grid-template-columns: minmax(0, 1fr);
 }
 .ex-lightbox-stage {
   position: relative;
@@ -291,7 +297,7 @@
   right: 16px;
   bottom: 18px;
   font-family: var(--m-mono);
-  font-size: 12px;
+  font-size: 13.5px;
   letter-spacing: 0.12em;
   color: var(--m-ink-3);
 }
@@ -317,7 +323,7 @@
   position: absolute;
   left: 20px;
   bottom: 20px;
-  font-size: 12px;
+  font-size: 13.5px;
   letter-spacing: 0.16em;
   color: var(--m-ink-3);
   pointer-events: none;
@@ -354,12 +360,12 @@
 .ex-card:hover .ex-card-media img { transform: scale(1.05); }
 .ex-card-media .ex-badge { position: absolute; top: 10px; left: 10px; }
 .ex-card-body { display: grid; gap: 6px; padding: 14px 16px 16px; }
-.ex-card-body h3 { margin: 0; font-family: var(--m-serif); font-size: 17px; letter-spacing: 0.06em; color: var(--m-ink-1); }
+.ex-card-body h3 { margin: 0; font-family: var(--m-serif); font-size: 18px; letter-spacing: 0.06em; color: var(--m-ink-1); }
 .ex-card-body p {
   display: -webkit-box;
   margin: 0;
   overflow: hidden;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.7;
   color: var(--m-ink-2);
   -webkit-line-clamp: 2;
@@ -370,9 +376,9 @@
 .ex-card.is-featured { grid-column: span 2; }
 .ex-card.is-featured .ex-card-media { aspect-ratio: 16 / 9; }
 .ex-card.is-featured .ex-card-body h3 { font-size: 20px; }
-.ex-price { font-family: var(--m-mono); font-size: 15px; letter-spacing: 0.04em; color: var(--m-gold-light); }
-.ex-price small { margin-left: 4px; font-family: var(--m-sans); font-size: 11.5px; color: var(--m-ink-3); }
-.ex-note { margin: 0; font-size: 12.5px; letter-spacing: 0.1em; color: var(--m-ink-3); }
+.ex-price { font-family: var(--m-mono); font-size: 18px; letter-spacing: 0.04em; color: var(--m-gold-light); }
+.ex-price small { margin-left: 4px; font-family: var(--m-sans); font-size: 13px; color: var(--m-ink-3); }
+.ex-note { margin: 0; font-size: 15px; letter-spacing: 0.1em; color: var(--m-ink-3); }
 
 /* ---------- 珍品详情浮窗 ---------- */
 .portal-root .ex-detail.museum-frame {
@@ -410,11 +416,11 @@
   border-radius: 999px;
   border: 1px solid var(--m-gold-line);
   color: var(--m-gold-light);
-  font-size: 12px;
+  font-size: 13.5px;
   letter-spacing: 0.12em;
 }
 .ex-detail-price { font-family: var(--m-mono); font-size: 22px; letter-spacing: 0.04em; color: var(--m-gold-light); }
-.ex-detail-price small { margin-left: 6px; font-family: var(--m-sans); font-size: 12px; color: var(--m-ink-3); }
+.ex-detail-price small { margin-left: 6px; font-family: var(--m-sans); font-size: 13.5px; color: var(--m-ink-3); }
 
 /* ---------- 技艺：三 Tab 舞台 ---------- */
 .ex-tabs {
@@ -433,7 +439,7 @@
   background: transparent;
   color: var(--m-ink-2);
   font-family: var(--m-serif);
-  font-size: 15px;
+  font-size: 18px;
   letter-spacing: 0.08em;
   transition: color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
@@ -470,7 +476,7 @@
   border: 1px solid var(--m-gold-light);
   background: radial-gradient(circle, var(--m-crimson-bright), var(--m-crimson-deep));
   color: var(--m-ink-1);
-  font-size: 13px;
+  font-size: 16px;
   transition: transform 0.25s var(--m-ease-out), box-shadow 0.25s ease;
 }
 .ex-pin::after {
@@ -499,7 +505,34 @@
     var(--m-surface);
 }
 .ex-blueprint h3 { margin: 0; font-family: var(--m-serif); font-size: 22px; letter-spacing: 0.1em; color: var(--m-gold-light); }
-.ex-blueprint p { margin: 0; font-size: 14px; line-height: 1.85; color: var(--m-ink-2); }
+.ex-blueprint p { margin: 0; font-size: 17px; line-height: 1.85; color: var(--m-ink-2); }
+/* 织机部位「要点」：正文读完后的三两条速记 */
+.ex-points {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 14px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--m-gold-line);
+}
+.ex-points li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--m-ink-1);
+}
+.ex-points li::before {
+  content: "";
+  position: absolute;
+  top: 0.72em;
+  left: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--m-gold-light);
+  box-shadow: 0 0 8px var(--m-gold);
+}
 .ex-axis { display: grid; gap: 8px; }
 .ex-step {
   display: grid;
@@ -523,12 +556,12 @@
   border-radius: 50%;
   border: 1px solid var(--m-gold-line);
   font-family: var(--m-mono);
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 400;
   color: var(--m-gold-light);
 }
-.ex-step h4 { margin: 0 0 4px; font-family: var(--m-serif); font-size: 16px; letter-spacing: 0.06em; color: var(--m-ink-1); }
-.ex-step p { margin: 0; font-size: 13px; line-height: 1.7; color: var(--m-ink-2); }
+.ex-step h4 { margin: 0 0 4px; font-family: var(--m-serif); font-size: 18px; letter-spacing: 0.06em; color: var(--m-ink-1); }
+.ex-step p { margin: 0; font-size: 16px; line-height: 1.7; color: var(--m-ink-2); }
 .ex-step.is-on { border-color: var(--m-gold-line); background: var(--m-surface-2); }
 .ex-step.is-on b {
   border-color: var(--m-gold-light);
@@ -537,13 +570,13 @@
 }
 .ex-step-head { display: grid; gap: 6px; padding: 6px 4px 2px; }
 .ex-step-head h3 { margin: 0; font-family: var(--m-serif); font-size: 21px; letter-spacing: 0.08em; color: var(--m-ink-1); }
-.ex-step-head p { margin: 0; font-size: 13.5px; line-height: 1.8; color: var(--m-ink-2); }
+.ex-step-head p { margin: 0; font-size: 17px; line-height: 1.8; color: var(--m-ink-2); }
 
 /* 视频：默认静音、不自动播放，由观众自己点 */
 .ex-video { overflow: hidden; border-radius: 16px; border: 1px solid var(--m-gold-line); background: var(--m-bg-deep); }
 .ex-video video { display: block; width: 100%; max-height: 340px; object-fit: contain; background: #000; }
 .ex-video-bar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
-.ex-video-bar span { margin-right: auto; font-size: 12.5px; letter-spacing: 0.08em; color: var(--m-ink-3); }
+.ex-video-bar span { margin-right: auto; font-size: 15px; letter-spacing: 0.08em; color: var(--m-ink-3); }
 
 /* 轻量 SVG 经纬穿线示意：按步骤索引切换四种状态 */
 .ex-weave { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--m-gold-line); background: var(--m-bg-deep); }
@@ -599,13 +632,13 @@
   color: var(--m-ink-1);
 }
 .ex-compare-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
-.ex-compare-tag { position: absolute; top: 14px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--m-gold-line); background: var(--m-glass-strong); font-size: 12px; letter-spacing: 0.14em; color: var(--m-ink-1); pointer-events: none; }
+.ex-compare-tag { position: absolute; top: 14px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--m-gold-line); background: var(--m-glass-strong); font-size: 13.5px; letter-spacing: 0.14em; color: var(--m-ink-1); pointer-events: none; }
 .ex-compare-tag.is-left { left: 14px; }
 .ex-compare-tag.is-right { right: 14px; }
 .ex-versus { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
 .ex-versus article { display: grid; gap: 8px; padding: 18px 20px; border-radius: 14px; border: 1px solid var(--m-gold-line); background: var(--m-surface); }
 .ex-versus h4 { margin: 0; font-family: var(--m-serif); font-size: 18px; letter-spacing: 0.08em; color: var(--m-gold-light); }
-.ex-versus p { margin: 0; font-size: 13.5px; line-height: 1.85; color: var(--m-ink-2); }
+.ex-versus p { margin: 0; font-size: 17px; line-height: 1.85; color: var(--m-ink-2); }
 
 /* ---------- 互动：三联海报门 / 拼图 / 问答 / 礼遇券 ---------- */
 .ex-gates { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
@@ -636,8 +669,8 @@
 }
 .ex-gate h3 { margin: 0; font-family: var(--m-serif); font-size: 22px; letter-spacing: 0.1em; color: var(--m-ink-1); }
 .ex-gate.is-main h3 { font-size: 26px; }
-.ex-gate p { margin: 0; font-size: 13px; line-height: 1.75; color: var(--m-ink-2); }
-.ex-gate-go { font-size: 12px; letter-spacing: 0.22em; color: var(--m-gold-light); }
+.ex-gate p { margin: 0; font-size: 16px; line-height: 1.75; color: var(--m-ink-2); }
+.ex-gate-go { font-size: 13.5px; letter-spacing: 0.22em; color: var(--m-gold-light); }
 .ex-play { display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); gap: 26px; align-items: start; }
 .ex-puzzle {
   display: grid;
@@ -686,7 +719,7 @@
   text-align: center;
   color: var(--m-ink-1);
 }
-.ex-q-meta { margin: 0; font-family: var(--m-mono); font-size: 12px; letter-spacing: 0.2em; text-align: center; color: var(--m-gold); }
+.ex-q-meta { margin: 0; font-family: var(--m-mono); font-size: 13.5px; letter-spacing: 0.2em; text-align: center; color: var(--m-gold); }
 .ex-opts { display: grid; gap: 10px; }
 .ex-opt {
   padding: 13px 18px;
@@ -694,7 +727,7 @@
   border: 1px solid var(--m-gold-line);
   background: var(--m-bg-deep);
   color: var(--m-ink-1);
-  font-size: 15px;
+  font-size: 18px;
   text-align: left;
   transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
@@ -702,7 +735,7 @@
 .ex-opt:disabled { cursor: default; }
 .ex-opt.is-right { border-color: var(--m-gold-light); background: linear-gradient(90deg, rgba(217, 178, 111, 0.24), transparent); box-shadow: 0 0 22px -6px var(--m-gold); }
 .ex-opt.is-wrong { border-color: var(--m-crimson-bright); background: linear-gradient(90deg, var(--m-crimson-soft), transparent); }
-.ex-explain { margin: 0; padding: 12px 14px; border-left: 2px solid var(--m-gold); background: var(--m-gold-soft); font-size: 13.5px; line-height: 1.85; color: var(--m-ink-2); }
+.ex-explain { margin: 0; padding: 12px 14px; border-left: 2px solid var(--m-gold); background: var(--m-gold-soft); font-size: 17px; line-height: 1.85; color: var(--m-ink-2); }
 .ex-ticket {
   position: relative;
   display: grid;
@@ -717,8 +750,8 @@
 }
 .ex-ticket.is-sealed { border-style: solid; }
 .ex-ticket h3 { margin: 0; font-family: var(--m-serif); font-size: 20px; letter-spacing: 0.08em; color: var(--m-ink-1); }
-.ex-ticket p { margin: 0; font-size: 13px; line-height: 1.75; color: var(--m-ink-2); }
-.ex-ticket-amount { font-family: var(--m-mono); font-size: 15px; color: var(--m-gold-light); }
+.ex-ticket p { margin: 0; font-size: 16px; line-height: 1.75; color: var(--m-ink-2); }
+.ex-ticket-amount { font-family: var(--m-mono); font-size: 18px; color: var(--m-gold-light); }
 .ex-seal {
   position: absolute;
   top: 16px;
@@ -732,7 +765,7 @@
   border: 1.5px solid var(--m-crimson-bright);
   color: var(--m-crimson-bright);
   font-family: var(--m-serif);
-  font-size: 15px;
+  font-size: 18px;
   letter-spacing: 0.1em;
 }
 .ex-seal.is-stamping { animation: ex-stamp 0.45s var(--m-ease-out); }
@@ -775,16 +808,16 @@ html[data-lite-fx='1'] .ex-weave .weft { animation: none; }
 .ex-thread { display: grid; gap: 16px; }
 .ex-thread-foot { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 16px; align-items: center; }
 .ex-step-text { display: grid; gap: 4px; }
-.ex-step-title { font-family: var(--m-serif); font-size: 16px; letter-spacing: 0.06em; color: var(--m-ink-1); }
-.ex-step-body { font-size: 13px; line-height: 1.7; color: var(--m-ink-2); }
+.ex-step-title { font-family: var(--m-serif); font-size: 18px; letter-spacing: 0.06em; color: var(--m-ink-1); }
+.ex-step-body { font-size: 16px; line-height: 1.7; color: var(--m-ink-2); }
 
 /* 卡片里的文字一律用 span（按钮里只放行内元素） */
-.ex-card-title { font-family: var(--m-serif); font-size: 17px; letter-spacing: 0.06em; color: var(--m-ink-1); }
+.ex-card-title { font-family: var(--m-serif); font-size: 18px; letter-spacing: 0.06em; color: var(--m-ink-1); }
 .ex-card.is-featured .ex-card-title { font-size: 20px; }
 .ex-card-copy {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.7;
   color: var(--m-ink-2);
   -webkit-line-clamp: 2;
@@ -794,7 +827,7 @@ html[data-lite-fx='1'] .ex-weave .weft { animation: none; }
 /* 海报门与问答选项：按钮里只放行内元素，选项按序号依次入场 */
 .ex-gate-title { font-family: var(--m-serif); font-size: 22px; letter-spacing: 0.1em; color: var(--m-ink-1); }
 .ex-gate.is-main .ex-gate-title { font-size: 26px; }
-.ex-gate-body { font-size: 13px; line-height: 1.75; color: var(--m-ink-2); }
+.ex-gate-body { font-size: 16px; line-height: 1.75; color: var(--m-ink-2); }
 .ex-opt { animation: ex-rise 0.4s var(--m-ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
 @media (prefers-reduced-motion: reduce) {
   .ex-opt { animation: none; }

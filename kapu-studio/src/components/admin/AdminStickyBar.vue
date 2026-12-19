@@ -28,7 +28,7 @@ defineProps({
   backdrop-filter: saturate(1.5) blur(10px);
   box-shadow: 0 -1px 0 var(--ui-border), var(--shadow-pop, 0 10px 24px -18px rgba(16, 24, 40, 0.4));
 }
-.hint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ui-text-3); }
+.hint { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ui-text-3); }
 .ops { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 @media (max-width: 720px) {
   .admin-sticky {

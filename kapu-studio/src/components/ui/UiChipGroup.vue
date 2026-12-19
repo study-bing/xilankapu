@@ -50,13 +50,13 @@ function toggle(value) {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 30px;
+  height: 34px;
   padding: 0 11px;
   border: 1px solid var(--ui-border-strong);
   border-radius: 999px;
   background: var(--ui-surface);
   color: var(--ui-text-2);
-  font-size: 12.5px;
+  font-size: 15px;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
@@ -72,7 +72,7 @@ function toggle(value) {
   font-weight: 550;
 }
 .ui-chip:disabled { opacity: 0.55; cursor: not-allowed; }
-.ui-chips-empty { font-size: 12px; color: var(--ui-text-3); }
+.ui-chips-empty { font-size: 13.5px; color: var(--ui-text-3); }
 @media (prefers-reduced-motion: reduce) {
   .ui-chip { transition: none; }
 }

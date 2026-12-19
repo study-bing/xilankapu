@@ -250,8 +250,8 @@ function exportCsv() {
 }
 .mat-item.on { border-color: color-mix(in srgb, var(--ui-primary) 38%, transparent); background: var(--ui-primary-soft); }
 .mat-head { display: flex; align-items: center; gap: 8px; cursor: pointer; }
-.mat-name { flex: 1; font-size: 13px; color: var(--ui-text); }
-.mat-price { font-size: 12px; color: var(--ui-text-3); }
+.mat-name { flex: 1; font-size: 16px; color: var(--ui-text); }
+.mat-price { font-size: 13.5px; color: var(--ui-text-3); }
 .mat-qty { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 10px; align-items: end; }
 .mat-qty :deep(.ui-switch-row) { padding-bottom: 8px; }
 .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
@@ -263,7 +263,7 @@ function exportCsv() {
   border: 1px solid var(--ui-border);
   background: var(--ui-surface-2);
 }
-.metric span { font-size: 11.5px; color: var(--ui-text-3); }
+.metric span { font-size: 13px; color: var(--ui-text-3); }
 .metric b { font-size: 17px; font-weight: 650; color: var(--ui-text); }
 @media (max-width: 860px) {
   .mat-qty { grid-template-columns: 1fr 1fr; }

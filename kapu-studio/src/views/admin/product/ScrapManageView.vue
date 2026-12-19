@@ -132,7 +132,7 @@ function gradeTone(level) {
           <UiField label="宽 mm"><UiInput v-model.number="editing.widthMm" type="number" /></UiField>
           <UiField label="高 mm"><UiInput v-model.number="editing.heightMm" type="number" /></UiField>
         </div>
-        <UiField label="规则版本" hint="对应分级标准里的版本号"><UiInput v-model="editing.ruleVersion" /></UiField>
+        <UiField label="规则版本" hint="对应分级标准里的版本号；仅后台对账用，前台不显示"><UiInput v-model="editing.ruleVersion" /></UiField>
         <p class="a-subhead">缺陷说明</p>
         <UiField label="公开说明" hint="前台可见，建议写不伤客的客观描述"><UiInput kind="textarea" v-model="editing.publicDefectNote" /></UiField>
         <UiField label="内部记录" hint="仅后台可见"><UiInput kind="textarea" v-model="editing.internalDefectNote" /></UiField>

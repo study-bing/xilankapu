@@ -29,7 +29,7 @@
   background: transparent;
   border-radius: 999px;
   padding: 7px 14px;
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: 0.06em;
   color: var(--m-ink-2);
   transition: color 0.2s ease, border-color 0.2s ease;
@@ -43,7 +43,7 @@
 }
 .wk-bar-title p {
   margin: 0;
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0.3em;
   color: var(--m-gold);
 }
@@ -73,7 +73,7 @@
   padding: 6px 14px;
   border: 1px solid transparent;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 13.5px;
   letter-spacing: 0.08em;
   white-space: nowrap;
   color: var(--m-ink-3);
@@ -109,7 +109,7 @@
   margin-left: 0;
 }
 .wk-bar-price span {
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0.22em;
   color: var(--m-ink-3);
 }
@@ -122,13 +122,13 @@
 
 .wk-kicker {
   margin: 0;
-  font-size: 12px;
+  font-size: 13.5px;
   letter-spacing: 0.34em;
   color: var(--m-gold);
 }
 .wk-empty {
   margin: 4px 0;
-  font-size: 12.5px;
+  font-size: 15px;
   line-height: 1.65;
   color: var(--m-ink-3);
 }
@@ -151,7 +151,7 @@
 }
 .wk-missing p {
   margin: 0;
-  font-size: 14px;
+  font-size: 17px;
   color: var(--m-ink-2);
 }
 
@@ -188,7 +188,7 @@
 .wk-lead {
   margin: 12px 0 0;
   max-width: 42em;
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.85;
   color: var(--m-ink-2);
 }
@@ -199,7 +199,7 @@
   border: 1px solid color-mix(in srgb, var(--m-crimson-bright) 50%, transparent);
   border-radius: 12px;
   background: var(--m-crimson-soft);
-  font-size: 13.5px;
+  font-size: 17px;
   line-height: 1.75;
   color: var(--m-ink-1);
 }
@@ -219,7 +219,7 @@
   background: transparent;
   border-radius: 999px;
   padding: 7px 16px;
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: 0.08em;
   color: var(--m-ink-2);
   transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
@@ -287,7 +287,7 @@
 }
 .wk-card-body em {
   font-style: normal;
-  font-size: 11.5px;
+  font-size: 13px;
   letter-spacing: 0.24em;
   color: var(--m-gold);
 }
@@ -299,7 +299,7 @@
   color: var(--m-ink-1);
 }
 .wk-card-desc {
-  font-size: 13.5px;
+  font-size: 17px;
   line-height: 1.75;
   color: var(--m-ink-2);
 }
@@ -319,16 +319,16 @@
 .wk-price small {
   margin-left: 3px;
   font-family: var(--m-sans);
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--m-ink-3);
 }
 .wk-price.is-muted {
   font-family: var(--m-sans);
-  font-size: 13px;
+  font-size: 16px;
   color: var(--m-ink-3);
 }
 .wk-sales {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--m-ink-3);
 }
 /* 等级选择弹窗：点卡片后弹出，网格保持不动 */
@@ -406,7 +406,7 @@
   overflow-y: auto;
 }
 .wk-pick-type {
-  font-size: 11.5px;
+  font-size: 13px;
   letter-spacing: 0.24em;
   color: var(--m-gold);
 }
@@ -420,13 +420,13 @@
   color: var(--m-ink-1);
 }
 .wk-pick-desc {
-  font-size: 13.5px;
+  font-size: 17px;
   line-height: 1.75;
   color: var(--m-ink-2);
 }
 .wk-pick-label {
   margin: 12px 0 2px;
-  font-size: 12px;
+  font-size: 13.5px;
   letter-spacing: 0.24em;
   color: var(--m-gold);
 }
@@ -471,18 +471,18 @@
   min-width: 0;
 }
 .wk-grade-copy strong {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
   color: var(--m-ink-1);
 }
 .wk-grade-copy small {
-  font-size: 12px;
+  font-size: 13.5px;
   line-height: 1.6;
   color: var(--m-ink-2);
 }
 .wk-grade-copy em {
   font-style: normal;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--m-gold);
 }
 .wk-grade-price {
@@ -497,7 +497,7 @@
 }
 .wk-grade-price i {
   font-style: normal;
-  font-size: 12px;
+  font-size: 13.5px;
   letter-spacing: 0.08em;
   color: var(--m-ink-3);
 }
@@ -540,7 +540,7 @@
   background: transparent;
   border-radius: 999px;
   padding: 7px 4px;
-  font-size: 12.5px;
+  font-size: 15px;
   letter-spacing: 0.06em;
   color: var(--m-ink-3);
   transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
@@ -564,13 +564,13 @@
 }
 .wk-lib-head {
   margin: 0 0 2px;
-  font-size: 12px;
+  font-size: 13.5px;
   letter-spacing: 0.16em;
   color: var(--m-gold);
 }
 .wk-lib-foot {
   margin: 6px 0 0;
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.65;
   color: var(--m-ink-3);
 }
@@ -623,7 +623,7 @@
   min-width: 0;
 }
 .wk-scrap-copy b {
-  font-size: 13.5px;
+  font-size: 17px;
   font-weight: 600;
   color: var(--m-ink-1);
 }
@@ -632,13 +632,13 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--m-ink-2);
 }
 .wk-scrap-copy em {
   font-style: normal;
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   color: var(--m-ink-3);
 }
@@ -650,7 +650,7 @@
   border-radius: 999px;
   background: var(--m-crimson-soft);
   font-style: normal;
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   color: var(--m-crimson-bright);
   opacity: 0;
@@ -672,7 +672,7 @@
   background: transparent;
   border-radius: 999px;
   padding: 4px 12px;
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--m-gold-light);
 }
 .portal-root .wk-mini:disabled {
@@ -686,7 +686,7 @@
   gap: 10px;
   padding: 9px 4px;
   border-bottom: 1px dashed var(--m-gold-line);
-  font-size: 13px;
+  font-size: 16px;
   color: var(--m-ink-1);
 }
 .wk-mat span {
@@ -698,13 +698,13 @@
   font-weight: 600;
 }
 .wk-mat small {
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--m-ink-3);
 }
 .wk-mat em {
   flex: none;
   font-style: normal;
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--m-ink-2);
   font-variant-numeric: tabular-nums;
 }
@@ -760,7 +760,7 @@
   background: transparent;
   border-radius: 999px;
   padding: 6px 14px;
-  font-size: 12.5px;
+  font-size: 15px;
   letter-spacing: 0.06em;
   color: var(--m-ink-3);
   transition: color 0.2s ease, background 0.2s ease;
@@ -773,7 +773,7 @@
   color: var(--m-ink-1);
 }
 .wk-stage-tag {
-  font-size: 11.5px;
+  font-size: 13px;
   letter-spacing: 0.18em;
   color: var(--m-gold);
 }
@@ -818,7 +818,7 @@
   border: 1px solid var(--m-gold-line);
   border-radius: 999px;
   background: var(--m-glass-strong);
-  font-size: 11.5px;
+  font-size: 13px;
   letter-spacing: 0.16em;
   color: var(--m-gold-light);
 }
@@ -839,12 +839,12 @@
 }
 .wk-stage-empty p {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 17px;
   letter-spacing: 0.08em;
   color: var(--m-ink-1);
 }
 .wk-stage-empty small {
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--m-ink-3);
 }
 .wk-3d-wait {
@@ -852,7 +852,7 @@
   display: grid;
   place-items: center;
   height: 100%;
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: 0.14em;
   color: var(--m-ink-3);
 }
@@ -899,7 +899,7 @@
   background: transparent;
   border-radius: 999px;
   padding: 6px 12px;
-  font-size: 12.5px;
+  font-size: 15px;
   letter-spacing: 0.04em;
   color: var(--m-ink-2);
   transition: color 0.2s ease, background 0.2s ease;
@@ -918,7 +918,7 @@
 }
 .wk-hint {
   margin: 0 0 0 auto;
-  font-size: 11.5px;
+  font-size: 13px;
   letter-spacing: 0.04em;
   color: var(--m-ink-3);
 }
@@ -955,7 +955,7 @@
   margin-top: 16px;
   padding-top: 14px;
   border-top: 1px dashed var(--m-gold-line);
-  font-size: 13px;
+  font-size: 16px;
   color: var(--m-ink-2);
 }
 .wk-grade-tabs {
@@ -963,13 +963,13 @@
   gap: 4px;
 }
 .portal-root .wk-grade-tabs button {
-  width: 34px;
-  height: 30px;
+  width: 42px;
+  height: 38px;
   border: 1px solid var(--m-gold-line);
   border-radius: 10px;
   background: transparent;
   font-family: var(--m-serif);
-  font-size: 14px;
+  font-size: 17px;
   color: var(--m-ink-2);
   transition: border-color 0.2s ease, background 0.2s ease;
 }
@@ -983,7 +983,7 @@
 }
 .wk-rule {
   margin: 10px 0 0;
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.7;
   color: var(--m-ink-3);
 }
@@ -998,7 +998,7 @@
   gap: 10px;
   padding: 10px 0;
   border-bottom: 1px dashed var(--m-gold-line);
-  font-size: 13px;
+  font-size: 16px;
   color: var(--m-ink-1);
 }
 .wk-row-name small {
@@ -1006,7 +1006,7 @@
   padding: 1px 7px;
   border: 1px solid var(--m-gold-line);
   border-radius: 999px;
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--m-ink-3);
 }
 .wk-stepper {
@@ -1042,14 +1042,14 @@
   margin-top: 18px;
 }
 .wk-sum span {
-  font-size: 12px;
+  font-size: 13.5px;
   letter-spacing: 0.1em;
   color: var(--m-ink-3);
 }
 .wk-sum small {
   display: block;
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--m-ink-2);
 }
 .wk-sum strong {
@@ -1061,7 +1061,7 @@
 }
 .wk-note {
   margin: 12px 0 0;
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.65;
   color: var(--m-ink-3);
 }
@@ -1076,7 +1076,7 @@
   border-radius: 12px;
   background: linear-gradient(135deg, var(--m-crimson-bright) 0%, var(--m-crimson) 55%, var(--m-crimson-deep) 100%);
   font-family: var(--m-serif);
-  font-size: 15px;
+  font-size: 18px;
   letter-spacing: 0.14em;
   color: var(--m-ink-1);
   box-shadow: 0 18px 30px -24px rgba(0, 0, 0, 0.9), inset 0 1px 0 color-mix(in srgb, var(--m-gold-light) 26%, transparent);
@@ -1130,7 +1130,7 @@
   border: 1px solid var(--m-gold-line);
   border-radius: 10px;
   background: var(--m-bg-deep);
-  font-size: 13.5px;
+  font-size: 17px;
   line-height: 1.7;
   color: var(--m-ink-2);
 }
@@ -1179,7 +1179,7 @@
   left: 18px;
   bottom: 16px;
   margin: 0;
-  font-size: 12px;
+  font-size: 13.5px;
   letter-spacing: 0.12em;
   color: var(--m-ink-3);
   pointer-events: none;
@@ -1194,7 +1194,7 @@
 }
 .wk-3d-tools .m-btn {
   padding: 7px 14px;
-  font-size: 12.5px;
+  font-size: 15px;
 }
 .wk-3d-tools .m-btn.is-on {
   border-color: var(--m-gold-light);
@@ -1215,7 +1215,7 @@
 }
 .wk-3d-fallback p {
   margin: 0;
-  font-size: 13px;
+  font-size: 16px;
   color: var(--m-ink-3);
 }
 .wk-3d-loading {
@@ -1228,7 +1228,7 @@
   border: 1px solid var(--m-gold-line);
   border-radius: 999px;
   background: var(--m-glass-strong);
-  font-size: 12.5px;
+  font-size: 15px;
   letter-spacing: 0.1em;
   color: var(--m-ink-2);
   pointer-events: none;
@@ -1238,7 +1238,7 @@
   padding: 8px 16px;
   border-top: 1px solid var(--m-gold-line);
   background: var(--m-glass-strong);
-  font-size: 11.5px;
+  font-size: 13px;
   letter-spacing: 0.1em;
   text-align: center;
   color: var(--m-ink-3);
@@ -1321,7 +1321,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: 0.1em;
   color: var(--m-gold-light);
 }
@@ -1332,7 +1332,7 @@
   border: 1px solid var(--m-gold-line);
   border-radius: 999px;
   background: var(--m-glass-strong);
-  font-size: 12px;
+  font-size: 13.5px;
   letter-spacing: 0.14em;
   color: var(--m-ink-1);
   pointer-events: none;
@@ -1376,7 +1376,7 @@
   background: var(--m-bg-deep);
 }
 .wk-pair figcaption {
-  font-size: 12px;
+  font-size: 13.5px;
   letter-spacing: 0.16em;
   text-align: center;
   color: var(--m-ink-3);
@@ -1411,7 +1411,7 @@
   border: 2px solid var(--m-crimson-bright);
   border-radius: 12px;
   font-family: var(--m-serif);
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: 0.1em;
   text-align: center;
   color: var(--m-crimson-bright);
@@ -1430,19 +1430,19 @@
   gap: 4px;
 }
 .wk-plaque dt {
-  font-size: 11.5px;
+  font-size: 13px;
   letter-spacing: 0.24em;
   color: var(--m-gold);
 }
 .wk-plaque dd {
   margin: 0;
-  font-size: 14px;
+  font-size: 17px;
   line-height: 1.8;
   color: var(--m-ink-2);
 }
 .wk-plaque dd small {
   display: block;
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--m-ink-3);
 }
 .wk-plaque dd.wk-cert-price {
@@ -1494,7 +1494,7 @@
 }
 .wk-order p {
   margin: 2px 0;
-  font-size: 13px;
+  font-size: 16px;
   color: var(--m-ink-2);
 }
 .wk-order p.wk-order-price {
@@ -1571,7 +1571,7 @@ html[data-lite-fx='1'] .wk-pick-mask {
   border: 1px solid var(--p-border);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.9);
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--p-muted);
   pointer-events: none;
 }

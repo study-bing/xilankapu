@@ -207,7 +207,7 @@ function save() {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--text-2);
   padding: 2px 0;
 }
@@ -228,17 +228,17 @@ function save() {
   background: color-mix(in srgb, var(--ui-surface-2) 82%, var(--ui-primary-soft));
 }
 .switch-title {
-  font-size: 12.5px;
+  font-size: 15px;
   font-weight: 500;
 }
 .switch-desc {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--text-3);
   margin-top: 1px;
   line-height: 1.5;
 }
 .error-text {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--danger);
 }
 </style>

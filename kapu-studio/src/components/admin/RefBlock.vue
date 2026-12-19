@@ -36,7 +36,7 @@ const emit = defineEmits(['close'])
   border-radius: 10px;
   background: var(--ui-surface-2);
   color: var(--ui-text-2);
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.7;
 }
 .ref-list li + li {
