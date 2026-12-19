@@ -643,7 +643,7 @@
         <li>回到解压出来的文件夹，${t?"双击「双击启动（Mac）.command」":"双击「双击启动（Windows）.bat」"}；</li>
         <li>浏览器会自动打开 <b>http://127.0.0.1:${t0}</b>，从这里进就是完整效果。</li>
       </ol>
-      <p class="fpg-note">看到「127.0.0.1 拒绝连接」，说明脚本还没跑起来：${t?"右键脚本 → 打开（首次会被系统拦一次）。":"确认电脑装了 Python，或换个浏览器再试。"}</p>
+      <p class="fpg-note">看到「127.0.0.1 拒绝连接」，说明脚本还没跑起来：${t?"右键脚本 → 打开（首次会被系统拦一次）。":"关掉旧窗口重新双击脚本，或换 Chrome / Edge 再试。"}</p>
       <div class="fpg-actions">
         <a class="fpg-primary" href="http://127.0.0.1:${t0}/${window.location.hash||"#/portal"}">我已经启动了，进去</a>
         <button class="fpg-ghost" type="button" data-skip>先不用 3D，继续浏览</button>

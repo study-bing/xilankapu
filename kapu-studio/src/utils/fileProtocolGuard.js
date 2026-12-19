@@ -41,7 +41,7 @@ export function installFileProtocolGuard() {
       </ol>
       <p class="fpg-note">看到「127.0.0.1 拒绝连接」，说明脚本还没跑起来：${isMac
         ? '右键脚本 → 打开（首次会被系统拦一次）。'
-        : '确认电脑装了 Python，或换个浏览器再试。'}</p>
+        : '关掉旧窗口重新双击脚本，或换 Chrome / Edge 再试。'}</p>
       <div class="fpg-actions">
         <a class="fpg-primary" href="http://127.0.0.1:${PORT}/${window.location.hash || '#/portal'}">我已经启动了，进去</a>
         <button class="fpg-ghost" type="button" data-skip>先不用 3D，继续浏览</button>

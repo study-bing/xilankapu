@@ -161,6 +161,8 @@ fs.writeFileSync(
 - Windows：双击「${WIN_LAUNCHER}」
 脚本会在本机起一个服务，并自动打开 http://127.0.0.1:4173
 
+不用装 Python、Node 或任何软件：Mac 用系统自带的 python3 / ruby，Windows 用系统自带的 PowerShell。
+
 为什么要先启动：直接双击 html 时，浏览器只允许网页读到图片显示，不允许把图片交给 3D 渲染，
 纹样 3D 检视、DIY 3D 预览会自动退回静态图，看着就像「3D 没了」；而且两种打开方式的本地数据不互通。
 
@@ -203,30 +205,116 @@ fs.writeFileSync(
 fs.writeFileSync(
   path.join(shareDir, MAC_LAUNCHER),
   `#!/bin/bash
+# 学生电脑不一定装 Python：macOS 自带 Ruby 也能起静态服务，按 python3 → python → ruby 依次尝试。
 cd "$(dirname "$0")" || exit 1
 PORT=4173
-if command -v python3 >/dev/null 2>&1; then
-  PY=python3
-elif command -v python >/dev/null 2>&1; then
-  PY=python
-else
-  echo "这台电脑没有找到 Python，无法启动本地服务。"
-  echo "请安装 Python（python.org）后再双击本脚本，或双击「打开我.html」先看图文版。"
-  read -r -p "按回车关闭"
-  exit 1
-fi
+URL="http://127.0.0.1:$PORT"
 
 if lsof -nP -iTCP:$PORT -sTCP:LISTEN >/dev/null 2>&1; then
   echo "端口 $PORT 已被占用，可能上一次的窗口还没关。"
-  echo "先直接打开 http://127.0.0.1:$PORT 试试；不行就关掉旧窗口再双击本脚本。"
-  open "http://127.0.0.1:$PORT"
+  echo "先直接打开 $URL 试试；不行就关掉旧窗口再双击本脚本。"
+  open "$URL"
   read -r -p "按回车关闭"
   exit 0
 fi
 
-echo "正在启动展厅服务：http://127.0.0.1:$PORT"
-( sleep 1; open "http://127.0.0.1:$PORT" ) &
-"$PY" -m http.server "$PORT"
+echo "正在启动展厅服务：$URL"
+( sleep 1; open "$URL" ) &
+
+if command -v python3 >/dev/null 2>&1; then
+  exec python3 -m http.server "$PORT" --bind 127.0.0.1
+elif command -v python >/dev/null 2>&1; then
+  exec python -m http.server "$PORT" --bind 127.0.0.1
+elif [ -x /usr/bin/ruby ]; then
+  exec /usr/bin/ruby -run -e httpd . -p "$PORT" -b 127.0.0.1
+else
+  echo "这台电脑没有可用的本地服务（python3 / python / ruby 都没找到）。"
+  echo "可以先用浏览器打开「打开我.html」看图文版，3D 需要另找一台电脑演示。"
+  read -r -p "按回车关闭"
+  exit 1
+fi
+`
+)
+
+/** Windows：用系统自带的 PowerShell 起 HttpListener，不需要装 Python / Node。 */
+// PowerShell 5.1 默认按 ANSI 读脚本，带 BOM 才能正确显示中文提示
+fs.writeFileSync(
+  path.join(shareDir, 'serve.ps1'),
+  `\ufeff# 静态文件服务：给「双击启动（Windows）.bat」调用，只监听本机 127.0.0.1。
+$ErrorActionPreference = 'Stop'
+$port = 4173
+$root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$prefix = "http://127.0.0.1:$port/"
+$listener = New-Object System.Net.HttpListener
+$listener.Prefixes.Add($prefix)
+try {
+  $listener.Start()
+} catch {
+  Write-Host "端口 $port 已被占用，可能上一次的窗口还没关。"
+  Write-Host "先直接打开 http://127.0.0.1:$port 试试；不行就关掉旧窗口再双击启动脚本。"
+  try { Start-Process "http://127.0.0.1:$port/" } catch {}
+  exit 1
+}
+
+$types = @{
+  '.html' = 'text/html; charset=utf-8'
+  '.htm'  = 'text/html; charset=utf-8'
+  '.js'   = 'application/javascript; charset=utf-8'
+  '.css'  = 'text/css; charset=utf-8'
+  '.json' = 'application/json; charset=utf-8'
+  '.txt'  = 'text/plain; charset=utf-8'
+  '.png'  = 'image/png'
+  '.jpg'  = 'image/jpeg'
+  '.jpeg' = 'image/jpeg'
+  '.gif'  = 'image/gif'
+  '.webp' = 'image/webp'
+  '.svg'  = 'image/svg+xml'
+  '.ico'  = 'image/x-icon'
+  '.mp3'  = 'audio/mpeg'
+  '.mp4'  = 'video/mp4'
+  '.woff' = 'font/woff'
+  '.woff2' = 'font/woff2'
+  '.ttf'  = 'font/ttf'
+}
+
+Write-Host "正在启动展厅服务：http://127.0.0.1:$port"
+Start-Process "http://127.0.0.1:$port/"
+
+while ($listener.IsListening) {
+  $ctx = $listener.GetContext()
+  $req = $ctx.Request
+  $res = $ctx.Response
+  try {
+    $rel = [System.Uri]::UnescapeDataString($req.Url.AbsolutePath).TrimStart('/')
+    if ([string]::IsNullOrWhiteSpace($rel)) { $rel = 'index.html' }
+    $full = [System.IO.Path]::GetFullPath((Join-Path $root $rel))
+    $rootFull = [System.IO.Path]::GetFullPath($root)
+    if (-not $full.StartsWith($rootFull, [System.StringComparison]::OrdinalIgnoreCase)) {
+      $res.StatusCode = 403
+      $res.Close()
+      continue
+    }
+    if (Test-Path $full -PathType Leaf) {
+      $ext = [System.IO.Path]::GetExtension($full).ToLowerInvariant()
+      $type = $types[$ext]
+      if (-not $type) { $type = 'application/octet-stream' }
+      $bytes = [System.IO.File]::ReadAllBytes($full)
+      $res.ContentType = $type
+      $res.ContentLength64 = $bytes.Length
+      $res.OutputStream.Write($bytes, 0, $bytes.Length)
+    } else {
+      $res.StatusCode = 404
+      $msg = [System.Text.Encoding]::UTF8.GetBytes('404 not found')
+      $res.ContentType = 'text/plain; charset=utf-8'
+      $res.ContentLength64 = $msg.Length
+      $res.OutputStream.Write($msg, 0, $msg.Length)
+    }
+  } catch {
+    try { $res.StatusCode = 500 } catch {}
+  } finally {
+    try { $res.Close() } catch {}
+  }
+}
 `
 )
 
@@ -235,21 +323,14 @@ fs.writeFileSync(
   `@echo off
 chcp 65001 >nul
 cd /d "%~dp0"
-set PORT=4173
-set PY=
-where python >nul 2>nul && set PY=python
-if not defined PY (
-  where py >nul 2>nul && set PY=py
-)
-if not defined PY (
-  echo 这台电脑没有找到 Python，无法启动本地服务。
-  echo 请先安装 Python（python.org），或双击「打开我.html」先看图文版。
+echo 正在启动展厅服务：http://127.0.0.1:4173
+echo 看的时候不要关掉这个窗口，看完再关。
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0serve.ps1"
+if errorlevel 1 (
+  echo.
+  echo 启动失败。可以把这窗口截图发给老师；也可以先双击「打开我.html」看图文版。
   pause
-  exit /b 1
 )
-echo 正在启动展厅服务：http://127.0.0.1:%PORT%
-start "" cmd /c "timeout /t 2 >nul & start "" http://127.0.0.1:%PORT%"
-%PY% -m http.server %PORT%
 `
 )
 
