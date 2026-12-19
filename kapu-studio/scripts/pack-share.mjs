@@ -59,6 +59,23 @@ fs.rmSync(shareDir, { recursive: true, force: true })
 fs.mkdirSync(shareDir, { recursive: true })
 fs.writeFileSync(path.join(shareDir, '打开我.html'), html)
 
+/** 启动脚本打开的是 http://127.0.0.1:4173/，根目录必须有 index.html 才不会落到目录列表。 */
+fs.writeFileSync(
+  path.join(shareDir, 'index.html'),
+  `<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>西兰卡普 · 土家织锦</title>
+    <script>location.replace('打开我.html' + (location.hash || '#/portal'))</script>
+  </head>
+  <body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0a09;color:#ecdcbe;font-family:'KaiTi','楷体',serif">
+    <p>正在进入展厅… <a href="打开我.html#/portal" style="color:#d9b26f">没自动跳转就点这里</a></p>
+  </body>
+</html>
+`
+)
+
 const bot = path.join(outDir, 'bot.png')
 if (fs.existsSync(bot)) fs.copyFileSync(bot, path.join(shareDir, 'bot.png'))
 
@@ -68,14 +85,15 @@ if (fs.existsSync(publicAssets)) {
 }
 
 /**
- * 交付给用户的六个入口，双击即用，都不经过彼此：
- *  - ① 前台展厅.html              → 打开我.html#/portal              演示用
- *  - ② 后台-展厅制作.html          → 打开我.html#/admin/exhibition/base  投标项1：线上数字展厅制作
- *  - ③ 后台-智能客服.html          → 打开我.html#/studio               投标项2：智能客服（智能体工坊）
- *  - ④ 后台-纹样与配件数据库.html  → 打开我.html#/admin/patterns       投标项3：盲盒纹样与配件数据库
- *  - ⑤ 后台-DIY组合与成本.html     → 打开我.html#/admin/combos         投标项4：DIY 组合方案与成本联动
- *  - ⑥ 一键复原.html               → 打开我.html#/restore              改乱了 / 删错了，一键回到交付时的样子
- * 双击即可（file:// 下 hash 路由可用）；用启动脚本时把地址换成 http://127.0.0.1:4173/#/admin 形式。
+ * 交付给学生的六个入口。每个入口先探测 127.0.0.1:4173：
+ *  - 启动脚本已经在跑 → 直接进 HTTP 版（3D 完整，和开发环境一致）
+ *  - 没在跑 → 落到 file:// 的 打开我.html，由页面里的引导层提示先双击启动脚本
+ *  - ① 前台展厅.html              → #/portal              演示用
+ *  - ② 后台-展厅制作.html          → #/admin/exhibition/base  服务项1：线上数字展厅制作
+ *  - ③ 后台-智能客服.html          → #/studio               服务项2：智能客服（智能体工坊）
+ *  - ④ 后台-纹样与配件数据库.html  → #/admin/patterns       服务项3：盲盒纹样与配件数据库
+ *  - ⑤ 后台-DIY组合与成本.html     → #/admin/combos         服务项4：DIY 组合方案与成本联动
+ *  - ⑥ 一键复原.html               → #/restore              改乱了 / 删错了，一键回到交付时的样子
  * 注意：四个后台入口只是落地页不同，侧边导航仍是同一套（同一个单文件应用），
  * 所以从任一后台入口进去后，仍可点到其他模块。
  */
@@ -89,7 +107,8 @@ const ENTRIES = [
 ]
 
 for (const entry of ENTRIES) {
-  const target = `打开我.html${entry.hash}`
+  const fileTarget = `打开我.html${entry.hash}`
+  const httpTarget = `http://127.0.0.1:4173/${entry.hash}`
   fs.writeFileSync(
     path.join(shareDir, entry.file),
     `<!DOCTYPE html>
@@ -97,7 +116,6 @@ for (const entry of ENTRIES) {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="refresh" content="0; url=${target}" />
     <title>${entry.title} · 西兰卡普</title>
     <style>
       body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0b0a09; color: #ecdcbe;
@@ -106,19 +124,47 @@ for (const entry of ENTRIES) {
     </style>
   </head>
   <body>
-    <p>正在进入${entry.title}… <a href="${target}">没自动跳转就点这里</a></p>
-    <script>location.replace(${JSON.stringify(target)})</script>
+    <p>正在进入${entry.title}… <a href="${fileTarget}">没自动跳转就点这里</a></p>
+    <script>
+      /* 启动脚本已经在跑（127.0.0.1:4173 通）就直接进 HTTP 版，3D 才是完整的；
+         没在跑就落到 file:// 页面，由页面里的引导层告诉学生先去双击启动脚本。 */
+      ;(function () {
+        var done = false
+        var go = function (url) {
+          if (done) return
+          done = true
+          location.replace(url)
+        }
+        setTimeout(function () { go(${JSON.stringify(fileTarget)}) }, 1500)
+        try {
+          fetch('http://127.0.0.1:4173/favicon.ico', { mode: 'no-cors', cache: 'no-store' })
+            .then(function () { go(${JSON.stringify(httpTarget)}) })
+            .catch(function () {})
+        } catch (e) {}
+      })()
+    </script>
   </body>
 </html>
 `
   )
 }
 
+const MAC_LAUNCHER = '双击启动（Mac）.command'
+const WIN_LAUNCHER = '双击启动（Windows）.bat'
+
 fs.writeFileSync(
   path.join(shareDir, '使用说明.txt'),
   `西兰卡普 · 土家织锦
 
-【六个入口，双击就能用】
+【第一步：先双击启动脚本，不要先双击 html】
+- Mac：双击「${MAC_LAUNCHER}」（首次被系统拦，右键 → 打开）
+- Windows：双击「${WIN_LAUNCHER}」
+脚本会在本机起一个服务，并自动打开 http://127.0.0.1:4173
+
+为什么要先启动：直接双击 html 时，浏览器只允许网页读到图片显示，不允许把图片交给 3D 渲染，
+纹样 3D 检视、DIY 3D 预览会自动退回静态图，看着就像「3D 没了」；而且两种打开方式的本地数据不互通。
+
+【启动后，六个入口】
 ① 前台展厅.html —— 演示用，进展厅
 ② 后台-展厅制作.html —— 改展厅基础、展区内容、媒体素材、展陈、互动（对应服务项1）
 ③ 后台-智能客服.html —— 搭智能体客服与配套逐字稿（对应服务项2）
@@ -126,22 +172,21 @@ fs.writeFileSync(
 ⑤ 后台-DIY组合与成本.html —— 组合方案与成本联动、商品展示（对应服务项4）
 ⑥ 一键复原.html —— 改乱了、删错了，点它一键恢复到交付时的样子
 
-（直接双击「打开我.html」效果同 ①；四个后台入口进的是同一套后台，只是打开的模块不同）
-
-用 Chrome、Edge 或 Safari 打开即可。离线包已经内置完整的展厅、商品、纹样与 AI 讲解员配置，打开就能直接演示，不需要再逐项配置。页面数据存在本机浏览器里，关掉再开还在。
-
-如果双击后是空白页，不要直接用文件打开，改用旁边的启动脚本：
-- Mac：双击「启动.command」（若被系统拦截，右键 → 打开）
-- Windows：双击「启动.bat」
-
-脚本会在本机打开 http://127.0.0.1:4173
-关掉黑色窗口，页面就停了。这种方式下六个入口照样能用，地址分别是：
+启动脚本跑起来后，也可以直接输地址：
 ① http://127.0.0.1:4173/#/portal
 ② http://127.0.0.1:4173/#/admin/exhibition/base
 ③ http://127.0.0.1:4173/#/studio
 ④ http://127.0.0.1:4173/#/admin/patterns
 ⑤ http://127.0.0.1:4173/#/admin/combos
 ⑥ http://127.0.0.1:4173/#/restore
+
+（四个后台入口进的是同一套后台，只是打开的模块不同）
+（关掉那个黑色窗口，页面就停了；下次再双击脚本即可）
+
+【只想先看一眼图文】
+双击「打开我.html」也能打开，但页面会先弹出提示层，说明 3D 不可用；
+点里面的「先不用 3D，继续浏览」可以继续看文字和图片。
+不要在这种双击模式里改内容——改了也不会带到启动脚本那边。
 
 【一键复原】
 把展厅、商品、纹样、互动和 AI 讲解员全部恢复到交付时的样子，不用进后台。
@@ -151,46 +196,65 @@ fs.writeFileSync(
 - 复原完页面会自动检查图片文件有没有被误删，缺了会列出来；磁盘上被删掉的文件要把交付包重新解压覆盖才能补回来
 - 已经打开的其他页面要刷新一下（Mac 按 Cmd+R，Windows 按 F5），才会用上复原后的内容
 
-小提示：请固定使用同一种打开方式（一直双击，或一直用启动脚本），两种方式的本地数据互不相通。想改文字或删内容，请看《西兰卡普数字化平台_学生零基础功能说明与搭建指南.md》里的改稿教程。
+改文字或删内容，请看《西兰卡普数字化平台_学生零基础功能说明与搭建指南.md》里的改稿教程。
 `
 )
 
 fs.writeFileSync(
-  path.join(shareDir, '启动.command'),
+  path.join(shareDir, MAC_LAUNCHER),
   `#!/bin/bash
-cd "$(dirname "$0")"
+cd "$(dirname "$0")" || exit 1
 PORT=4173
-URL="http://127.0.0.1:$PORT"
 if command -v python3 >/dev/null 2>&1; then
-  python3 -m http.server "$PORT" >/dev/null 2>&1 &
+  PY=python3
 elif command -v python >/dev/null 2>&1; then
-  python -m http.server "$PORT" >/dev/null 2>&1 &
+  PY=python
 else
-  echo "这台电脑没有 Python，请直接双击「打开我.html」"
+  echo "这台电脑没有找到 Python，无法启动本地服务。"
+  echo "请安装 Python（python.org）后再双击本脚本，或双击「打开我.html」先看图文版。"
   read -r -p "按回车关闭"
   exit 1
 fi
-sleep 0.4
-open "$URL"
-echo "已打开 $URL"
-echo "看完后关闭这个窗口即可停止。"
-wait
+
+if lsof -nP -iTCP:$PORT -sTCP:LISTEN >/dev/null 2>&1; then
+  echo "端口 $PORT 已被占用，可能上一次的窗口还没关。"
+  echo "先直接打开 http://127.0.0.1:$PORT 试试；不行就关掉旧窗口再双击本脚本。"
+  open "http://127.0.0.1:$PORT"
+  read -r -p "按回车关闭"
+  exit 0
+fi
+
+echo "正在启动展厅服务：http://127.0.0.1:$PORT"
+( sleep 1; open "http://127.0.0.1:$PORT" ) &
+"$PY" -m http.server "$PORT"
 `
 )
 
 fs.writeFileSync(
-  path.join(shareDir, '启动.bat'),
+  path.join(shareDir, WIN_LAUNCHER),
   `@echo off
+chcp 65001 >nul
 cd /d "%~dp0"
 set PORT=4173
-start http://127.0.0.1:%PORT%
-python -m http.server %PORT%
-if errorlevel 1 py -m http.server %PORT%
+set PY=
+where python >nul 2>nul && set PY=python
+if not defined PY (
+  where py >nul 2>nul && set PY=py
+)
+if not defined PY (
+  echo 这台电脑没有找到 Python，无法启动本地服务。
+  echo 请先安装 Python（python.org），或双击「打开我.html」先看图文版。
+  pause
+  exit /b 1
+)
+echo 正在启动展厅服务：http://127.0.0.1:%PORT%
+start "" cmd /c "timeout /t 2 >nul & start "" http://127.0.0.1:%PORT%"
+%PY% -m http.server %PORT%
 `
 )
 
-/** 后台与复原在双击模式下直接进对应页面；用启动脚本时把地址里的 #/portal 换掉即可，不再单独发脚本。 */
-fs.chmodSync(path.join(shareDir, '启动.command'), 0o755)
+/** 一键复原/后台/展厅都走启动脚本；这里只保留启动脚本的执行权限。 */
+fs.chmodSync(path.join(shareDir, MAC_LAUNCHER), 0o755)
 fs.rmSync(outDir, { recursive: true, force: true })
 
 const htmlSize = fs.statSync(path.join(shareDir, '打开我.html')).size
