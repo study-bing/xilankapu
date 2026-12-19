@@ -301,6 +301,7 @@ $types = @{
 }
 
 Write-Host "正在启动展厅服务：http://127.0.0.1:$port"
+Write-Host "看的时候不要关掉这个窗口，看完再关。"
 Start-Process "http://127.0.0.1:$port/"
 
 while ($listener.IsListening) {
@@ -341,21 +342,41 @@ while ($listener.IsListening) {
 `
 )
 
-fs.writeFileSync(
-  path.join(shareDir, WIN_LAUNCHER),
-  `@echo off
-chcp 65001 >nul
-cd /d "%~dp0"
-echo 正在启动展厅服务：http://127.0.0.1:4173
-echo 看的时候不要关掉这个窗口，看完再关。
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0serve.ps1"
-if errorlevel 1 (
-  echo.
-  echo 启动失败。可以把这窗口截图发给老师；也可以先双击「打开我.html」看图文版。
-  pause
-)
-`
-)
+/**
+ * Windows 启动脚本必须保持「纯 ASCII + CRLF」。
+ * 原因：cmd 按系统代码页（中文 Windows 是 936）逐行解析 .bat，文件里一旦有 UTF-8 的中文，
+ * 行尾多字节字符会被切错，最后一行 powershell 可能被并进上一行 echo 的字符串里，
+ * 于是报「'…看完再关。powershell' 不是内部或外部命令」，服务根本没起来。
+ * 所以中文提示全部交给 serve.ps1（UTF-8 BOM，PowerShell 能正确解析）去打印。
+ */
+const WIN_BAT = [
+  '@echo off',
+  'rem ASCII-only on purpose: cmd parses .bat in the system code page (936 on zh-CN),',
+  'rem non-ASCII bytes here can corrupt the last line. Chinese hints live in serve.ps1.',
+  'setlocal',
+  'cd /d "%~dp0"',
+  'set "PS=%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"',
+  'if not exist "%PS%" set "PS=powershell.exe"',
+  '"%PS%" -NoProfile -ExecutionPolicy Bypass -File "%~dp0serve.ps1"',
+  'if errorlevel 1 (',
+  '  echo.',
+  '  echo Startup failed. Screenshot this window and send it to your teacher.',
+  '  echo Fallback: double-click any html file in this folder to browse text and images.',
+  '  pause',
+  ')',
+  ''
+].join('\r\n')
+
+fs.writeFileSync(path.join(shareDir, WIN_LAUNCHER), WIN_BAT)
+
+/** 兜底断言：任何非 ASCII 字节都会让 cmd 在 936 代码页下解析出错，宁可打包失败也不要交付坏脚本。 */
+const batBytes = fs.readFileSync(path.join(shareDir, WIN_LAUNCHER))
+if (batBytes.some((byte) => byte > 0x7f)) {
+  throw new Error('双击启动（Windows）.bat 出现了非 ASCII 字符，中文 Windows 会解析错行')
+}
+if (!batBytes.includes('\r\n')) {
+  throw new Error('双击启动（Windows）.bat 必须是 CRLF 换行')
+}
 
 /** 一键复原/后台/展厅都走启动脚本；这里只保留启动脚本的执行权限。 */
 fs.chmodSync(path.join(shareDir, MAC_LAUNCHER), 0o755)

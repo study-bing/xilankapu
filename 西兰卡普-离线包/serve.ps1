@@ -36,6 +36,7 @@ $types = @{
 }
 
 Write-Host "正在启动展厅服务：http://127.0.0.1:$port"
+Write-Host "看的时候不要关掉这个窗口，看完再关。"
 Start-Process "http://127.0.0.1:$port/"
 
 while ($listener.IsListening) {
