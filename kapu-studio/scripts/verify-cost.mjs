@@ -131,7 +131,6 @@ if (suggestPrice(15.5, 0.4) !== 25.84) {
 }
 
 const db = buildSeedDb()
-db.product.accessories.find((item) => item.id === 'ACC-002').purchasePrice = 1.2
 const { repriceProduct } = await import('../src/engine/costEngine.js')
 repriceProduct(db.product)
 const snap = toPublicSnapshot(db)
@@ -158,12 +157,19 @@ if (leaked.length || leakedCopy.length) {
   console.log('OK public snapshot clean')
 }
 
-const q = db.product.quotes.find((item) => item.key === 'BOM-001|ACC-008:0')
-if (!q || q.price !== 25.84) {
-  failed += 1
-  console.error('FAIL seed quote', q)
-} else {
-  console.log('OK seed quote', q.price)
+for (const [key, price] of Object.entries({
+  'BOM-011|ACC-012:0': 46.84,
+  'BOM-011|ACC-012:1': 58.17,
+  'BOM-013|ACC-013:0': 41.84,
+  'BOM-013|ACC-013:1': 48.84,
+  'BOM-015|none': 34.34,
+  'BOM-016|none': 43.5
+})) {
+  const actual = snap.product.quotes.find(item => item.key === key)
+  if (actual?.price !== price) {
+    failed += 1
+    console.error('FAIL seed quote', key, actual?.price)
+  } else console.log('OK seed quote', key, price)
 }
 
 if (failed) {

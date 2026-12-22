@@ -15,6 +15,7 @@ import * as THREE from 'three'
 import { Orbit, RotateCcw } from 'lucide-vue-next'
 import { createWeaveTextures, disposeWeaveTextures } from '../../engine/weaveTexture.js'
 import { settings } from '../../engine/settings.js'
+import { productSolid } from '../../engine/productSolid.js'
 
 const props = defineProps({
   /** 合成图地址或 DataURL（调用方已解析好） */
@@ -24,6 +25,12 @@ const props = defineProps({
   crop: { type: [String, Object], default: 'none' },
   /** 打开时是否自动旋转（性能降级模式下始终不自动转） */
   auto: { type: Boolean, default: false },
+  /**
+   * 浮雕素材：{ alpha, depth }。
+   * alpha 是「绿通道 = 透明度」的主体轮廓图，depth 是主体深度图。
+   * 给了就走浮雕：合成图按真实器物外形立起来，而不是贴到通用几何体上。
+   */
+  relief: { type: Object, default: null },
   hint: { type: String, default: '拖拽 360° 旋转 · 滚轮缩放 · 双击复位' }
 })
 
@@ -47,7 +54,8 @@ const POSE = {
 
 const kind = computed(() => KINDS[props.productType] || 'slab')
 const faceAspect = computed(() => FACE_ASPECT[kind.value] || 1)
-const shapeName = computed(() => SHAPE_NAMES[kind.value] || '方片')
+const isRelief = computed(() => !!props.relief?.alpha)
+const shapeName = computed(() => (props.relief?.thickness ? '成品' : isRelief.value ? '浮雕' : SHAPE_NAMES[kind.value] || '方片'))
 
 const stage = ref(null)
 const dragging = ref(false)
@@ -79,6 +87,7 @@ let distance = HOME_DISTANCE
 let distanceGoal = HOME_DISTANCE
 let tourTime = 0
 let dirty = true
+let imageRequest = 0
 const rotation = { x: POSE.slab.x, y: POSE.slab.y }
 const goal = { x: POSE.slab.x, y: POSE.slab.y }
 
@@ -237,6 +246,170 @@ function buildModel() {
   dirty = true
 }
 
+/* ---------------- 浮雕（按真实器物外形立起来） ---------------- */
+
+function readDepth(image, width = 256) {
+  const w = Math.max(2, Math.min(width, image.width))
+  const h = Math.max(2, Math.round((image.height / image.width) * w))
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  ctx.drawImage(image, 0, 0, w, h)
+  const data = ctx.getImageData(0, 0, w, h).data
+  const out = new Float32Array(w * h)
+  for (let i = 0; i < w * h; i += 1) out[i] = data[i * 4] / 255
+  return { data: out, w, h }
+}
+
+/** 主体外接框（0~1，y 轴向下）。抠图是灰度图，亮度即透明度。 */
+function alphaBox(image) {
+  const w = 160
+  const h = Math.max(2, Math.round((image.height / image.width) * w))
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  ctx.drawImage(image, 0, 0, w, h)
+  const data = ctx.getImageData(0, 0, w, h).data
+  let x0 = w
+  let y0 = h
+  let x1 = -1
+  let y1 = -1
+  for (let j = 0; j < h; j += 1) {
+    for (let i = 0; i < w; i += 1) {
+      if (data[(j * w + i) * 4] < 96) continue
+      if (i < x0) x0 = i
+      if (i > x1) x1 = i
+      if (j < y0) y0 = j
+      if (j > y1) y1 = j
+    }
+  }
+  if (x1 < 0) return { x0: 0, y0: 0, x1: 1, y1: 1 }
+  return { x0: x0 / w, y0: y0 / h, x1: (x1 + 1) / w, y1: (y1 + 1) / h }
+}
+
+function sampleDepth(map, u, v) {
+  const x = clamp(u, 0, 1) * (map.w - 1)
+  const y = clamp(1 - v, 0, 1) * (map.h - 1)
+  const x0 = Math.floor(x)
+  const y0 = Math.floor(y)
+  const x1 = Math.min(map.w - 1, x0 + 1)
+  const y1 = Math.min(map.h - 1, y0 + 1)
+  const fx = x - x0
+  const fy = y - y0
+  const at = (i, j) => map.data[j * map.w + i]
+  return (
+    (at(x0, y0) * (1 - fx) + at(x1, y0) * fx) * (1 - fy) + (at(x0, y1) * (1 - fx) + at(x1, y1) * fx) * fy
+  )
+}
+
+/**
+ * 浮雕模型：一张按深度图起伏的曲面，贴当前合成图，再用主体轮廓裁掉背景。
+ * 正面是器物本身，背面是同一张图的镜像——只有一张正面照片，背面只能这样近似。
+ */
+function buildReliefModel(image, alphaImage, depthImage) {
+  model = new THREE.Group()
+  // 只把器物本身放进模型：按主体外接框裁掉大片白底，发簪这类小件才不会被撑得很小
+  const box = alphaBox(alphaImage)
+  const pad = 0.05
+  const u0 = Math.max(0, box.x0 - pad)
+  const u1 = Math.min(1, box.x1 + pad)
+  const v0 = Math.max(0, box.y0 - pad)
+  const v1 = Math.min(1, box.y1 + pad)
+  const cropW = Math.max(0.05, u1 - u0) * image.width
+  const cropH = Math.max(0.05, v1 - v0) * image.height
+  // 相机视野约 2.7 高、3.4 宽（留出旋转时的透视余量）：宽件按宽度收，竖件按高度收
+  let h = 2.7
+  let w = (h * cropW) / cropH
+  if (w > 3.4) {
+    w = 3.4
+    h = (w * cropH) / cropW
+  }
+  const segX = Math.min(220, Math.max(72, Math.round(cropW / 6)))
+  const segY = Math.min(220, Math.max(72, Math.round(cropH / 6)))
+  const geometry = track(new THREE.PlaneGeometry(w, h, segX, segY))
+  const depthMap = depthImage ? readDepth(depthImage) : null
+  const pos = geometry.attributes.position
+  const uv = geometry.attributes.uv
+  const reliefDepth = Math.min(w, h) * 0.26
+  for (let i = 0; i < pos.count; i += 1) {
+    const uu = u0 + uv.getX(i) * (u1 - u0)
+    const vv = 1 - (v0 + (1 - uv.getY(i)) * (v1 - v0))
+    const d = depthMap ? sampleDepth(depthMap, uu, vv) : 0
+    uv.setXY(i, uu, vv)
+    pos.setZ(i, d * reliefDepth)
+  }
+  uv.needsUpdate = true
+  pos.needsUpdate = true
+  geometry.computeVertexNormals()
+
+  const alphaTexture = track(new THREE.Texture(alphaImage))
+  alphaTexture.colorSpace = THREE.NoColorSpace
+  alphaTexture.needsUpdate = true
+
+  const material = track(
+    new THREE.MeshStandardMaterial({
+      map: mapTexture,
+      alphaMap: alphaTexture,
+      alphaTest: 0.42,
+      roughness: 0.84,
+      metalness: 0.02,
+      side: THREE.DoubleSide
+    })
+  )
+  fabric = material
+  const mesh = new THREE.Mesh(geometry, material)
+  mesh.position.z = -reliefDepth * 0.5
+  model.add(mesh)
+  scene.add(model)
+  dirty = true
+}
+
+function fitSolid() {
+  if (!model?.userData.solid) return
+  const size = model.children[0].geometry.boundingBox.getSize(new THREE.Vector3())
+  const scale = Math.min(2.28 / size.y, 2.45 * camera.aspect / size.x, 3.6)
+  model.scale.setScalar(scale)
+  model.position.y = .07
+}
+
+function buildSolid(image, alphaImage, depthImage, backImage, reverse, finishImage) {
+  const geometry = track(productSolid(alphaImage, depthImage, props.relief.thickness, settings.liteFx))
+  if (reverse) {
+    const canvas = document.createElement('canvas')
+    canvas.width = image.width
+    canvas.height = image.height
+    const context = canvas.getContext('2d')
+    context.drawImage(image, 0, 0)
+    context.drawImage(reverse, 0, 0)
+    backImage = canvas
+  }
+  const backMap = backImage ? track(new THREE.Texture(backImage)) : mapTexture
+  backMap.colorSpace = THREE.SRGBColorSpace
+  backMap.needsUpdate = true
+  const options = { map: mapTexture, roughness: .86, metalness: 0, toneMapped: false }
+  if (finishImage) {
+    const finish = track(new THREE.Texture(finishImage))
+    finish.needsUpdate = true
+    Object.assign(options, { metalness: .68, metalnessMap: finish, roughness: 1, roughnessMap: finish })
+  } else {
+    weave = createWeaveTextures({ repeat: [16, 16 * image.height / image.width], strength: 1.15 })
+    Object.assign(options, { normalMap: weave.normalMap, normalScale: new THREE.Vector2(.36, .36) })
+  }
+  const front = track(new THREE.MeshStandardMaterial(options))
+  const back = track(new THREE.MeshStandardMaterial({ ...options, map: backMap }))
+  const seam = track(new THREE.MeshStandardMaterial(finishImage
+    ? { ...options, map: backMap, color: 0xe9e5e1 }
+    : { ...options, color: 0xf3e6d6 }))
+  model = new THREE.Group()
+  model.userData.solid = true
+  model.add(new THREE.Mesh(geometry, [front, back, seam]))
+  scene.add(model)
+  fitSolid()
+  dirty = true
+}
+
 function disposeModel() {
   if (model && scene) scene.remove(model)
   modelDisposables.forEach((item) => item.dispose?.())
@@ -253,8 +426,15 @@ function loadImage(url) {
   return new Promise((resolve, reject) => {
     const image = new Image()
     image.crossOrigin = 'anonymous'
-    image.onload = () => resolve(image)
-    image.onerror = () => reject(new Error('image'))
+    const timer = setTimeout(() => reject(new Error('立体素材加载超时')), 10000)
+    image.onload = () => {
+      clearTimeout(timer)
+      resolve(image)
+    }
+    image.onerror = () => {
+      clearTimeout(timer)
+      reject(new Error('立体素材加载失败'))
+    }
     image.src = url
   })
 }
@@ -362,6 +542,7 @@ function setMap(image, rect) {
 }
 
 async function applyImage(url) {
+  const request = ++imageRequest
   if (!url) {
     failed.value = true
     return
@@ -371,13 +552,27 @@ async function applyImage(url) {
   loading.value = true
   try {
     const image = await loadImage(url)
-    if (disposed) return
+    if (disposed || request !== imageRequest) return
+    if (isRelief.value) {
+      const { alpha, depth, back, reverse, finish, thickness } = props.relief
+      const maps = await Promise.all([alpha, depth, back, reverse, finish].map(src => src ? loadImage(src) : null))
+      if (disposed || request !== imageRequest) return
+      setMap(image, { x: 0, y: 0, w: 1, h: 1 })
+      disposeModel()
+      if (thickness) buildSolid(image, ...maps)
+      else buildReliefModel(image, maps[0], maps[1])
+      failed.value = false
+      return
+    }
     setMap(image, coverFit(resolveCrop(image), image, faceAspect.value))
     failed.value = false
-  } catch {
-    failed.value = true
+  } catch (error) {
+    if (request === imageRequest) {
+      console.warn('立体预览不可用，改为显示作品图', error)
+      failed.value = true
+    }
   } finally {
-    loading.value = false
+    if (request === imageRequest) loading.value = false
   }
 }
 
@@ -399,6 +594,21 @@ function initScene() {
   camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 50)
   camera.position.set(0, 0, distance)
 
+  if (props.relief?.thickness) {
+    scene.add(new THREE.HemisphereLight(0xfffaf3, 0xdbcac2, 1.78))
+    const softbox = new THREE.DirectionalLight(0xfffaf0, 1.95)
+    softbox.position.set(-3, 4, 5)
+    const edgeLight = new THREE.DirectionalLight(0xdce9ff, 2.2)
+    edgeLight.position.set(3, 2, -3)
+    scene.add(softbox, edgeLight)
+  } else {
+    addStudioLights()
+  }
+  observer = new ResizeObserver(() => resize())
+  observer.observe(host)
+}
+
+function addStudioLights() {
   scene.add(new THREE.AmbientLight(0xfff1dc, 0.32))
   const key = new THREE.SpotLight(0xffe3b3, 46, 0, Math.PI / 6, 0.6, 2)
   key.position.set(2.8, 3.2, 4.4)
@@ -408,8 +618,6 @@ function initScene() {
   rim.position.set(0, 2.4, -4.2)
   scene.add(key, fill, rim)
 
-  observer = new ResizeObserver(() => resize())
-  observer.observe(host)
 }
 
 function resize() {
@@ -419,6 +627,7 @@ function resize() {
   renderer.setSize(width, height, false)
   camera.aspect = width / height
   camera.updateProjectionMatrix()
+  fitSolid()
   dirty = true
 }
 
@@ -431,7 +640,7 @@ function frame(now) {
   if (autoOn.value && !pointer) {
     tourTime += dt
     goal.y += dt * 0.45
-    goal.x = POSE[kind.value].x + Math.sin(tourTime * 0.6) * 0.16
+    goal.x = poseOf().x + Math.sin(tourTime * 0.6) * 0.16
     dirty = true
   }
   const dx = goal.x - rotation.x
@@ -476,8 +685,12 @@ function onWheel(event) {
   distanceGoal = clamp(distanceGoal * (event.deltaY < 0 ? 0.92 : 1.08), MIN_DISTANCE, MAX_DISTANCE)
   dirty = true
 }
+function poseOf() {
+  return isRelief.value ? { x: -0.06, y: 0.34 } : POSE[kind.value] || POSE.slab
+}
+
 function reset() {
-  const pose = POSE[kind.value] || POSE.slab
+  const pose = poseOf()
   goal.x = pose.x
   goal.y = pose.y
   distanceGoal = HOME_DISTANCE
@@ -507,14 +720,15 @@ function disposeAll() {
 }
 
 watch(
-  () => props.image,
-  (url) => applyImage(url)
+  () => [props.image, props.relief],
+  () => applyImage(props.image),
+  { deep: true }
 )
 
 watch(
   () => props.productType,
   () => {
-    if (!renderer || !scene) return
+    if (!renderer || !scene || isRelief.value) return
     disposeModel()
     buildModel()
     reset()
@@ -535,7 +749,7 @@ onMounted(() => {
   reset()
   rotation.x = goal.x
   rotation.y = goal.y
-  buildModel()
+  if (!isRelief.value) buildModel()
   alive = true
   raf = window.requestAnimationFrame(frame)
   applyImage(props.image)
@@ -564,8 +778,8 @@ onBeforeUnmount(() => {
         <p v-else>这台设备暂时无法显示 3D 预览</p>
       </div>
       <p v-if="loading" class="wk-3d-loading">正在把合成图贴上{{ shapeName }}模型…</p>
-      <p v-if="hint" class="wk-3d-hint">{{ hint }}</p>
-      <div class="wk-3d-tools" @pointerdown.stop @dblclick.stop>
+      <p v-if="hint && !failed" class="wk-3d-hint">{{ hint }}</p>
+      <div v-if="!failed" class="wk-3d-tools" @pointerdown.stop @dblclick.stop>
         <button class="m-btn m-btn-ghost" :class="{ 'is-on': autoOn }" type="button" @click="toggleAuto">
           <Orbit :size="15" />
           自动旋转

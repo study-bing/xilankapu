@@ -436,6 +436,32 @@ export const assetCatalog = {
       "group": "products",
       "path": "/assets/products/%E5%8D%95%E8%82%A9%E5%8C%85%E4%BA%A7%E5%93%81%E5%9B%BE.jpeg"
     }
+,
+    {"id":"PRD-011","name":"发簪素坯","file":"发簪素坯.png","group":"products","path":"/assets/products/%E5%8F%91%E7%B0%AA%E7%B4%A0%E5%9D%AF.png"},
+    {"id":"PRD-012","name":"发簪成品图","file":"发簪成品图.png","group":"products","path":"/assets/products/%E5%8F%91%E7%B0%AA%E6%88%90%E5%93%81%E5%9B%BE.png"},
+    {"id":"PRD-013","name":"项链素坯","file":"项链素坯.png","group":"products","path":"/assets/products/%E9%A1%B9%E9%93%BE%E7%B4%A0%E5%9D%AF.png"},
+    {"id":"PRD-014","name":"项链成品图","file":"项链成品图.png","group":"products","path":"/assets/products/%E9%A1%B9%E9%93%BE%E6%88%90%E5%93%81%E5%9B%BE.png"},
+    {"id":"PRD-015","name":"草帽配件","file":"草帽配件.png","group":"products","path":"/assets/products/%E8%8D%89%E5%B8%BD%E9%85%8D%E4%BB%B6.png"},
+    {"id":"PRD-016","name":"云纹铃铛配件","file":"云纹铃铛配件.png","group":"products","path":"/assets/products/%E4%BA%91%E7%BA%B9%E9%93%83%E9%93%9B%E9%85%8D%E4%BB%B6.png"},
+    {"id":"PRD-017","name":"福字吊坠配件","file":"福字吊坠配件.png","group":"products","path":"/assets/products/%E7%A6%8F%E5%AD%97%E5%90%8A%E5%9D%A0%E9%85%8D%E4%BB%B6.png"}
+  ],
+  "fit": [
+    {"id":"FIT-001","name":"小羊遮罩","file":"小羊-遮罩.png","group":"fit","path":"/assets/products/fit/%E5%B0%8F%E7%BE%8A-%E9%81%AE%E7%BD%A9.png"},
+    {"id":"FIT-002","name":"小羊深度","file":"小羊-深度.png","group":"fit","path":"/assets/products/fit/%E5%B0%8F%E7%BE%8A-%E6%B7%B1%E5%BA%A6.png"},
+    {"id":"FIT-003","name":"小羊抠图","file":"小羊-抠图.png","group":"fit","path":"/assets/products/fit/%E5%B0%8F%E7%BE%8A-%E6%8A%A0%E5%9B%BE.png"},
+    {"id":"FIT-004","name":"小羊主体深度","file":"小羊-主体深度.png","group":"fit","path":"/assets/products/fit/%E5%B0%8F%E7%BE%8A-%E4%B8%BB%E4%BD%93%E6%B7%B1%E5%BA%A6.png"},
+    {"id":"FIT-005","name":"小土豆遮罩","file":"小土豆-遮罩.png","group":"fit","path":"/assets/products/fit/%E5%B0%8F%E5%9C%9F%E8%B1%86-%E9%81%AE%E7%BD%A9.png"},
+    {"id":"FIT-006","name":"小土豆深度","file":"小土豆-深度.png","group":"fit","path":"/assets/products/fit/%E5%B0%8F%E5%9C%9F%E8%B1%86-%E6%B7%B1%E5%BA%A6.png"},
+    {"id":"FIT-007","name":"小土豆抠图","file":"小土豆-抠图.png","group":"fit","path":"/assets/products/fit/%E5%B0%8F%E5%9C%9F%E8%B1%86-%E6%8A%A0%E5%9B%BE.png"},
+    {"id":"FIT-008","name":"小土豆主体深度","file":"小土豆-主体深度.png","group":"fit","path":"/assets/products/fit/%E5%B0%8F%E5%9C%9F%E8%B1%86-%E4%B8%BB%E4%BD%93%E6%B7%B1%E5%BA%A6.png"},
+    {"id":"FIT-009","name":"发簪遮罩","file":"发簪-遮罩.png","group":"fit","path":"/assets/products/fit/%E5%8F%91%E7%B0%AA-%E9%81%AE%E7%BD%A9.png"},
+    {"id":"FIT-010","name":"发簪深度","file":"发簪-深度.png","group":"fit","path":"/assets/products/fit/%E5%8F%91%E7%B0%AA-%E6%B7%B1%E5%BA%A6.png"},
+    {"id":"FIT-011","name":"发簪抠图","file":"发簪-抠图.png","group":"fit","path":"/assets/products/fit/%E5%8F%91%E7%B0%AA-%E6%8A%A0%E5%9B%BE.png"},
+    {"id":"FIT-012","name":"发簪主体深度","file":"发簪-主体深度.png","group":"fit","path":"/assets/products/fit/%E5%8F%91%E7%B0%AA-%E4%B8%BB%E4%BD%93%E6%B7%B1%E5%BA%A6.png"},
+    {"id":"FIT-013","name":"项链遮罩","file":"项链-遮罩.png","group":"fit","path":"/assets/products/fit/%E9%A1%B9%E9%93%BE-%E9%81%AE%E7%BD%A9.png"},
+    {"id":"FIT-014","name":"项链深度","file":"项链-深度.png","group":"fit","path":"/assets/products/fit/%E9%A1%B9%E9%93%BE-%E6%B7%B1%E5%BA%A6.png"},
+    {"id":"FIT-015","name":"项链抠图","file":"项链-抠图.png","group":"fit","path":"/assets/products/fit/%E9%A1%B9%E9%93%BE-%E6%8A%A0%E5%9B%BE.png"},
+    {"id":"FIT-016","name":"项链主体深度","file":"项链-主体深度.png","group":"fit","path":"/assets/products/fit/%E9%A1%B9%E9%93%BE-%E4%B8%BB%E4%BD%93%E6%B7%B1%E5%BA%A6.png"}
   ],
   "game": [
     {
@@ -671,12 +697,15 @@ export const assetCatalog = {
     }
   ],
   "halls": [
-    { "id": "HALL-001", "name": "岁月织史厅", "file": "hall-history.png", "group": "halls", "path": "/assets/halls/hall-history.png" },
-    { "id": "HALL-002", "name": "通经技艺厅", "file": "hall-craft.png", "group": "halls", "path": "/assets/halls/hall-craft.png" },
-    { "id": "HALL-003", "name": "纹样寓意厅", "file": "hall-pattern.png", "group": "halls", "path": "/assets/halls/hall-pattern.png" },
-    { "id": "HALL-004", "name": "锦物定制厅", "file": "hall-product.png", "group": "halls", "path": "/assets/halls/hall-product.png" },
-    { "id": "HALL-005", "name": "织趣礼遇厅", "file": "hall-interactive.png", "group": "halls", "path": "/assets/halls/hall-interactive.png" },
-    { "id": "HALL-006", "name": "五厅鸟瞰", "file": "hall-map.png", "group": "halls", "path": "/assets/halls/hall-map.png" }
+    { "id": "HALL-001", "name": "岁月织史厅", "file": "hall-history.jpg", "group": "halls", "path": "/assets/halls/hall-history.jpg" },
+    { "id": "HALL-002", "name": "通经技艺厅", "file": "hall-craft-2.jpg", "group": "halls", "path": "/assets/halls/hall-craft-2.jpg" },
+    { "id": "HALL-003", "name": "纹样寓意厅", "file": "hall-pattern-2.jpg", "group": "halls", "path": "/assets/halls/hall-pattern-2.jpg" },
+    { "id": "HALL-004", "name": "锦物定制厅", "file": "hall-product-2.jpg", "group": "halls", "path": "/assets/halls/hall-product-2.jpg" },
+    { "id": "HALL-005", "name": "织趣礼遇厅", "file": "hall-interactive.jpg", "group": "halls", "path": "/assets/halls/hall-interactive.jpg" },
+    { "id": "HALL-006", "name": "五厅鸟瞰", "file": "hall-map.png", "group": "halls", "path": "/assets/halls/hall-map.png" },
+    { "id": "HALL-007", "name": "通经技艺厅·旧封面", "file": "hall-craft.png", "group": "halls", "path": "/assets/halls/hall-craft.png" },
+    { "id": "HALL-008", "name": "纹样寓意厅·旧封面", "file": "hall-pattern.jpg", "group": "halls", "path": "/assets/halls/hall-pattern.jpg" },
+    { "id": "HALL-009", "name": "锦物定制厅·旧封面", "file": "hall-product.jpg", "group": "halls", "path": "/assets/halls/hall-product.jpg" }
   ]
 }
 
@@ -686,6 +715,7 @@ export const assetGroups = [
   { key: 'history', label: '历史图' },
   { key: 'splicing', label: '拼接纹样' },
   { key: 'products', label: '产品图' },
+  { key: 'fit', label: '贴合素材' },
   { key: 'game', label: '互动素材' },
   { key: 'halls', label: '展厅空间' }
 ]

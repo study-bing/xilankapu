@@ -1,12 +1,13 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Box, Crosshair, Grid3x3, Redo2, RotateCcw, Shield, Undo2 } from 'lucide-vue-next'
+import { Box, Crosshair, Grid3x3, Redo2, RotateCcw, Shield, Undo2, ZoomIn } from 'lucide-vue-next'
 import AssetImage from '../../components/AssetImage.vue'
 import SpliceCanvas from '../../components/SpliceCanvas.vue'
 import DiyPreview3D from '../../components/hall/DiyPreview3D.vue'
 import { defaultQuantities } from '../../engine/costEngine.js'
 import { layerInside, layerInsideFace, quadBBox } from '../../engine/spliceCanvas.js'
+import { selectedKit } from '../../engine/wrapKit.js'
 import { sound } from '../../engine/soundEngine.js'
 import { useProductStore } from '../../stores/productStore.js'
 import { useWorkSessionStore } from '../../stores/workSessionStore.js'
@@ -30,10 +31,13 @@ const aspect = ref(2048 / 1152)
 const tab = ref('pattern')
 const mode = ref('2d')
 const safeArea = ref(true)
+const detail = ref(false)
 const history = ref({ past: 0, future: 0 })
 const rejecting = ref(false)
 const pendingGrade = ref('')
 const previewUrl = ref('')
+/** 3D 浮雕素材：{ alpha, depth }，由画布导出；没有贴合素材时为 null。 */
+const relief = ref(null)
 const draggingScrap = ref(null)
 const shownPrice = ref(null)
 
@@ -50,7 +54,12 @@ const grades = computed(() =>
 const combo = computed(() => grades.value.find((item) => item.grade === grade.value) || grades.value[0] || null)
 const template = computed(() => (products.publicProduct.templates || []).find((item) => item.id === sku.value?.templateId))
 const hasFinal = computed(() => !!template.value?.finalImage)
-const quad = computed(() => (template.value?.quad?.length === 4 ? template.value.quad : null))
+/** 有成品图的底板默认只做静态展示；后台在底板上勾了「允许在线拼接」才走画布。 */
+const allowSplice = computed(() => !hasFinal.value || !!template.value?.allowSplice)
+const wrapKit = computed(() => selectedKit(template.value?.wrapKit || '', layers.value))
+/** 包裹式贴合套件：织片在布面坐标里摆，渲染时裹到器物上；此时不再走「织物面四角」那套。 */
+const wrap = computed(() => template.value?.wrap || null)
+const quad = computed(() => (wrapKit.value ? null : template.value?.quad?.length === 4 ? template.value.quad : null))
 const accessories = computed(() => products.publicProduct.accessories || [])
 const scraps = computed(() => (products.publicProduct.scraps || []).filter((item) => item.grade === combo.value?.grade))
 const limits = computed(() => ({
@@ -101,7 +110,8 @@ const gradeRules = computed(() =>
 )
 const wantedPattern = computed(() => String(route.query.pattern || route.query.patternId || ''))
 const previewCrop = computed(() => {
-  if (hasFinal.value) return 'auto'
+  if (!allowSplice.value) return 'auto'
+  if (wrapKit.value || template.value?.fit) return 'none'
   if (!quad.value) return 'none'
   const box = quadBBox(quad.value)
   return { x: box.x / 100, y: box.y / 100, w: box.width / 100, h: box.height / 100 }
@@ -141,6 +151,13 @@ function surfaceSize() {
   return { w, h }
 }
 
+/** 包裹模式下织片的默认宽度：按可缝区域外接框铺满（留一点余量，边缘靠遮罩裁齐）。 */
+function wrapWidth() {
+  if (!wrap.value) return template.value?.defaultLayerWidthPct || 32
+  const { width, height } = wrap.value.extent
+  return Math.max(width, height / wrap.value.aspect) * 1.06
+}
+
 function makePatternLayer(scrap) {
   const { w, h } = surfaceSize()
   let layer
@@ -159,18 +176,19 @@ function makePatternLayer(scrap) {
       rotation: 0
     }
   } else {
-    const width = template.value?.defaultLayerWidthPct || 32
+    const width = wrapWidth()
+    const height = width * (wrap.value?.aspect || aspect.value)
     layer = {
       id: 'pattern',
       kind: 'pattern',
       scrapId: scrap.id,
       src: scrap.image,
-      x: template.value?.anchor?.x ?? 50,
-      y: template.value?.anchor?.y ?? 50,
+      x: wrap.value?.center?.x ?? template.value?.anchor?.x ?? 50,
+      y: wrap.value?.center?.y ?? template.value?.anchor?.y ?? 50,
       width,
-      height: width * aspect.value,
+      height,
       baseWidth: width,
-      baseHeight: width * aspect.value,
+      baseHeight: height,
       rotation: 0
     }
   }
@@ -180,7 +198,9 @@ function makePatternLayer(scrap) {
 function accessoryGeometry(anchor, index) {
   const point = index > 0 && anchor?.second ? anchor.second : { x: anchor?.x ?? 50, y: anchor?.y ?? 22 }
   const width = anchor?.widthPct || 8
-  return { x: point.x, y: point.y, width, height: width * aspect.value }
+  // anchor.aspect 是配件图自身的高宽比：按它摆，配件才不会被拉扁
+  const ratio = anchor?.aspect || 1
+  return { x: point.x, y: point.y, width, height: width * aspect.value * ratio }
 }
 
 function syncAccessories() {
@@ -190,7 +210,7 @@ function syncAccessories() {
   for (const item of combo.value?.materials || []) {
     const acc = accessories.value.find((row) => row.id === item.accessoryId)
     const qty = Number(quantities.value[item.accessoryId] || 0)
-    if (!acc?.visibleLayer || !acc.image || qty <= 0) continue
+    if (!acc?.visibleLayer || !acc.image || !fitsProduct(acc) || qty <= 0) continue
     const anchor = (template.value?.accessoryAnchors || []).find((row) => row.accessoryId === acc.id)
     for (let index = 0; index < qty; index += 1) {
       const id = `acc-${acc.id}-${index}`
@@ -234,7 +254,13 @@ function clampQuantities(saved) {
 }
 
 function selectScrap(scrap) {
+  // 只在完全不能拼的成品样例商品上拦截：允许拼接的成品（如香囊）照常放上画布
+  if (!allowSplice.value) {
+    toast.info('这件商品仅展示成品，请回到选品页选择可拼接的器物', 4600)
+    return
+  }
   layers.value = [makePatternLayer(scrap), ...layers.value.filter((item) => item.kind !== 'pattern')]
+  showFinal.value = false
   dropSelection()
   nextTick(() => canvasRef.value?.redraw?.())
 }
@@ -258,8 +284,8 @@ function centerPattern() {
     layer.v = 0.5
     layer.rotation = 0
   } else {
-    layer.x = template.value?.anchor?.x ?? 50
-    layer.y = template.value?.anchor?.y ?? 50
+    layer.x = wrap.value?.center?.x ?? template.value?.anchor?.x ?? 50
+    layer.y = wrap.value?.center?.y ?? template.value?.anchor?.y ?? 50
     layer.rotation = 0
   }
   nextTick(() => canvasRef.value?.redraw?.())
@@ -279,13 +305,13 @@ function resetPattern() {
     layer.baseH = h
     layer.rotation = 0
   } else {
-    const width = template.value?.defaultLayerWidthPct || 32
-    layer.x = template.value?.anchor?.x ?? 50
-    layer.y = template.value?.anchor?.y ?? 50
+    const width = wrapWidth()
+    layer.x = wrap.value?.center?.x ?? template.value?.anchor?.x ?? 50
+    layer.y = wrap.value?.center?.y ?? template.value?.anchor?.y ?? 50
     layer.width = width
-    layer.height = width * aspect.value
+    layer.height = width * (wrap.value?.aspect || aspect.value)
     layer.baseWidth = width
-    layer.baseHeight = width * aspect.value
+    layer.baseHeight = layer.height
     layer.rotation = 0
   }
   nextTick(() => canvasRef.value?.redraw?.())
@@ -300,7 +326,7 @@ function remember() {
     grade: combo.value.grade,
     comboId: combo.value.id,
     baseSrc: template.value.image,
-    finalImage: template.value.finalImage || '',
+    finalImage: allowSplice.value ? '' : template.value.finalImage || '',
     region: template.value.region,
     quad: quad.value,
     limits: limits.value,
@@ -399,12 +425,14 @@ function onDragEnd() {
 function onCanvasDrop(point) {
   const scrap = draggingScrap.value
   draggingScrap.value = null
-  if (!scrap || hasFinal.value) return
+  if (!scrap || !allowSplice.value) return
   canvasRef.value?.addLayerAt(makePatternLayer(scrap), point.x, point.y)
 }
 
 /** 织片是否全部落在允许区内（生成前最后一道校验）。 */
 function illegalLayers() {
+  // 包裹模式：织片可以铺满整件器物，越界由可缝遮罩裁齐，不做允许区校验
+  if (wrapKit.value) return []
   return layers.value.filter((layer) => {
     if (layer.kind !== 'pattern') return false
     if (quad.value && layer.u != null) return !layerInsideFace(layer, quad.value)
@@ -412,15 +440,26 @@ function illegalLayers() {
   })
 }
 
+let previewRequest = 0
 async function refreshPreview() {
+  const request = ++previewRequest
   try {
-    if (hasFinal.value) {
+    if (!allowSplice.value) {
       previewUrl.value = await resolveAssetUrl(template.value.finalImage)
+      relief.value = null
       return
     }
-    previewUrl.value = (await canvasRef.value?.exportPng()) || ''
+    const out = await canvasRef.value?.exportRelief()
+    if (request !== previewRequest || mode.value !== '3d') return
+    const { image, ...maps } = out || {}
+    previewUrl.value = image || ''
+    relief.value = maps.alpha ? maps : null
   } catch {
+    if (request !== previewRequest) return
+    mode.value = '2d'
+    toast.error('成品合成失败，请检查本地图片后重试')
     previewUrl.value = ''
+    relief.value = null
   }
 }
 
@@ -429,17 +468,29 @@ function schedulePreview() {
   previewTimer = window.setTimeout(refreshPreview, 450)
 }
 
+/** 可拼接的商品也留一个成品样照入口：拼到一半想对一眼真实成品，不用再退回商品页。 */
+const showFinal = ref(false)
+const finalView = computed(() => showFinal.value && !!template.value?.finalImage && mode.value === '2d')
+function toggleFinal() {
+  if (!template.value?.finalImage) return
+  showFinal.value = !showFinal.value
+  if (showFinal.value && mode.value !== '2d') mode.value = '2d'
+}
+
 function setMode(next) {
   if (next === mode.value) return
   dropSelection()
+  showFinal.value = false
   mode.value = next
   if (next === '3d') {
     previewUrl.value = ''
+    relief.value = null
     refreshPreview()
   } else {
     // 切回 2D：3D 组件随 v-if 卸载，WebGL 资源在它的 onBeforeUnmount 里全部释放
     clearTimeout(previewTimer)
     previewUrl.value = ''
+    relief.value = null
   }
 }
 
@@ -448,8 +499,8 @@ function applyWantedPattern() {
   const id = wantedPattern.value
   if (!id) return
   const name = (products.publicProduct.patterns || []).find((item) => item.id === id)?.name || id
-  if (hasFinal.value) {
-    toast.info(`「${name}」带不进来：这件商品按真实成品样例展示，不能在画布上对缝`)
+  if (!allowSplice.value) {
+    toast.info(`这件商品仅展示成品，无法拼接「${name}」`)
   } else {
     const all = products.publicProduct.scraps || []
     const scrap = all.find((item) => item.patternId === id && item.grade === combo.value?.grade)
@@ -487,16 +538,22 @@ watch(
 /** 进页面或换商品时把状态对齐到当前路由：先恢复会话，再处理带进来的纹样。 */
 function hydrate() {
   hydrated.value = false
+  detail.value = false
+  showFinal.value = false
   grade.value = String(route.query.grade || '')
   history.value = { past: 0, future: 0 }
   pendingGrade.value = ''
   mode.value = '2d'
   previewUrl.value = ''
+  relief.value = null
   const saved = session.session.design
   if (saved?.skuId === route.params.skuId && saved.layers?.length) {
     grade.value = saved.grade || combo.value?.grade || 'A'
     quantities.value = clampQuantities(saved.quantities)
     layers.value = (saved.layers || []).map((item) => {
+      if (item.kind === 'pattern' && wrap.value && item.u != null) {
+        return makePatternLayer({ id: item.scrapId, image: item.src })
+      }
       if (item.kind === 'pattern' && item.u == null && quad.value) {
         // 旧版设计稿（图片百分比）迁移到织物面坐标
         const bbox = quad.value
@@ -554,11 +611,11 @@ function preview() {
     toast.error('这件商品还没有配置可拼的底板')
     return
   }
-  if (!hasFinal.value && !pattern.value && accessoryCount.value === 0) {
+  if (allowSplice.value && !pattern.value && accessoryCount.value === 0) {
     toast.error('先挑一块织片，或确认衣帽配件已选中')
     return
   }
-  if (!hasFinal.value && illegalLayers().length) {
+  if (allowSplice.value && illegalLayers().length) {
     toast.error('织片超出了可拼区域，请先拖回金色虚线框内')
     return
   }
@@ -613,13 +670,17 @@ function preview() {
 
         <div v-if="tab === 'pattern'" class="wk-lib-body">
           <p class="wk-lib-head">{{ combo?.grade }} 级织片 · {{ gradeRules?.title || '按等级取材' }}</p>
+          <p v-if="!allowSplice" class="wk-lib-note">
+            这件商品仅展示成品。想自己拼，请点「← 选品」换一件可拼接的器物。
+          </p>
           <button
             v-for="item in scraps"
             :key="item.id"
             class="wk-scrap"
             :class="{ on: pattern?.scrapId === item.id }"
             type="button"
-            draggable="true"
+            :disabled="!allowSplice"
+            :draggable="allowSplice"
             @click="selectScrap(item)"
             @dragstart="onDragStart(item, $event)"
             @dragend="onDragEnd"
@@ -628,23 +689,25 @@ function preview() {
             <span class="wk-scrap-copy">
               <b>{{ item.name }}</b>
               <small>{{ item.publicDefectNote }}</small>
-              <em>{{ item.widthMm }} × {{ item.heightMm }} mm</em>
+              <em v-if="item.widthMm && item.heightMm">{{ item.widthMm }} × {{ item.heightMm }} mm</em>
             </span>
-            <i class="wk-scrap-pick">{{ pattern?.scrapId === item.id ? '已放上' : '放上去' }}</i>
+            <i class="wk-scrap-pick">{{ !allowSplice ? '仅展示' : pattern?.scrapId === item.id ? '已放上' : '放上去' }}</i>
           </button>
           <p v-if="!scraps.length" class="wk-empty">这个等级还没有可拼的织片，换一个等级看看。</p>
-          <p class="wk-lib-foot">织片都是从整匹织锦上裁下的残料，纹样未必闭合，边缘留着缝份。点一下或拖到画布上都可以。</p>
+          <p v-if="allowSplice" class="wk-lib-foot">织片都是从整匹织锦上裁下的残料，纹样未必闭合，边缘留着缝份。点一下或拖到画布上都可以。</p>
+          <p v-else class="wk-lib-foot">这里的织片只作取材说明，不会拼到画布上。</p>
         </div>
 
         <div v-else-if="tab === 'accessory'" class="wk-lib-body">
           <p class="wk-lib-head">会出现在成品上的配件</p>
+          <p v-if="!allowSplice" class="wk-lib-note">成品图不随配件数量变化，这里加减只影响清单与报价。</p>
           <div v-for="row in visibleAccessories" :key="row.id" class="wk-acc">
             <span class="wk-scrap-thumb"><AssetImage :src="row.image" :alt="row.name" /></span>
             <span class="wk-scrap-copy">
               <b>{{ row.name }}</b>
               <small>{{ row.category }} · 已放 {{ row.qty }} / {{ row.max }}</small>
             </span>
-            <button class="wk-mini" type="button" :disabled="row.qty >= row.max" @click="setQty(row, 1)">加一件</button>
+            <button class="wk-mini" type="button" :disabled="row.max === row.min" @click="setQty(row, row.qty >= row.max ? -1 : 1)">{{ row.qty >= row.max ? '取下一件' : '加一件' }}</button>
           </div>
           <p v-if="!visibleAccessories.length" class="wk-empty">这件商品没有会出现在成品上的可选配件。</p>
           <p class="wk-lib-foot">配件位置由工坊按底板预设摆放，数量在右侧调整。</p>
@@ -668,32 +731,48 @@ function preview() {
           <div class="wk-mode">
             <button class="wk-mode-btn" :class="{ on: mode === '2d' }" type="button" @click="setMode('2d')">
               <Grid3x3 :size="15" />
-              2D 精准拼接
+              {{ allowSplice ? '2D 精准拼接' : '成品展示' }}
             </button>
             <button class="wk-mode-btn" :class="{ on: mode === '3d' }" type="button" @click="setMode('3d')">
               <Box :size="15" />
               3D 立体预览
             </button>
           </div>
-          <span class="wk-stage-tag">
-            <template v-if="mode === '3d'">{{ hasFinal ? '成品样例 · 3D 预览' : '实时合成图 · 3D 预览' }}</template>
-            <template v-else>{{ hasFinal ? '真实成品样例' : '暗室聚光 · 2D' }}</template>
-          </span>
+          <div class="wk-stage-side">
+            <button
+              v-if="template?.finalImage"
+              type="button"
+              class="wk-final-btn"
+              :class="{ on: finalView }"
+              @click="toggleFinal"
+            >
+              {{ finalView ? '回到拼接' : '看成品样照' }}
+            </button>
+            <span class="wk-stage-tag">
+              <template v-if="finalView">成品样照 · 仅作参考</template>
+              <template v-else-if="mode === '3d'">{{ allowSplice ? '实时合成图 · 3D 预览' : '成品 · 3D 预览' }}</template>
+              <template v-else>{{ allowSplice ? '暗室聚光 · 2D' : '成品展示' }}</template>
+            </span>
+          </div>
         </div>
 
         <div class="wk-canvas" :class="{ 'is-hidden': mode !== '2d' }">
-          <div v-if="hasFinal" class="wk-final">
+          <div v-if="!allowSplice" class="wk-final">
             <AssetImage class="wk-final-photo" :src="template.finalImage" :alt="sku.name" />
-            <span class="wk-final-badge">原件 + 配件 · 真实成品样例</span>
+            <span class="wk-final-badge">原件 + 配件 · 成品展示</span>
           </div>
           <SpliceCanvas
-            v-else-if="template"
+            v-if="allowSplice && template"
+            v-show="!finalView"
             :key="template.id"
             ref="canvasRef"
             v-model:layers="layers"
             :base-src="template.image"
             :quad="quad"
             :region="template.region"
+            :fit="wrapKit ? null : template.fit"
+            :wrap-kit="wrapKit"
+            :detail="detail"
             :limits="limits"
             :safe-area="safeArea"
             guides
@@ -703,10 +782,17 @@ function preview() {
             @reject="onReject"
             @drop="onCanvasDrop"
           />
-          <div v-else class="wk-stage-empty">
+          <div v-else-if="!template" class="wk-stage-empty">
             <p>这件商品还没有配置可拼的底板</p>
           </div>
-          <div v-if="template && !hasFinal && !pattern && accessoryCount === 0" class="wk-stage-empty">
+          <div v-if="finalView" class="wk-final wk-final-overlay">
+            <AssetImage class="wk-final-photo" :src="template.finalImage" :alt="sku.name" />
+            <span class="wk-final-badge">款式参考 · 不是当前拼接结果</span>
+          </div>
+          <div
+            v-if="template && allowSplice && !wrapKit && !finalView && !pattern && accessoryCount === 0"
+            class="wk-stage-empty"
+          >
             <p>挑一块织片，放到器物面上</p>
             <small>点左侧织片，或直接拖到画布上</small>
           </div>
@@ -718,13 +804,14 @@ function preview() {
             :image="previewUrl"
             :product-type="sku.productType"
             :crop="previewCrop"
+            :relief="relief"
           />
           <p v-else class="wk-3d-wait">正在合成当前画布…</p>
         </div>
 
         <i v-if="scanning" class="wk-scan" />
 
-        <div v-if="mode === '2d' && !hasFinal && template" class="wk-tools">
+        <div v-if="mode === '2d' && allowSplice && template && !finalView" class="wk-tools">
           <div class="wk-tool-group">
             <button type="button" :disabled="!history.past" @click="canvasRef?.undo()">
               <Undo2 :size="15" />
@@ -747,12 +834,15 @@ function preview() {
             <button type="button" :disabled="!pattern" @click="clearPattern">取下织片</button>
           </div>
           <div class="wk-tool-group">
-            <button type="button" :class="{ 'is-on': safeArea }" @click="safeArea = !safeArea">
+            <button v-if="wrapKit" type="button" :class="{ 'is-on': detail }" @click="detail = !detail">
+              <ZoomIn :size="15" />{{ detail ? '看全貌' : '看细节' }}
+            </button>
+            <button v-else type="button" :class="{ 'is-on': safeArea }" @click="safeArea = !safeArea">
               <Shield :size="15" />
               安全区
             </button>
           </div>
-          <p class="wk-hint">拖织片挪位置 · 拉四角改大小 · 顶上圆点转角度 · 滚轮缩放</p>
+          <p class="wk-hint">{{ pattern ? '拖动调整花位 · 滚轮缩放 · 顶部圆点旋转' : '选一块织片，查看拼接效果' }}</p>
         </div>
       </section>
 

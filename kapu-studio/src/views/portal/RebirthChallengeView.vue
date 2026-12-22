@@ -18,10 +18,13 @@ import GoldThreadStitch from '../../components/rebirth/GoldThreadStitch.vue'
 import RebirthCasket3D from '../../components/rebirth/RebirthCasket3D.vue'
 import { SCRAP_INSET, createScrapImage, seedFromId } from '../../components/rebirth/scrapImage.js'
 import { insetCorners } from '../../components/rebirth/stitchPath.js'
+import { fitContour } from '../../data/fitContours.js'
 import { saveMediaFile } from '../../engine/mediaStore.js'
 import { renderPoster, validLink } from '../../engine/posterCanvas.js'
 import { sound } from '../../engine/soundEngine.js'
-import { canvasToPng, renderComposite } from '../../engine/spliceCanvas.js'
+import { canvasToPng, loadImage, renderComposite } from '../../engine/spliceCanvas.js'
+import { loadWrapKit, paintContour, renderWrap } from '../../engine/wrapKit.js'
+import { createFitContext } from '../../engine/fitPatch.js'
 import { useExhibitionStore } from '../../stores/exhibitionStore.js'
 import { useWorkSessionStore } from '../../stores/workSessionStore.js'
 import { resolveAssetUrl } from '../../utils/assetUrl.js'
@@ -76,9 +79,15 @@ const base = computed(() => {
 })
 const layers = computed(() => state.value.layers || [])
 const fragmentLayer = computed(() => layers.value.find((item) => item.kind === 'pattern') || layers.value[0] || null)
+/** 这件旧物有包裹式贴合套件时，整块残片会按 UV 场裹到器物表面。 */
+const wrapKit = computed(() => base.value?.wrapKit || '')
+/** 旧式贴合素材（遮罩 + 轮廓）；有包裹套件时不用它。 */
+const fitBase = computed(() => (wrapKit.value ? null : base.value?.fit || null))
+/** 可缝区域外轮廓：海报上的针脚沿着它走。 */
+const wrapContour = ref([])
 /** 画布上实际渲染的图层：残片换成裁好毛边的织片，会话里仍存后台原图路径。 */
 const canvasLayers = computed(() =>
-  layers.value.map((item) => (item.id === 'fragment' && scrapSrc.value ? { ...item, src: scrapSrc.value } : item))
+  layers.value.map((item) => (item.id === 'fragment' && !wrapKit.value && scrapSrc.value ? { ...item, src: scrapSrc.value } : item))
 )
 
 // 文案默认值与需求原文对齐，后台未配置时兜底
@@ -216,22 +225,29 @@ watch(
 
 /* ---------------- R-03 缝合台 ---------------- */
 
-function fragmentLayerFor(region, width) {
+function fragmentLayerFor(region, width, fit, wrap) {
+  // 包裹式贴合：残片默认铺满可缝区域（留一点余量，边缘靠遮罩裁齐）。
+  // 宽度按像素铺满后，高度乘上图片宽高比，残片才不会被拉扁。
+  const wrapW = wrap ? Math.max(wrap.extent.width, wrap.extent.height / (wrap.aspect || 1)) * 1.06 : 0
+  const size = wrap ? wrapW : fit?.piece || width
+  const sizeH = wrap ? wrapW * (wrap.aspect || 1) : size
   return {
     id: 'fragment',
     kind: 'pattern',
     src: fragment.value?.image || '',
-    x: region.x + region.width / 2,
-    y: region.y + region.height / 2,
-    width,
-    height: width,
-    baseWidth: width,
-    baseHeight: width,
+    // 有贴合素材的旧物：残片默认落在可缝区域正中，大小按器物给
+    x: wrap?.center?.x ?? fit?.center?.x ?? region.x + region.width / 2,
+    y: wrap?.center?.y ?? fit?.center?.y ?? region.y + region.height / 2,
+    width: size,
+    height: sizeH,
+    baseWidth: size,
+    baseHeight: sizeH,
     rotation: 0
   }
 }
 
 function chooseBase(item) {
+  if (stitching.value) return
   if (!fragment.value) {
     toast.info('先抽一块残片')
     return
@@ -242,7 +258,7 @@ function chooseBase(item) {
     step: 3,
     stitched: false,
     stitchedAt: 0,
-    layers: [fragmentLayerFor(item.region, width)]
+    layers: [fragmentLayerFor(item.region, width, item.fit, item.wrap)]
   })
   posterUrl.value = ''
 }
@@ -307,6 +323,12 @@ function resetFragment() {
 }
 
 function refreshOutline() {
+  // 有贴合素材：针脚沿着可缝区域的轮廓走，而不是沿着残片矩形的四条边
+  const fitOutline = canvasRef.value?.fitOutline?.()
+  if (fitOutline?.length) {
+    outline.value = fitOutline
+    return
+  }
   const layer = fragmentLayer.value
   const corners = layer ? canvasRef.value?.layerCorners?.(layer) : null
   outline.value = corners ? insetCorners(corners, SCRAP_INSET) : null
@@ -342,19 +364,58 @@ watch(
   { deep: true }
 )
 
+watch(
+  () => wrapKit.value,
+  async (id) => {
+    wrapContour.value = []
+    if (!id) return
+    try {
+      const kit = await loadWrapKit(id)
+      if (wrapKit.value === id) wrapContour.value = paintContour(kit)
+    } catch {
+      wrapContour.value = []
+    }
+  },
+  { immediate: true }
+)
+
 /* ---------------- R-04 海报 ---------------- */
 
 /** 右侧对比图：优先用画布真实导出；海报页没有画布时按会话图层重新合成同一张。 */
 async function composeAfter() {
   if (canvasRef.value?.exportPng) return canvasRef.value.exportPng()
+  if (wrapKit.value) {
+    const kit = await loadWrapKit(wrapKit.value)
+    return canvasToPng(await renderWrap(kit, canvasLayers.value))
+  }
   const resolved = {}
   for (const layer of canvasLayers.value) resolved[layer.src] = await resolveAssetUrl(layer.src)
+  const baseSrc = await resolveAssetUrl(base.value.image)
+  // 海报页没有画布：按同一套贴合素材重新合成，右侧对比图和缝合台上看到的一致
+  let fitContext = null
+  const fit = fitBase.value
+  if (fit?.mask) {
+    const [baseImage, maskImage, depthImage] = await Promise.all([
+      loadImage(baseSrc),
+      resolveAssetUrl(fit.mask).then(loadImage),
+      fit.depth ? resolveAssetUrl(fit.depth).then(loadImage).catch(() => null) : Promise.resolve(null)
+    ])
+    fitContext = createFitContext({
+      baseImage,
+      maskImage,
+      depthImage,
+      contour: fit.contour ? fitContour(fit.contour) : null,
+      bulge: fit.bulge,
+      shade: fit.shade
+    })
+  }
   const canvas = await renderComposite({
-    baseSrc: await resolveAssetUrl(base.value.image),
+    baseSrc,
     layers: canvasLayers.value,
     resolved,
     quad: null,
-    width: 1600
+    width: 1600,
+    fitContext
   })
   return canvasToPng(canvas)
 }
@@ -362,7 +423,7 @@ async function composeAfter() {
 function stitchSpec() {
   const layer = fragmentLayer.value
   if (!layer || !state.value.stitched) return null
-  return {
+  const spec = {
     x: layer.x,
     y: layer.y,
     width: layer.width,
@@ -370,6 +431,16 @@ function stitchSpec() {
     rotation: layer.rotation || 0,
     inset: SCRAP_INSET
   }
+  // 包裹式贴合：海报上的针脚沿着可缝区域轮廓走
+  if (wrapContour.value.length) {
+    spec.path = wrapContour.value
+    return spec
+  }
+  // 有贴合素材：海报上的针脚同样沿着可缝区域轮廓走
+  const contour = fitBase.value?.contour ? fitContour(fitBase.value.contour) : null
+  const line = (contour?.lines || []).reduce((best, item) => (item.length > best.length ? item : best), [])
+  if (line.length) spec.path = line.map(([x, y]) => ({ x, y }))
+  return spec
 }
 
 /** 海报配色跟着后台主题走：用探针元素把令牌解析成浏览器真正算出来的颜色。 */
@@ -615,11 +686,15 @@ onBeforeUnmount(() => {
         <div class="rb-stage-wrap">
           <div v-if="base" class="rb-stage" :class="{ 'is-stitched': state.stitched }">
             <SpliceCanvas
+              :key="base.id"
+              :readonly="stitching"
               ref="canvasRef"
               dark
               :layers="canvasLayers"
               :base-src="base.image"
               :region="base.region"
+              :fit="fitBase"
+              :wrap-kit="wrapKit"
               :limits="LIMITS"
               @update:layers="onLayers"
               @history="onHistory"

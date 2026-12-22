@@ -249,6 +249,135 @@ function upgradeSpatial(db) {
 }
 
 /**
+ * 各厅出厂默认封面（文件名主干）。只有底图还指向自己这张默认图时才替换，
+ * 后台从素材库换过别的图（asset:// 或别的文件）一律不动。
+ */
+const DEFAULT_HALL_COVER = {
+  history: 'hall-history',
+  craft: 'hall-craft',
+  patterns: 'hall-pattern',
+  products: 'hall-product',
+  interactive: 'hall-interactive'
+}
+
+/**
+ * v1：把四个展厅的舞台底图换成新的西兰卡普纹样封面；
+ * v2：技艺 / 纹样 / 产品三厅再换一批新封面（旧封面文件保留在素材库里，随时能换回去）；
+ * v3：技艺厅强制对齐种子封面——旧库里这一厅的底图可能是相对路径，或后台传过图，
+ *     v1/v2 的「只换默认图」判断会漏掉它，结果只有这一厅没换。
+ * 展厅配置存在浏览器本地库里，只改种子数据的话，已经打开过页面的机器仍然显示旧底图。
+ */
+function upgradeHallCovers(db) {
+  const version = db.meta?.hallCoverVersion || 0
+  if (version >= 3) return false
+  const seed = buildSeedDb()
+  const fresh = new Map((seed.exhibition?.sections || []).map((item) => [item.id, item]))
+  for (const section of db.exhibition?.sections || []) {
+    const src = fresh.get(section.id)
+    const stem = DEFAULT_HALL_COVER[section.id]
+    if (!src?.scene?.image || !stem) continue
+    const current = String(section.scene?.image || '')
+    // 兼容离线包里不带前导斜杠的相对路径
+    const isOldDefault = !current || new RegExp(`(^|/)assets/halls/${stem}\\.(png|jpe?g)$`, 'i').test(current)
+    const force = section.id === 'craft'
+    if (!isOldDefault && !force) continue
+    section.scene = { ...section.scene, image: src.scene.image, width: src.scene.width, height: src.scene.height }
+  }
+  db.meta = db.meta || {}
+  db.meta.hallCoverVersion = 3
+  return true
+}
+
+/**
+ * v1：给「跳转类」热区（定制台 / 残片重生）补上展签卡配图。
+ * 这两个热区一直没有配图，展签卡上只剩一枚徽记，看着像空白；只补空字段，后台自己填过的不动。
+ */
+function upgradeHotspotCardImages(db) {
+  if ((db.meta?.hotspotCardImageVersion || 0) >= 1) return false
+  const seed = buildSeedDb()
+  const fresh = new Map()
+  for (const section of seed.exhibition?.sections || []) {
+    for (const spot of section.hotspots || []) fresh.set(spot.id, spot)
+  }
+  for (const section of db.exhibition?.sections || []) {
+    for (const spot of section.hotspots || []) {
+      if (spot.image) continue
+      const src = fresh.get(spot.id)
+      if (src?.image) spot.image = src.image
+    }
+  }
+  db.meta = db.meta || {}
+  db.meta.hotspotCardImageVersion = 1
+  return true
+}
+
+
+/**
+ * v1：给工坊模板与重生挑战旧物补上「包裹式贴合套件」（wrapKit / wrap）。
+ * 套件是离线烘焙好的贴合素材（遮罩 + 弧长 UV + 明暗 + 深度 + 叠层），前台按它把整块布裹到器物上。
+ * 存量库里没有这两个字段，补上之后老机器不用清库就能用上新的贴合渲染。
+ */
+function upgradeWrapKits(db) {
+  const version = db.meta?.wrapKitVersion || 0
+  if (version >= 2) return false
+  const seed = buildSeedDb()
+  const replaceDefault = (target, source, field, file) => {
+    if (target?.[field] === `/assets/game/${encodeURIComponent(file)}`) target[field] = source[field]
+  }
+  const previous = {
+    potato: [52.58, 68.44, 40.39, 53.83, 1],
+    hairpin: [42.51, 56.51, 24.24, 39.21, 1.3],
+    necklace: [50.97, 79.78, 27.39, 15.23, .855],
+    phone: [50.16, 49.41, 78.12, 72.98, .87],
+    sachet: [51, 49.46, 73.09, 62.76, 1.267]
+  }
+  const updateKit = (item, source) => {
+    if (!source?.wrapKit || ((version || item.wrapKit) && item.wrapKit !== source.wrapKit)) return
+    const { center, extent, aspect } = item.wrap || {}
+    const values = [center?.x, center?.y, extent?.width, extent?.height, aspect]
+    const defaults = previous[source.wrapKit]
+    item.wrapKit = source.wrapKit
+    if (!item.wrap || defaults?.every((number, index) => values[index] === number)) item.wrap = source.wrap
+    if (item.wrapKit === 'potato') {
+      replaceDefault(item, source, 'image', '恩施小土豆原件.jpeg')
+      replaceDefault(item, source, 'finalImage', '恩施小土豆成品图2.jpeg')
+    } else if (item.wrapKit === 'sheep') {
+      replaceDefault(item, source, 'finalImage', '小羊成品图1.jpeg')
+      if (source.coatImage) replaceDefault(item, source, 'coatImage', '小羊外衣纹样图.jpg')
+    }
+  }
+  const freshTemplates = new Map((seed.product?.templates || []).map((item) => [item.id, item]))
+  for (const template of db.product?.templates || []) {
+    updateKit(template, freshTemplates.get(template.id))
+  }
+  const freshBases = new Map((seed.exhibition?.rebirth?.bases || []).map((item) => [item.id, item]))
+  for (const base of db.exhibition?.rebirth?.bases || []) {
+    updateKit(base, freshBases.get(base.id))
+  }
+  for (const sku of db.product?.skus || []) {
+    const source = seed.product.skus.find(item => item.id === sku.id)
+    if (sku.id === 'SKU-011') replaceDefault(sku, source, 'cover', '小羊成品图1.jpeg')
+    if (sku.id === 'SKU-012') {
+      replaceDefault(sku, source, 'cover', '恩施小土豆成品图2.jpeg')
+      if (sku.description === '给小土豆玩偶围一条织锦围兜，织片沿着玩偶的下半身裹一圈，再配上一顶草帽。\n\n围兜按玩偶身形收边，纹样正好压在最显眼的位置；帽子可加可不加。') sku.description = source.description
+    }
+  }
+  const hat = db.product?.accessories?.find(item => item.id === 'ACC-013')
+  if (hat?.name === '草帽' && hat.image === `/assets/products/${encodeURIComponent('草帽配件.png')}`) {
+    const source = seed.product.accessories.find(item => item.id === hat.id)
+    hat.name = source.name
+    hat.image = source.image
+  }
+  const scraps = db.product?.scraps
+  if (scraps && !scraps.some(item => item.id === 'SCR-009')) {
+    scraps.unshift(seed.product.scraps.find(item => item.id === 'SCR-009'))
+  }
+  db.meta = db.meta || {}
+  db.meta.wrapKitVersion = 2
+  return true
+}
+
+/**
  * v1：给各厅热区补「自己的正文 / 配图」字段。
  * 只补存量库里从没出现过的字段（undefined），后台已经填过或主动清空（''）的一律不动。
  * 不补的话，旧库里的热区仍然只有 panel，三个热区点开还是同一份整厅面板。
@@ -377,6 +506,20 @@ function upgradeOptionalAccessory(db) {
   return true
 }
 
+/**
+ * v1：香囊底板开放在线拼接；v2：所有带成品图的底板都开放。
+ * 只补缺省值，不动已经写成 false 的底板（留一个只展示样例的口子）。
+ */
+function upgradeSpliceFlag(db) {
+  if ((db.meta?.spliceFlagVersion || 0) >= 2) return false
+  for (const tpl of db.product?.templates || []) {
+    if (tpl.allowSplice === undefined) tpl.allowSplice = true
+  }
+  db.meta = db.meta || {}
+  db.meta.spliceFlagVersion = 2
+  return true
+}
+
 /** v1：旧库补齐重生挑战新配置（海报引导文案/二维码位/购买位/分享文案、附件1残片、拼接精选），不覆盖后台已有编辑。 */
 function upgradeRebirth(db) {
   if ((db.meta?.rebirthVersion || 0) >= 1) return false
@@ -492,6 +635,82 @@ function upgradeCopy(db) {
   return true
 }
 
+/**
+ * v1：工坊换成四件套（小羊 / 小土豆 / 发簪 / 项链）。
+ * 老库里的香囊、杯垫、卡套、拼贴画整体下架（记录保留，历史订单与作品引用不受影响），
+ * 四件新商品按种子补进来；展厅产品陈列、首页精选与锦物定制厅文案一起对齐。
+ * 后台已经存在的新记录不覆盖：只补缺失的，管理员改过的位置、大小、配件都留着。
+ */
+function upgradeWorkshop(db) {
+  if ((db.meta?.workshopVersion || 0) >= 1) return false
+  const seed = buildSeedDb()
+  const product = db.product || (db.product = {})
+  const seedProduct = seed.product || {}
+  const keysOf = (list) => new Set((list || []).map((item) => item.id))
+  const fresh = {
+    templates: keysOf(seedProduct.templates),
+    combos: keysOf(seedProduct.combos),
+    skus: keysOf(seedProduct.skus),
+    accessories: keysOf(seedProduct.accessories)
+  }
+  for (const tpl of product.templates || []) if (!fresh.templates.has(tpl.id)) tpl.enabled = false
+  for (const combo of product.combos || []) if (!fresh.combos.has(combo.id)) combo.enabled = false
+  for (const sku of product.skus || []) if (!fresh.skus.has(sku.id)) sku.enabled = false
+  for (const acc of product.accessories || []) if (!fresh.accessories.has(acc.id)) acc.enabled = false
+
+  const merge = (name, list) => {
+    const target = product[name] || (product[name] = [])
+    const have = keysOf(target)
+    for (const item of seedProduct[name] || []) {
+      if (!have.has(item.id)) target.push(deepClone(item))
+    }
+  }
+  merge('templates', product.templates)
+  merge('combos', product.combos)
+  merge('skus', product.skus)
+  merge('accessories', product.accessories)
+
+  const exhibition = db.exhibition || (db.exhibition = {})
+  const seedExhibition = seed.exhibition || {}
+  if (exhibition.productDisplay) {
+    exhibition.productDisplay.skuIds = [...(seedExhibition.productDisplay?.skuIds || [])]
+    const works = exhibition.productDisplay.works || (exhibition.productDisplay.works = [])
+    const freshWorks = new Map((seedExhibition.productDisplay?.works || []).map((item) => [item.id, item]))
+    for (const work of works) {
+      const src = freshWorks.get(work.id)
+      if (src) work.skuId = src.skuId
+    }
+    const have = keysOf(works)
+    for (const work of seedExhibition.productDisplay?.works || []) {
+      if (!have.has(work.id)) works.push(deepClone(work))
+    }
+  }
+  if (exhibition.base) exhibition.base.featuredSkuIds = [...(seedExhibition.base?.featuredSkuIds || [])]
+
+  // 锦物定制厅文案：只替换与旧默认一字不差的字段
+  const dbSection = (exhibition.sections || []).find((item) => item.id === 'products')
+  const legacySection = (LEGACY_COPY.sections || []).find((item) => item.id === 'products')
+  const seedSection = (seedExhibition.sections || []).find((item) => item.id === 'products')
+  if (dbSection && legacySection && seedSection) syncCopy(dbSection, legacySection, seedSection)
+
+  // 重生挑战的旧物：小羊与小土豆补上贴合素材
+  const seedBases = new Map((seedExhibition.rebirth?.bases || []).map((item) => [item.id, item]))
+  for (const base of exhibition.rebirth?.bases || []) {
+    const src = seedBases.get(base.id)
+    if (src?.fit && !base.fit) base.fit = deepClone(src.fit)
+  }
+
+  db.meta = db.meta || {}
+  db.meta.workshopVersion = 1
+  // 重算报价：老库里残缺的组合（比如手工导入的数据）不该拖垮整次升级
+  try {
+    repriceProduct(db.product)
+  } catch (error) {
+    console.warn('[platform] 工坊升级后重算报价失败，保留原有报价', error)
+  }
+  return true
+}
+
 export function ensureDb() {
   if (memory) return memory
   const box = storage()
@@ -505,10 +724,15 @@ export function ensureDb() {
           upgradeProduct(memory) |
           upgradeRebirth(memory) |
           upgradeOptionalAccessory(memory) |
+          upgradeSpliceFlag(memory) |
           upgradeHotspotContent(memory) |
           upgradeHotspotImages(memory) |
           upgradeHotspotMedia(memory) |
-          upgradeCopy(memory)
+          upgradeCopy(memory) |
+          upgradeHallCovers(memory) |
+          upgradeHotspotCardImages(memory) |
+          upgradeWrapKits(memory) |
+          upgradeWorkshop(memory)
         ) {
           try {
             commit(memory)
@@ -528,10 +752,15 @@ export function ensureDb() {
           upgradeProduct(memory)
           upgradeRebirth(memory)
           upgradeOptionalAccessory(memory)
+          upgradeSpliceFlag(memory)
           upgradeHotspotContent(memory)
           upgradeHotspotImages(memory)
           upgradeHotspotMedia(memory)
           upgradeCopy(memory)
+          upgradeHallCovers(memory)
+          upgradeHotspotCardImages(memory)
+          upgradeWrapKits(memory)
+          upgradeWorkshop(memory)
           commit(memory)
           return memory
         }

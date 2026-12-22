@@ -19,9 +19,14 @@ export default defineConfig({
       'three/addons/geometries/RoundedBoxGeometry.js'
     ]
   },
+  // dev 故意和离线包（双击启动脚本的 4173）用不同端口：两套 origin 就是两份
+  // localStorage，调参不会污染交付数据。要对齐内容，用后台「数据备份与迁移」
+  // 导出/导入，或两边各点一次 ⑥ 一键复原。
   server: {
     port: 5273,
-    host: '127.0.0.1'
+    host: '127.0.0.1',
+    // 端口被占时直接报错，不要悄悄退到 5274：换端口就换了一份 localStorage
+    strictPort: true
   },
   build: {
     outDir: 'dist',

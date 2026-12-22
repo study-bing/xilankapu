@@ -25,7 +25,7 @@ const ROUTES = [
   '/portal/hall/products',
   '/portal/hall/interactive',
   '/portal/diy',
-  '/portal/diy/SKU-001',
+  '/portal/diy/SKU-011',
   '/portal/rebirth',
   '/admin/patterns',
   '/admin/scraps',

@@ -75,10 +75,10 @@ function scrapFor(grade) {
   return scraps.value.find((item) => item.patternId === patternId.value && item.grade === grade) || null
 }
 
-/** 底板配了成品图的商品只展示真实样例，画布上不能对缝。 */
+/** 底板配了成品图的商品默认只展示真实样例；勾了「允许在线拼接」的（如香囊）照样能进画布对缝。 */
 function canSplice(sku) {
   const tpl = (products.publicProduct.templates || []).find((item) => item.id === sku.templateId)
-  return !!tpl && !tpl.finalImage
+  return !!tpl && (!tpl.finalImage || !!tpl.allowSplice)
 }
 
 function open(id) {
@@ -115,7 +115,6 @@ function enter(sku, combo) {
     </header>
 
     <section class="wk-select-head">
-      <p class="wk-kicker">HANDCRAFT WORKSHOP</p>
       <h1 class="wk-title">定制工坊</h1>
       <p class="wk-lead">先选一件器物，再选残片等级。等级不同，能用的织片和公开起价也不一样。</p>
     </section>
@@ -148,7 +147,7 @@ function enter(sku, combo) {
           <span class="wk-card-body">
             <em>{{ item.productType }}</em>
             <strong>{{ item.name }}</strong>
-            <span class="wk-card-desc">{{ item.description }}</span>
+            <span class="wk-card-desc">{{ item.description?.split('\n')[0] }}</span>
             <span class="wk-card-foot">
               <span v-if="startOf(item) != null" class="wk-price">{{ yuan(startOf(item)) }}<small>起</small></span>
               <span v-else class="wk-price is-muted">体验款</span>
@@ -182,7 +181,7 @@ function enter(sku, combo) {
                   <strong>{{ combo.name }}</strong>
                   <small v-if="ruleOf(combo)">{{ ruleOf(combo).rule }}</small>
                   <em v-if="patternId">
-                    <template v-if="!canSplice(active)">按成品样例展示，不支持对缝</template>
+                    <template v-if="!canSplice(active)">仅展示成品，不支持对缝</template>
                     <template v-else-if="scrapFor(combo.grade)">可自动放上「{{ pattern?.name || patternId }}」</template>
                     <template v-else>这个等级没有「{{ pattern?.name || patternId }}」</template>
                   </em>

@@ -314,19 +314,25 @@ export async function renderPoster({
   const map = drawCover(ctx, after, rightX, top, pw, ph)
   if (map && stitch) {
     const inset = stitch.inset || 0
-    const hw = ((stitch.width * (1 - 2 * inset)) / 100) * map.sx / 2
-    const hh = ((stitch.height * (1 - 2 * inset)) / 100) * map.sy / 2
-    const rad = ((stitch.rotation || 0) * Math.PI) / 180
-    const cos = Math.cos(rad)
-    const sin = Math.sin(rad)
-    const cx = map.toX(stitch.x)
-    const cy = map.toY(stitch.y)
-    const corners = [
-      [-hw, -hh],
-      [hw, -hh],
-      [hw, hh],
-      [-hw, hh]
-    ].map(([x, y]) => ({ x: cx + x * cos - y * sin, y: cy + x * sin + y * cos }))
+    let corners
+    if (stitch.path?.length) {
+      // 贴合模式：针脚沿着可缝区域轮廓走
+      corners = stitch.path.map((p) => ({ x: map.toX(p.x), y: map.toY(p.y) }))
+    } else {
+      const hw = ((stitch.width * (1 - 2 * inset)) / 100) * map.sx / 2
+      const hh = ((stitch.height * (1 - 2 * inset)) / 100) * map.sy / 2
+      const rad = ((stitch.rotation || 0) * Math.PI) / 180
+      const cos = Math.cos(rad)
+      const sin = Math.sin(rad)
+      const cx = map.toX(stitch.x)
+      const cy = map.toY(stitch.y)
+      corners = [
+        [-hw, -hh],
+        [hw, -hh],
+        [hw, hh],
+        [-hw, hh]
+      ].map(([x, y]) => ({ x: cx + x * cos - y * sin, y: cy + x * sin + y * cos }))
+    }
     ctx.save()
     ctx.beginPath()
     ctx.rect(rightX, top, pw, ph)

@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { ArrowLeft, Box, Columns2, Download } from 'lucide-vue-next'
 import DiyPreview3D from '../../components/hall/DiyPreview3D.vue'
 import { canvasToPng, quadBBox, renderComposite } from '../../engine/spliceCanvas.js'
+import { loadWrapKit, modelMaps, renderWrap, selectedKit } from '../../engine/wrapKit.js'
 import { useProductStore } from '../../stores/productStore.js'
 import { useWorkSessionStore } from '../../stores/workSessionStore.js'
 import { resolveAssetUrl } from '../../utils/assetUrl.js'
@@ -25,6 +26,7 @@ const ratio = ref(1)
 const busy = ref(true)
 const baseUrl = ref('')
 const artUrl = ref('')
+const relief = ref(null)
 const order = ref(null)
 
 /** 卷帘框按底板图的真实宽高比收紧，保证两片图与滑杆在同一坐标系里对齐。 */
@@ -58,6 +60,17 @@ async function render() {
     if (hasFinal.value) {
       baseUrl.value = baseSrc
       artUrl.value = await resolveAssetUrl(current.finalImage)
+      return
+    }
+    const sku = products.publicProduct.skus.find(item => item.id === current.skuId)
+    const template = products.publicProduct.templates.find(item => item.id === sku?.templateId)
+    if (template?.wrapKit) {
+      const layers = current.layers || []
+      const kit = await loadWrapKit(selectedKit(template.wrapKit, layers))
+      const blank = await loadWrapKit(selectedKit(template.wrapKit, []))
+      baseUrl.value = await canvasToPng(await renderWrap(blank, []))
+      artUrl.value = await canvasToPng(await renderWrap(kit, layers))
+      relief.value = await modelMaps(kit, layers)
       return
     }
     const resolved = {}
@@ -100,7 +113,7 @@ function reserve() {
     lines: design.value.lines,
     price: design.value.price
   })
-  toast.success('演示订单已生成：未支付、未发货')
+  toast.success('定制确认单已生成，尚未支付或发货')
 }
 
 onMounted(render)
@@ -144,7 +157,7 @@ onMounted(render)
               3D 旋转成品质检台
             </button>
           </div>
-          <span class="wk-stage-tag">{{ hasFinal ? '真实成品样例' : '虚拟定制效果 · 非实物照片' }}</span>
+          <span class="wk-stage-tag">{{ hasFinal ? '成品展示' : '虚拟定制效果 · 非实物照片' }}</span>
         </div>
 
         <div class="wk-preview-media">
@@ -176,12 +189,12 @@ onMounted(render)
                 <figcaption>原底板 · {{ design.productType || '素坯' }}</figcaption>
               </figure>
               <figure>
-                <img :src="artUrl" alt="成品样例" draggable="false" />
-                <figcaption>成品样例 · 真实照片</figcaption>
+                <img :src="artUrl" alt="成品展示" draggable="false" />
+                <figcaption>成品展示</figcaption>
               </figure>
             </div>
           </template>
-          <DiyPreview3D v-else-if="artUrl" :image="artUrl" :product-type="design.productType" :crop="crop" auto />
+          <DiyPreview3D v-else-if="artUrl" :image="artUrl" :product-type="design.productType" :crop="crop" :relief="relief" auto />
           <p v-else class="wk-3d-wait">合成图还没准备好</p>
         </div>
       </section>
@@ -190,7 +203,7 @@ onMounted(render)
         <header class="wk-cert-head">
           <p class="wk-kicker">高定证书</p>
           <h2>{{ design.skuName }}</h2>
-          <span class="wk-seal">{{ hasFinal ? '样例' : '虚拟定制' }}</span>
+          <span class="wk-seal">{{ hasFinal ? '成品' : '虚拟定制' }}</span>
         </header>
 
         <dl class="wk-plaque">
@@ -206,7 +219,7 @@ onMounted(render)
             <dt>织片</dt>
             <dd>
               {{ scrap.name }}
-              <small>{{ scrap.widthMm }} × {{ scrap.heightMm }} mm · {{ scrap.publicDefectNote }}</small>
+              <small><template v-if="scrap.widthMm && scrap.heightMm">{{ scrap.widthMm }} × {{ scrap.heightMm }} mm · </template>{{ scrap.publicDefectNote }}</small>
             </dd>
           </div>
           <div>
@@ -243,7 +256,7 @@ onMounted(render)
             :disabled="design.price == null || !!order"
             @click="reserve"
           >
-            {{ order ? '演示订单已生成' : '生成演示订单' }}
+            {{ order ? '定制确认单已生成' : '生成定制确认单' }}
           </button>
           <a
             v-if="linkOk && design.salesMode !== 'reserve'"
@@ -255,10 +268,10 @@ onMounted(render)
             前往购买
           </a>
         </div>
-        <p class="wk-note">演示订单只用于确认选配：未支付、未发货。</p>
+        <p class="wk-note">确认单只记录本次选配，不会扣款或安排发货。</p>
 
         <section v-if="order" class="wk-order">
-          <p class="wk-kicker">演示订单 · 未支付、未发货</p>
+          <p class="wk-kicker">定制确认单 · 未支付、未发货</p>
           <strong>{{ order.no }}</strong>
           <p>{{ order.skuName }} · {{ order.grade }} 级</p>
           <p v-for="item in order.lines" :key="item.name">{{ item.name }} × {{ item.qty }}</p>

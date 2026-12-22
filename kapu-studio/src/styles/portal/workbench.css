@@ -175,18 +175,18 @@
 .wk-select-head {
   max-width: min(1280px, 100% - 48px);
   margin: 0 auto;
-  padding-top: 30px;
+  padding-top: 18px;
 }
 .wk-title {
-  margin: 8px 0 0;
+  margin: 0;
   font-family: var(--m-serif);
-  font-size: clamp(30px, 3.4vw, 46px);
+  font-size: clamp(30px, 3vw, 40px);
   font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--m-ink-1);
 }
 .wk-lead {
-  margin: 12px 0 0;
+  margin: 4px 0 0;
   max-width: 42em;
   font-size: 18px;
   line-height: 1.85;
@@ -212,7 +212,7 @@
   flex-wrap: wrap;
   gap: 8px;
   max-width: min(1280px, 100% - 48px);
-  margin: 20px auto 0;
+  margin: 12px auto 0;
 }
 .portal-root .wk-chip {
   border: 1px solid var(--m-gold-line);
@@ -235,9 +235,9 @@
 }
 .wk-gallery {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
-  align-items: start;
+  align-items: stretch;
   max-width: min(1280px, 100% - 48px);
   margin: 18px auto 0;
 }
@@ -255,6 +255,8 @@
 .portal-root .wk-card-main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  height: 100%;
   width: 100%;
   padding: 0;
   border: 0;
@@ -264,15 +266,15 @@
 }
 .wk-card-media {
   display: block;
-  aspect-ratio: 16 / 11;
-  background: var(--m-bg-deep);
+  height: clamp(195px, 30vh, 295px);
+  background: white;
   overflow: hidden;
 }
 .wk-card-media img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   transition: transform 0.6s var(--m-ease-out);
 }
 .wk-card:hover .wk-card-media img {
@@ -299,8 +301,8 @@
   color: var(--m-ink-1);
 }
 .wk-card-desc {
-  font-size: 17px;
-  line-height: 1.75;
+  font-size: 16px;
+  line-height: 1.65;
   color: var(--m-ink-2);
 }
 .wk-card-foot {
@@ -308,7 +310,8 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 6px;
+  margin-top: auto;
+  padding-top: 8px;
 }
 .wk-price {
   font-family: var(--m-mono);
@@ -388,14 +391,14 @@
   border-color: var(--m-gold);
 }
 .wk-pick-media {
-  background: var(--m-bg-deep);
+  background: white;
   overflow: hidden;
 }
 .wk-pick-media img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 .wk-pick-body {
   display: flex;
@@ -574,6 +577,16 @@
   line-height: 1.65;
   color: var(--m-ink-3);
 }
+.wk-lib-note {
+  margin: 8px 0 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--m-gold-line);
+  border-radius: 10px;
+  background: var(--m-gold-soft);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--m-ink-2);
+}
 .portal-root .wk-scrap,
 .portal-root .wk-acc {
   position: relative;
@@ -591,6 +604,15 @@
 }
 .portal-root .wk-scrap {
   cursor: grab;
+}
+/* 成品样例商品不能拼：织片卡只作说明，别再给可拖可点的暗示 */
+.portal-root .wk-scrap:disabled {
+  cursor: default;
+  opacity: 0.72;
+}
+.portal-root .wk-scrap:disabled:hover {
+  border-color: transparent;
+  background: transparent;
 }
 .portal-root .wk-scrap:hover,
 .portal-root .wk-acc:hover {
@@ -715,7 +737,8 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   min-width: 0;
-  min-height: 0;
+  /* 竖构图的小件（小土豆）在矮舞台里会显得只有指甲盖大，给一个下限 */
+  min-height: min(58vh, 520px);
   border: 1px solid var(--m-gold-line);
   border-radius: 18px;
   background: var(--m-bg-deep);
@@ -800,13 +823,44 @@
 .wk-final {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 30px;
+  /* 图片用 inset 固定可用区，避免 grid 自动行把 max-height 百分比解析成 none 后把图撑出画布 */
+  padding: 0;
+}
+/* 拼接中的成品参考层：盖住画布，切回拼接时画布不用重画 */
+.wk-final-overlay {
+  z-index: 4;
+  background: var(--m-bg-deep);
+}
+.wk-stage-side {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.portal-root .wk-final-btn {
+  padding: 4px 11px;
+  border: 1px solid var(--m-gold-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--m-gold);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+.portal-root .wk-final-btn:hover {
+  border-color: var(--m-gold);
+  background: var(--m-gold-soft);
+}
+.portal-root .wk-final-btn.on {
+  border-color: var(--m-gold);
+  background: var(--m-gold-soft);
+  color: var(--m-ink-1);
 }
 .wk-final-photo {
-  max-width: min(100%, 560px);
-  max-height: 100%;
+  position: absolute;
+  inset: 24px;
+  width: calc(100% - 48px);
+  height: calc(100% - 48px);
   object-fit: contain;
   filter: drop-shadow(0 30px 30px rgba(0, 0, 0, 0.55));
 }
@@ -1291,6 +1345,9 @@
 .wk-compare .is-after {
   clip-path: inset(0 0 0 var(--pos, 50%));
 }
+.wk-compare img:first-child {
+  clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0);
+}
 .wk-compare-axis {
   position: absolute;
   top: 0;
@@ -1512,8 +1569,12 @@
   .wk-body {
     grid-template-columns: minmax(0, 1fr);
   }
+  .wk-lib {
+    max-height: 280px;
+  }
   .wk-stage {
     height: 62vh;
+    min-height: 0;
   }
   .wk-gallery {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1534,6 +1595,33 @@
   }
   .wk-pick-body {
     overflow: visible;
+  }
+}
+@media (max-width: 650px) {
+  .wk-gallery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wk-bar, .wk-stage-head {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 10px;
+  }
+  .wk-stage-tag, .wk-3d-hint, .wk-bar .m-btn-gold {
+    display: none;
+  }
+  .wk-body, .wk-preview-body {
+    padding: 10px;
+  }
+  .wk-body .wk-stage {
+    min-height: 490px;
+  }
+  .portal-root .wk-mode-btn, .portal-root .wk-tool-group button {
+    font-size: 13px;
+    padding: 6px;
+  }
+  .wk-tools {
+    gap: 4px;
+    padding: 6px;
   }
 }
 html[data-lite-fx='1'] .wk-confirm-mask,

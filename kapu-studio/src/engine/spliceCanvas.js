@@ -4,6 +4,8 @@
  *  2) 织物面模型：template.quad 给出织物面的四个角（%, [左上,右上,右下,左下]），layer 用 u/v/w/h
  *     落在织物面的仿射坐标里，渲染时按面透视/倾斜铺开，所以织片是「缝在面上」而不是浮在图上。
  */
+import { drawFittedPatch, drawFittedFlatPatch, hasTransparency } from './fitPatch.js'
+
 
 export function rectQuad(region) {
   const x = region?.x ?? 20
@@ -483,8 +485,8 @@ export function drawAccessoryLayer(ctx, image, { x, y, w, h, rotation = 0 }, opt
   ctx.save()
   ctx.translate(x, y)
   ctx.rotate((rotation * Math.PI) / 180)
-  // 配件图若带白底，用 multiply 吃掉白底；无白底的透明 PNG 走正常叠合
-  ctx.globalCompositeOperation = 'multiply'
+  // 配件图若带白底，用 multiply 吃掉白底；抠成透明 PNG 的走正常叠合，否则颜色会被底下的布压暗
+  ctx.globalCompositeOperation = hasTransparency(image) ? 'source-over' : 'multiply'
   ctx.drawImage(image, -w / 2, -h / 2, w, h)
   ctx.restore()
 }
@@ -506,7 +508,8 @@ export async function renderComposite({
   resolved,
   quad,
   width = 1400,
-  background = '#F6F2EB'
+  background = '#F6F2EB',
+  fitContext = null
 }) {
   const base = await loadImage(baseSrc)
   const height = Math.round(width * (base.height / base.width))
@@ -524,7 +527,16 @@ export async function renderComposite({
     if (!src) continue
     try {
       const image = await loadImage(src)
-      if (layer.kind === 'pattern' && quadPx.length === 4) {
+      if (layer.kind === 'pattern' && fitContext) {
+        // 有贴合素材：导出和画布上看到的一致，织片跟着器物曲面走
+        const toScreen = { s: width / fitContext.bw, tx: 0, ty: 0 }
+        const options = { readonly: true, baseImage: base, seed: hashSeed(layer) }
+        if (quadPx.length === 4 && layer.u != null) {
+          drawFittedPatch(ctx, image, layer, quad, fitContext, toScreen, options)
+        } else {
+          drawFittedFlatPatch(ctx, image, layer, fitContext, toScreen, options)
+        }
+      } else if (layer.kind === 'pattern' && quadPx.length === 4) {
         drawSurfaceLayer(ctx, image, layer, quadPx, { readonly: true, alpha: 0.96, seed: hashSeed(layer) })
         // 把底布的光影再乘回织片上，褶皱与起伏才对得上
         const corners = layerCorners(layer).map((c) => bilinearPoint(quadPx, c.u, c.v))

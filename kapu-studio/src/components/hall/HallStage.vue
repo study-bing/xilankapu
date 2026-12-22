@@ -4,11 +4,11 @@
  *
  * 1. 底图与后台配置的热点坐标完全沿用（spot.x/y/w/h 百分比），拖拽平移、鼠标视差也保留；
  * 2. 微 3D 透视：鼠标移动时舞台按 perspective(1400px) 轻微倾斜，限制在 ±1.5° 以内，触屏不倾斜；
- * 3. 粒子层交给 HallParticles3D；热点换成「地面光环 + 垂直光柱 + 黑曜石铭牌」，悬停触发微交互音效；
+ * 3. 粒子层交给 HallParticles3D；热点是「鎏金展签卡」——缩略图 + 铭牌 + 查看提示，背后一圈扩散涟漪，悬停整块热区亮起并触发微交互音效；
  * 4. 有弹窗打开时（focus）镜头微推近 scale(1.06) 并压暗虚化，关闭后回弹。
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { resolveAssetUrl, publicPath } from '../../utils/assetUrl.js'
+import { resolveAssetUrl } from '../../utils/assetUrl.js'
 import HallParticles3D from './HallParticles3D.vue'
 import { sound } from '../../engine/soundEngine.js'
 
@@ -26,6 +26,7 @@ const props = defineProps({
 const emit = defineEmits(['open'])
 
 const bg = ref('')
+const thumbs = ref({})
 const stageEl = ref(null)
 const offset = ref({ x: 0, y: 0 })
 const parallax = ref({ x: 0, y: 0 })
@@ -69,6 +70,24 @@ watch(
     tilt.value = { x: 0, y: 0 }
   },
   { immediate: true }
+)
+
+/**
+ * 热区展签卡上的缩略图：优先用后台填的动态图，其次用热区自己的配图。
+ * 底图换成平铺纹样后，热区如果还是「隐形按钮」，整厅看上去就没有可点的东西；
+ * 所以每张卡片都带一张图 + 铭牌 + 「查看」提示，图片可能是 asset://，要异步换成真实地址。
+ */
+watch(
+  () => props.hotspots,
+  async (list) => {
+    const next = {}
+    for (const spot of list || []) {
+      const src = spot.media || spot.image
+      next[spot.id] = src ? await resolveAssetUrl(src) : ''
+    }
+    thumbs.value = next
+  },
+  { immediate: true, deep: true }
 )
 
 function measure() {
@@ -188,9 +207,7 @@ watch(ar, () => measure())
             :key="spot.id"
             class="hall-hotspot"
             :class="{
-              'edge-l': spot.x < 12,
-              'edge-r': spot.x > 86,
-              'edge-t': spot.y < 14,
+              'is-link': !!spot.to,
               'is-active': activeHotspot && spot.id === activeHotspot
             }"
             type="button"
@@ -201,10 +218,17 @@ watch(ar, () => measure())
             @focus="hover"
             @click.stop="emit('open', spot)"
           >
-            <img v-if="spot.media" class="hotspot-media" :src="publicPath(spot.media)" :alt="spot.label" loading="lazy" aria-hidden="true" />
+            <span class="hotspot-card">
+              <span class="hotspot-thumb">
+                <img v-if="thumbs[spot.id]" :src="thumbs[spot.id]" alt="" loading="lazy" aria-hidden="true" />
+                <i v-else class="hotspot-emblem" aria-hidden="true" />
+              </span>
+              <span class="hotspot-plate">
+                <b>{{ spot.label }}</b>
+                <em>{{ spot.to ? '前往' : '查看' }}</em>
+              </span>
+            </span>
             <i class="hotspot-ring" aria-hidden="true" />
-            <i class="hotspot-beam" aria-hidden="true" />
-            <span class="hotspot-plate">{{ spot.label }}</span>
           </button>
         </div>
       </div>

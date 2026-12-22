@@ -5,6 +5,10 @@ const byName = Object.fromEntries(allAssets().map((item) => [item.name, item.pat
 
 const pathOf = (id) => byId[id]
 const named = (name) => byName[name]
+const sheepPhoto = '/assets/products/wrap/sheep/finished.jpg'
+const potatoPhoto = '/assets/products/wrap/potato/finished.jpg'
+const potatoBlank = '/assets/products/wrap/potato-bare/base.jpg'
+const potatoWrap = { center: { x: 50, y: 68 }, extent: { width: 64, height: 17 }, aspect: 1 }
 
 const MEANINGS = {
   'PAT-001': '八瓣花纹是土家织锦里常见的团花。花瓣向八方舒展，织在被面或服饰上，说的是花开满堂、家业兴旺。\n\n八瓣要左右对称，每一瓣占的纱数相同，花心才稳。它常作被面中心的团花，也适合裁成小件。',
@@ -156,16 +160,19 @@ export function buildSeedDb() {
     enabled: true
   }))
 
+  scraps.unshift({
+    id: 'SCR-009', name: '红蓝菱花织片', patternId: 'PAT-001', grade: 'A',
+    image: '/assets/products/wrap/sheep/diamond.jpg', ruleVersion: 'GRD-001',
+    publicDefectNote: '红蓝钩边，金色菱花。', internalDefectNote: '', enabled: true
+  })
+
   const accessories = [
-    ['ACC-001', '香囊衬板', '底板材料', '件', 3.2, false, '', '恩施西兰工坊物料', ['挂饰'], 1],
-    ['ACC-002', '金属挂扣', '可见配件', '件', 1.2, true, named('小羊配件'), '恩施西兰工坊物料', ['挂饰'], 2],
-    ['ACC-003', '针线包', '工具耗材', '份', 1.1, false, '', '恩施西兰工坊物料', ['挂饰', '杯垫', '卡套'], 3],
-    ['ACC-004', '杯垫衬板', '底板材料', '件', 4.5, false, '', '恩施西兰工坊物料', ['杯垫'], 4],
-    ['ACC-005', '卡套衬板', '底板材料', '件', 5.8, false, '', '恩施西兰工坊物料', ['卡套'], 5],
-    ['ACC-006', '拼贴底板', '底板材料', '件', 2.4, false, '', '恩施西兰工坊物料', ['拼贴画材料'], 6],
-    ['ACC-007', '织物胶', '工具耗材', '份', 1.6, false, '', '恩施西兰工坊物料', ['拼贴画材料'], 7],
-    ['ACC-008', '织金装饰片', '可见配件', '件', 0.9, true, named('小羊项链配件'), '恩施西兰工坊物料', ['挂饰'], 8],
-    ['ACC-009', '小土豆织锦衣帽', '可见配件', '件', 3.6, true, named('恩施小土豆配件'), '恩施西兰工坊物料', ['玩偶挂饰'], 9]
+    ['ACC-011', '针线包', '工具耗材', '份', 1.1, false, '', '恩施西兰工坊物料', ['玩偶挂饰', '发簪', '项链'], 1],
+    ['ACC-012', '云纹铃铛围兜', '可见配件', '件', 6.8, true, named('云纹铃铛配件'), '恩施西兰工坊物料', ['玩偶挂饰'], 2],
+    ['ACC-013', '织锦尖帽', '可见配件', '件', 4.2, true, '/assets/products/wrap/potato/hat.png', '恩施西兰工坊物料', ['玩偶挂饰'], 3],
+    ['ACC-014', '玩偶素坯', '底板材料', '件', 12, false, '', '恩施西兰工坊物料', ['玩偶挂饰'], 4],
+    ['ACC-015', '发簪素坯', '底板材料', '件', 9.5, false, '', '恩施西兰工坊物料', ['发簪'], 5],
+    ['ACC-016', '项链银托', '底板材料', '件', 15, false, '', '恩施西兰工坊物料', ['项链'], 6]
   ].map(([id, name, category, unit, purchasePrice, visibleLayer, image, supplier, productTypes, sort]) => ({
     id,
     name,
@@ -182,130 +189,154 @@ export function buildSeedDb() {
     sort
   }))
 
+  // 贴合素材：遮罩划出器物上真正能缝的范围，深度图给出曲面起伏，轮廓是缝线走向。
+  // 有了它，织片会跟着器物曲面走、被可缝区域裁切、沿轮廓压线，而不是整块浮在图上。
+  const FIT = {
+    小羊: { mask: pathOf('FIT-001'), depth: pathOf('FIT-002'), alpha: pathOf('FIT-003'), bodyDepth: pathOf('FIT-004'), contour: '小羊', bulge: 0.3, shade: 0.55 },
+    // view 是画布取景框（图片百分比）：可缝区域太小或配件在区域之外时用它兜住
+    小土豆: { mask: pathOf('FIT-005'), depth: pathOf('FIT-006'), alpha: pathOf('FIT-007'), bodyDepth: pathOf('FIT-008'), contour: '小土豆', bulge: 0.4, shade: 0.55, view: { x: 26, y: 33, width: 48, height: 64 } },
+    发簪: { mask: pathOf('FIT-009'), depth: pathOf('FIT-010'), alpha: pathOf('FIT-011'), bodyDepth: pathOf('FIT-012'), contour: '发簪', bulge: 0.25, shade: 0.5, view: { x: 33.4, y: 28.7, width: 37, height: 44.1 } },
+    项链: { mask: pathOf('FIT-013'), depth: pathOf('FIT-014'), alpha: pathOf('FIT-015'), bodyDepth: pathOf('FIT-016'), contour: '项链', bulge: 0.3, shade: 0.5, view: { x: 32.1, y: 45.7, width: 29, height: 34.6 } }
+  }
+
+  // 织物面四角直接取可缝区域的外接框（图片百分比，左上 → 右上 → 右下 → 左下）
+  const boxQuad = (x, y, w, h) => [
+    { x, y },
+    { x: x + w, y },
+    { x: x + w, y: y + h },
+    { x, y: y + h }
+  ]
+
   const templates = [
     {
-      id: 'TPL-001',
-      name: '香囊挂饰底板',
-      productType: '挂饰',
-      image: named('香囊原件'),
-      finalImage: named('香囊成品图1'),
-      allowedGrades: ['A', 'B', 'C'],
-      region: { x: 30, y: 26, width: 38, height: 38 },
-      // 织物面四角（图片百分比，顺时针：上 → 右 → 下 → 左）。织片按这个面铺开，才不会像贴纸。
-      quad: [
-        { x: 48.5, y: 27.1 },
-        { x: 67.4, y: 45.9 },
-        { x: 48.8, y: 63.5 },
-        { x: 30.5, y: 42.0 }
-      ],
-      anchor: { x: 48.8, y: 45 },
-      defaultLayerWidthPct: 22,
-      surfaceSize: { w: 0.56, h: 0.56 },
-      scale: { min: 0.55, max: 1.35, default: 1 },
-      rotation: { min: -28, max: 28, default: 0 },
-      accessoryAnchors: [
-        { accessoryId: 'ACC-002', x: 57.5, y: 21, widthPct: 6.4 },
-        { accessoryId: 'ACC-008', x: 26, y: 58, widthPct: 6, second: { x: 32, y: 66 } }
-      ],
-      enabled: true
-    },
-    {
-      id: 'TPL-002',
-      name: '织锦杯垫底板',
-      productType: '杯垫',
-      image: pathOf('SPL-009'),
-      allowedGrades: ['A', 'B', 'C'],
-      region: { x: 18, y: 18, width: 64, height: 64 },
-      quad: [
-        { x: 21.5, y: 22.5 },
-        { x: 78.5, y: 19.5 },
-        { x: 77.0, y: 81.0 },
-        { x: 19.0, y: 78.5 }
-      ],
-      anchor: { x: 50, y: 50 },
-      defaultLayerWidthPct: 42,
-      scale: { min: 0.5, max: 1.5, default: 1 },
-      rotation: { min: -25, max: 25, default: 0 },
-      accessoryAnchors: [],
-      enabled: true
-    },
-    {
-      id: 'TPL-003',
-      name: '纹样卡套底板',
-      productType: '卡套',
-      image: named('手机包原件'),
-      finalImage: named('手机包成品图'),
-      allowedGrades: ['A', 'B', 'C'],
-      region: { x: 28, y: 30, width: 44, height: 40 },
-      quad: [
-        { x: 31.5, y: 33.5 },
-        { x: 69.0, y: 31.0 },
-        { x: 68.0, y: 67.0 },
-        { x: 29.5, y: 66.0 }
-      ],
-      anchor: { x: 50, y: 50 },
-      defaultLayerWidthPct: 34,
-      scale: { min: 0.5, max: 1.4, default: 1 },
+      id: 'TPL-011',
+      name: '小羊玩偶底板',
+      productType: '玩偶挂饰',
+      image: named('小羊原件'),
+      finalImage: sheepPhoto,
+      allowSplice: true,
+      allowedGrades: ['A', 'B'],
+      region: { x: 11.52, y: 12.16, width: 86.74, height: 81.53 },
+      quad: boxQuad(11.52, 12.16, 86.74, 81.53),
+      anchor: { x: 51.44, y: 54.82 },
+      defaultLayerWidthPct: 62,
+      surfaceSize: { w: 1, h: 1 },
+      scale: { min: 0.4, max: 1.2, default: 1 },
       rotation: { min: -20, max: 20, default: 0 },
-      accessoryAnchors: [],
-      enabled: true
-    },
-    {
-      id: 'TPL-004',
-      name: '拼贴画底板',
-      productType: '拼贴画材料',
-      image: pathOf('SPL-012'),
-      allowedGrades: ['B', 'C'],
-      region: { x: 12, y: 14, width: 76, height: 72 },
-      quad: [
-        { x: 15.5, y: 18.0 },
-        { x: 85.0, y: 15.5 },
-        { x: 84.0, y: 82.5 },
-        { x: 13.5, y: 81.0 }
+      accessoryAnchors: [
+        // aspect = 配件图的高宽比，用来按原比例摆放
+        { accessoryId: 'ACC-012', x: 52, y: 57, widthPct: 35, aspect: 1.108 }
       ],
-      anchor: { x: 50, y: 50 },
-      defaultLayerWidthPct: 36,
-      scale: { min: 0.45, max: 1.6, default: 1 },
-      rotation: { min: -40, max: 40, default: 0 },
-      accessoryAnchors: [],
+      wrapKit: 'sheep',
+      // 包裹式贴合：可缝区域中心与外接框（套件底图百分比），织片默认铺满它
+      wrap: { center: { x: 52.66, y: 52.81 }, extent: { width: 90.13, height: 81.37 } , aspect: 0.805 },
+      fit: FIT.小羊,
       enabled: true
     },
     {
-      id: 'TPL-005',
+      id: 'TPL-012',
       name: '小土豆玩偶底板',
       productType: '玩偶挂饰',
-      image: named('恩施小土豆原件'),
-      finalImage: named('恩施小土豆成品图2'),
-      allowedGrades: ['A'],
-      region: { x: 24, y: 28, width: 52, height: 56 },
-      anchor: { x: 50, y: 54 },
-      defaultLayerWidthPct: 46,
-      scale: { min: 0.6, max: 1.3, default: 1 },
-      rotation: { min: -18, max: 18, default: 0 },
+      image: potatoBlank,
+      finalImage: potatoPhoto,
+      allowSplice: true,
+      allowedGrades: ['A', 'B'],
+      region: { x: 32.81, y: 67.97, width: 34.69, height: 26.95 },
+      quad: boxQuad(32.81, 67.97, 34.69, 26.95),
+      anchor: { x: 50.53, y: 82.97 },
+      defaultLayerWidthPct: 34,
+      surfaceSize: { w: 1, h: 1 },
+      scale: { min: 0.5, max: 1.2, default: 1 },
+      rotation: { min: -15, max: 15, default: 0 },
       accessoryAnchors: [
-        { accessoryId: 'ACC-009', x: 50, y: 54, widthPct: 82 }
+        { accessoryId: 'ACC-013', x: 50.4, y: 46, widthPct: 42, aspect: 0.478 }
       ],
+      wrapKit: 'potato',
+      // 包裹式贴合：可缝区域中心与外接框（套件底图百分比），织片默认铺满它
+      wrap: potatoWrap,
+      fit: FIT.小土豆,
+      enabled: true
+    },
+    {
+      id: 'TPL-013',
+      name: '发簪底板',
+      productType: '发簪',
+      image: named('发簪素坯'),
+      finalImage: named('发簪成品图'),
+      allowSplice: true,
+      allowedGrades: ['A'],
+      region: { x: 29.91, y: 39.33, width: 8.43, height: 12.85 },
+      quad: boxQuad(29.91, 39.33, 8.43, 12.85),
+      anchor: { x: 34.09, y: 45.91 },
+      defaultLayerWidthPct: 10,
+      surfaceSize: { w: 1, h: 1 },
+      scale: { min: 0.6, max: 1.2, default: 1 },
+      rotation: { min: -12, max: 12, default: 0 },
+      accessoryAnchors: [],
+      wrapKit: 'hairpin',
+      // 包裹式贴合：可缝区域中心与外接框（套件底图百分比），织片默认铺满它
+      wrap: { center: { x: 22, y: 37 }, extent: { width: 14, height: 31 }, aspect: 1256 / 544 },
+      fit: FIT.发簪,
+      enabled: true
+    },
+    {
+      id: 'TPL-014',
+      name: '项链底板',
+      productType: '项链',
+      image: named('项链素坯'),
+      finalImage: named('项链成品图'),
+      allowSplice: true,
+      allowedGrades: ['A'],
+      region: { x: 39.78, y: 59.53, width: 13.42, height: 12.07 },
+      quad: boxQuad(39.78, 59.53, 13.42, 12.07),
+      anchor: { x: 46.34, y: 64.86 },
+      defaultLayerWidthPct: 14,
+      surfaceSize: { w: 1, h: 1 },
+      scale: { min: 0.6, max: 1.2, default: 1 },
+      rotation: { min: -12, max: 12, default: 0 },
+      accessoryAnchors: [],
+      wrapKit: 'necklace',
+      // 包裹式贴合：可缝区域中心与外接框（套件底图百分比），织片默认铺满它
+      wrap: { center: { x: 50, y: 80 }, extent: { width: 42, height: 15 }, aspect: 840 / 1428 },
+      fit: FIT.项链,
       enabled: true
     }
   ]
 
   const combos = [
     {
-      id: 'BOM-001',
-      templateId: 'TPL-001',
+      id: 'BOM-011',
+      templateId: 'TPL-011',
       grade: 'A',
-      name: 'A 级香囊挂饰',
-      productType: '挂饰',
+      name: 'A 级小羊织锦外衣',
+      productType: '玩偶挂饰',
       materials: [
-        material('ACC-001', true, 1, 1, 1),
-        // 金属挂扣改成可选：默认 0 件，不选就不出现在成品上。
-        // 上限保持 1：TPL-001 的锚点没有 second 位，再多一件只会叠在同一位置。
-        material('ACC-002', false, 0, 1, 0),
-        material('ACC-003', true, 1, 1, 1),
-        material('ACC-008', false, 0, 2, 0)
+        material('ACC-014', true, 1, 1, 1),
+        material('ACC-011', true, 1, 1, 1),
+        material('ACC-012', false, 0, 1, 1)
+      ],
+      scrapCost: 12,
+      packagingCost: 3,
+      otherFixedCost: 0,
+      costScope: '含残片、配件与包装',
+      targetMargin: 0.4,
+      pricingMode: 'auto',
+      fixedPrice: 0,
+      enabled: true
+    },
+    {
+      id: 'BOM-012',
+      templateId: 'TPL-011',
+      grade: 'B',
+      name: 'B 级小羊织锦外衣',
+      productType: '玩偶挂饰',
+      materials: [
+        material('ACC-014', true, 1, 1, 1),
+        material('ACC-011', true, 1, 1, 1),
+        material('ACC-012', false, 0, 1, 1)
       ],
       scrapCost: 8,
-      packagingCost: 2,
+      packagingCost: 3,
       otherFixedCost: 0,
       costScope: '含残片、配件与包装',
       targetMargin: 0.4,
@@ -314,80 +345,72 @@ export function buildSeedDb() {
       enabled: true
     },
     {
-      id: 'BOM-002',
-      templateId: 'TPL-002',
+      id: 'BOM-013',
+      templateId: 'TPL-012',
       grade: 'A',
-      name: 'A 级织锦杯垫',
-      productType: '杯垫',
-      materials: [material('ACC-004', true, 1, 1, 1), material('ACC-003', true, 1, 1, 1)],
-      scrapCost: 8,
-      packagingCost: 2,
-      otherFixedCost: 0,
-      costScope: '含残片、配件与包装',
-      targetMargin: 0.4,
-      pricingMode: 'auto',
-      fixedPrice: 0,
-      enabled: true
-    },
-    {
-      id: 'BOM-003',
-      templateId: 'TPL-002',
-      grade: 'B',
-      name: 'B 级织锦杯垫',
-      productType: '杯垫',
-      materials: [material('ACC-004', true, 1, 1, 1), material('ACC-003', true, 1, 1, 1)],
-      scrapCost: 5,
-      packagingCost: 2,
-      otherFixedCost: 0,
-      costScope: '含残片、配件与包装',
-      targetMargin: 0.4,
-      pricingMode: 'auto',
-      fixedPrice: 0,
-      enabled: true
-    },
-    {
-      id: 'BOM-004',
-      templateId: 'TPL-003',
-      grade: 'B',
-      name: 'B 级纹样卡套',
-      productType: '卡套',
-      materials: [material('ACC-005', true, 1, 1, 1), material('ACC-003', true, 1, 1, 1)],
-      scrapCost: 5,
-      packagingCost: 2,
-      otherFixedCost: 0,
-      costScope: '含残片、配件与包装',
-      targetMargin: 0.4,
-      pricingMode: 'auto',
-      fixedPrice: 0,
-      enabled: true
-    },
-    {
-      id: 'BOM-005',
-      templateId: 'TPL-004',
-      grade: 'C',
-      name: 'C 级拼贴画材',
-      productType: '拼贴画材料',
-      materials: [material('ACC-006', true, 1, 1, 1), material('ACC-007', true, 1, 1, 1)],
-      scrapCost: 3,
-      packagingCost: 2,
-      otherFixedCost: 0,
-      costScope: '含残片、配件与包装',
-      targetMargin: 0.4,
-      pricingMode: 'auto',
-      fixedPrice: 0,
-      enabled: true
-    },
-    {
-      id: 'BOM-006',
-      templateId: 'TPL-005',
-      grade: 'A',
-      name: 'A 级小土豆织锦挂饰',
+      name: 'A 级小土豆织锦围兜',
       productType: '玩偶挂饰',
-      materials: [material('ACC-009', true, 1, 1, 1), material('ACC-003', true, 1, 1, 1)],
-      scrapCost: 6,
-      packagingCost: 2,
+      materials: [
+        material('ACC-014', true, 1, 1, 1),
+        material('ACC-011', true, 1, 1, 1),
+        material('ACC-013', false, 0, 1, 1)
+      ],
+      scrapCost: 9,
+      packagingCost: 3,
       otherFixedCost: 0,
-      costScope: '含衣帽配件与包装',
+      costScope: '含残片、配件与包装',
+      targetMargin: 0.4,
+      pricingMode: 'auto',
+      fixedPrice: 0,
+      enabled: true
+    },
+    {
+      id: 'BOM-014',
+      templateId: 'TPL-012',
+      grade: 'B',
+      name: 'B 级小土豆织锦围兜',
+      productType: '玩偶挂饰',
+      materials: [
+        material('ACC-014', true, 1, 1, 1),
+        material('ACC-011', true, 1, 1, 1),
+        material('ACC-013', false, 0, 1, 1)
+      ],
+      scrapCost: 6,
+      packagingCost: 3,
+      otherFixedCost: 0,
+      costScope: '含残片、配件与包装',
+      targetMargin: 0.4,
+      pricingMode: 'auto',
+      fixedPrice: 0,
+      enabled: true
+    },
+    {
+      id: 'BOM-015',
+      templateId: 'TPL-013',
+      grade: 'A',
+      name: 'A 级织锦发簪',
+      productType: '发簪',
+      materials: [material('ACC-015', true, 1, 1, 1), material('ACC-011', true, 1, 1, 1)],
+      scrapCost: 6,
+      packagingCost: 4,
+      otherFixedCost: 0,
+      costScope: '含残片、素坯与包装',
+      targetMargin: 0.4,
+      pricingMode: 'auto',
+      fixedPrice: 0,
+      enabled: true
+    },
+    {
+      id: 'BOM-016',
+      templateId: 'TPL-014',
+      grade: 'A',
+      name: 'A 级织锦项链',
+      productType: '项链',
+      materials: [material('ACC-016', true, 1, 1, 1), material('ACC-011', true, 1, 1, 1)],
+      scrapCost: 6,
+      packagingCost: 4,
+      otherFixedCost: 0,
+      costScope: '含残片、银托与包装',
       targetMargin: 0.4,
       pricingMode: 'auto',
       fixedPrice: 0,
@@ -397,13 +420,13 @@ export function buildSeedDb() {
 
   const skus = [
     {
-      id: 'SKU-001',
-      name: '西兰香囊挂饰',
-      productType: '挂饰',
-      cover: '/assets/products/covers/sachet.jpg',
-      description: '以香囊为底板，把一块 A 级织片缝在正面。可加挂扣，也可再钉一到两片织金装饰。\n\n织片正面朝外，钩角与花心完整露出；背面收口用素布，缝线压边。挂在包上、车上或衣襟上都合适，是最经典的随身小件。',
-      templateId: 'TPL-001',
-      comboIds: ['BOM-001'],
+      id: 'SKU-011',
+      name: '小羊织锦外衣',
+      productType: '玩偶挂饰',
+      cover: sheepPhoto,
+      description: '给小羊玩偶缝一件织锦外衣：织片顺着玩偶的身形包过去，头顶和尾巴的羊毛露在外面。\n\n外衣按可缝区域收边，纹样的主花落在背部正中；可以再加一条云纹铃铛围兜。',
+      templateId: 'TPL-011',
+      comboIds: ['BOM-011', 'BOM-012'],
       salesMode: 'both',
       purchaseUrl: '',
       enabled: true,
@@ -411,13 +434,13 @@ export function buildSeedDb() {
       sort: 1
     },
     {
-      id: 'SKU-002',
-      name: '织锦杯垫',
-      productType: '杯垫',
-      cover: '/assets/products/covers/coaster.jpg',
-      description: '方形杯垫，可选 A 级或 B 级织片。A 级纹样更完整，B 级保留手工挑织的局部起伏。\n\n底板加厚，隔热防烫；织片居中，四周留出一圈素边。放一只茶杯，纹样就在手边。',
-      templateId: 'TPL-002',
-      comboIds: ['BOM-002', 'BOM-003'],
+      id: 'SKU-012',
+      name: '恩施小土豆织锦围兜',
+      productType: '玩偶挂饰',
+      cover: potatoPhoto,
+      description: '一圈织锦围兜，沿着圆鼓鼓的身子收边，下面垂着红色流苏。\n\n还可以配一顶织锦尖帽，让帽檐和围兜上的花纹彼此呼应。',
+      templateId: 'TPL-012',
+      comboIds: ['BOM-013', 'BOM-014'],
       salesMode: 'reserve',
       purchaseUrl: '',
       enabled: true,
@@ -425,13 +448,13 @@ export function buildSeedDb() {
       sort: 2
     },
     {
-      id: 'SKU-003',
-      name: '纹样卡套',
-      productType: '卡套',
-      cover: '/assets/products/covers/cardbag.jpg',
-      description: '卡套正面留出一块可拼接区，适合 B 级织片。日常装卡，纹样刚好在手掌大小。\n\n卡位开口在背面，正面完整露出纹样；可装门禁卡、交通卡和工牌。',
-      templateId: 'TPL-003',
-      comboIds: ['BOM-004'],
+      id: 'SKU-013',
+      name: '织锦发簪',
+      productType: '发簪',
+      cover: named('发簪成品图'),
+      description: '把一小块织锦嵌进簪头的四叶形托里，簪身保持素色。\n\n织片按簪头的形状收边，纹样虽小，钩角与花心仍然完整。',
+      templateId: 'TPL-013',
+      comboIds: ['BOM-015'],
       salesMode: 'reserve',
       purchaseUrl: '',
       enabled: true,
@@ -439,46 +462,34 @@ export function buildSeedDb() {
       sort: 3
     },
     {
-      id: 'SKU-004',
-      name: '拼贴画材',
-      productType: '拼贴画材料',
-      cover: '/assets/products/covers/collage.jpg',
-      description: '用 C 级残片在底板上重新组织画面。附织物胶与底板，适合把不完整的纹样接成一幅。\n\n残片不要求纹样闭合，钩角之间可以留缝、可以错位，拼出来的是只属于这一幅的画面。',
-      templateId: 'TPL-004',
-      comboIds: ['BOM-005'],
+      id: 'SKU-014',
+      name: '织锦项链',
+      productType: '项链',
+      cover: named('项链成品图'),
+      description: '把织锦嵌进银托里的贝母位，挂在颈间。\n\n织片按银托的形状收边，四周压一圈暗线固定，凑近能看清纱线的走向。',
+      templateId: 'TPL-014',
+      comboIds: ['BOM-016'],
       salesMode: 'reserve',
       purchaseUrl: '',
       enabled: true,
       showPrice: true,
       sort: 4
-    },
-    {
-      id: 'SKU-005',
-      name: '小土豆织锦挂饰',
-      productType: '玩偶挂饰',
-      cover: named('恩施小土豆成品图1'),
-      description: '把小土豆玩偶配上织锦衣帽，帽子和围兜一整套铺在玩偶身上，适合做成可悬挂的小摆件。\n\n织锦只做衣帽和围兜，玩偶本体是素布，纹样的颜色正好压在最显眼的位置。',
-      templateId: 'TPL-005',
-      comboIds: ['BOM-006'],
-      salesMode: 'reserve',
-      purchaseUrl: '',
-      enabled: true,
-      showPrice: true,
-      sort: 5
     }
   ]
 
   const works = [
-    ['WRK-001', '小羊', named('小羊 1'), '整件小羊摆件，纹样缝在外衣上。\n\n外衣按玩偶身形收边，纹样的主花落在背部正中。', ''],
-    ['WRK-002', '小羊侧面', named('小羊 2'), '同一系列的另一种缝法，耳朵与身子分开收边。\n\n侧面能看清织片是怎么顺着玩偶的弧度包过去的。', ''],
+    ['WRK-001', '小羊', named('小羊 1'), '整件小羊摆件，纹样缝在外衣上。\n\n外衣按玩偶身形收边，纹样的主花落在背部正中。', 'SKU-011'],
+    ['WRK-002', '小羊侧面', named('小羊 2'), '同一系列的另一种缝法，耳朵与身子分开收边。\n\n侧面能看清织片是怎么顺着玩偶的弧度包过去的。', 'SKU-011'],
     ['WRK-003', '小羊坐姿', named('小羊 3'), '坐姿更稳，适合作为重生挑战里的旧物对照。\n\n重心压在底部，织片在膝部留出折角，不易起皱。', ''],
-    ['WRK-004', '香囊', named('香囊 1'), '可悬挂的香囊，正面留有织片的位置。\n\n收口处用细绳系紧，织片四周压一圈暗线固定。', 'SKU-001'],
-    ['WRK-005', '香囊背面', named('香囊 2'), '背面收口清楚，能看见手工缝线。\n\n背面的针脚不藏，正好让人看见这块织片是怎么被缝稳的。', 'SKU-001'],
-    ['WRK-006', '恩施小土豆', named('恩施小土豆成品图1'), '圆滚滚的布偶，配上织锦衣帽和围兜。\n\n帽子上的纹样取团花，围兜用小尺寸的钩纹。', 'SKU-005'],
-    ['WRK-007', '恩施小土豆组合', named('恩施小土豆成品图2'), '一组三个，体量接近，适合并排陈列。\n\n三只的衣帽纹样各不相同，放在一起能看出纹样的搭配。', ''],
-    ['WRK-008', '恩施小土豆细节', named('恩施小土豆成品图3'), '近看能分辨织锦衣帽和素布的接缝。\n\n接缝处用手缝压边，纱线的走向在光下看得清。', ''],
-    ['WRK-009', '手机包', named('手机包'), '翻盖手机包，包盖是一块完整织片。\n\n包盖翻下时纹样朝外，打开后露出素布里衬。', 'SKU-003'],
-    ['WRK-010', '单肩包', named('单肩包'), '单肩包包身用织锦做主面。\n\n主面取纹样最完整的一段，背带和底边用素布加固。', '']
+    ['WRK-004', '香囊', named('香囊 1'), '可悬挂的香囊，正面留有织片的位置。\n\n收口处用细绳系紧，织片四周压一圈暗线固定。', ''],
+    ['WRK-005', '香囊背面', named('香囊 2'), '背面收口清楚，能看见手工缝线。\n\n背面的针脚不藏，正好让人看见这块织片是怎么被缝稳的。', ''],
+    ['WRK-006', '恩施小土豆', named('恩施小土豆成品图1'), '圆滚滚的布偶，配上织锦围兜和草帽。\n\n围兜按玩偶身形收边，帽子上的纹样取团花。', 'SKU-012'],
+    ['WRK-007', '恩施小土豆组合', named('恩施小土豆成品图2'), '一组三个，体量接近，适合并排陈列。\n\n三只的围兜纹样各不相同，放在一起能看出纹样的搭配。', ''],
+    ['WRK-008', '恩施小土豆细节', named('恩施小土豆成品图3'), '近看能分辨织锦围兜和素布的接缝。\n\n接缝处用手缝压边，纱线的走向在光下看得清。', ''],
+    ['WRK-009', '手机包', named('手机包'), '翻盖手机包，包盖是一块完整织片。\n\n包盖翻下时纹样朝外，打开后露出素布里衬。', ''],
+    ['WRK-010', '单肩包', named('单肩包'), '单肩包包身用织锦做主面。\n\n主面取纹样最完整的一段，背带和底边用素布加固。', ''],
+    ['WRK-011', '织锦发簪', named('发簪成品图'), '簪头嵌进一小块织锦，簪身保持素色。\n\n织片按簪头的形状收边，凑近能看清钩角与花心。', 'SKU-013'],
+    ['WRK-012', '织锦项链', named('项链成品图'), '银托里嵌进织锦，挂在颈间。\n\n四周压一圈暗线固定，纱线的走向在光下看得清。', 'SKU-014']
   ].map(([id, title, image, caption, skuId], index) => ({
     id,
     title,
@@ -500,6 +511,8 @@ export function buildSeedDb() {
       // 离线包直接内置完整本地配置：带上已跑完的升级版本号，
       // 新环境首次打开即与本地一致，不再逐项配置。
       productVersion: 4,
+      workshopVersion: 1,
+      wrapKitVersion: 2,
       rebirthVersion: 1,
       optionalAccessoryVersion: 1,
       hotspotContentVersion: 1,
@@ -546,7 +559,7 @@ export function buildSeedDb() {
           hint: '五厅漫游 · 纹样定制 · 残片重生'
         },
         featuredPatternIds: ['PAT-002', 'PAT-004', 'PAT-014'],
-        featuredSkuIds: ['SKU-001', 'SKU-002', 'SKU-004'],
+        featuredSkuIds: ['SKU-011', 'SKU-012', 'SKU-013'],
         footer: '西兰卡普数字化平台 · 土家族织锦'
       },
       map: {
@@ -572,7 +585,7 @@ export function buildSeedDb() {
           path: '/portal/hall/history',
           enabled: true,
           sort: 1,
-          scene: { image: '/assets/halls/hall-history.png', width: 1280, height: 720 },
+          scene: { image: '/assets/halls/hall-history.jpg', width: 1280, height: 720 },
           hotspots: [
             {
               id: 'HZ-H1',
@@ -610,7 +623,7 @@ export function buildSeedDb() {
           path: '/portal/hall/craft',
           enabled: true,
           sort: 2,
-          scene: { image: '/assets/halls/hall-craft.png', width: 1280, height: 720 },
+          scene: { image: '/assets/halls/hall-craft-2.jpg', width: 1280, height: 720 },
           hotspots: [
             {
               id: 'HZ-C1',
@@ -648,7 +661,7 @@ export function buildSeedDb() {
           path: '/portal/hall/patterns',
           enabled: true,
           sort: 3,
-          scene: { image: '/assets/halls/hall-pattern.png', width: 1280, height: 720 },
+          scene: { image: '/assets/halls/hall-pattern-2.jpg', width: 1280, height: 720 },
           hotspots: [
             {
               id: 'HZ-P1',
@@ -682,14 +695,14 @@ export function buildSeedDb() {
           navLabel: '产品',
           title: '锦物定制',
           plaque: '锦物定制厅',
-          intro: '成品陈列和可以当场改纹样的小件，放在同一面墙上。\n\n左边是做好的锦物：香囊、杯垫、卡套、拼贴画和玩偶挂饰；右边是定制台，可以挑纹样、换等级，当场看效果。',
+          intro: '成品陈列和可以当场改纹样的小件，放在同一面墙上。\n\n左边是做好的锦物：小羊、小土豆、发簪和项链；右边是定制台，可以挑纹样、换等级，当场看效果。',
           path: '/portal/hall/products',
           enabled: true,
           sort: 4,
-          scene: { image: '/assets/halls/hall-product.png', width: 1280, height: 720 },
+          scene: { image: '/assets/halls/hall-product-2.jpg', width: 1280, height: 720 },
           hotspots: [
-            { id: 'HZ-D1', label: '锦物展柜', panel: 'products', image: pathOf('PRD-001'), body: '展柜里是已经做好的小件：香囊、杯垫、卡套、拼贴画和玩偶挂饰，每件都能在定制台换成别的纹样。', x: 2, y: 40, w: 50, h: 44 },
-            { id: 'HZ-D2', label: '定制台', panel: 'products', to: '/portal/diy', image: '', body: '', x: 54, y: 36, w: 40, h: 44 }
+            { id: 'HZ-D1', label: '锦物展柜', panel: 'products', image: pathOf('PRD-001'), body: '展柜里是已经做好的小件：小羊、小土豆、发簪和项链，每件都能在定制台换成别的纹样。', x: 2, y: 40, w: 50, h: 44 },
+            { id: 'HZ-D2', label: '定制台', panel: 'products', to: '/portal/diy', image: pathOf('PRD-014'), body: '', x: 54, y: 36, w: 40, h: 44 }
           ]
         },
         {
@@ -702,11 +715,11 @@ export function buildSeedDb() {
           path: '/portal/hall/interactive',
           enabled: true,
           sort: 5,
-          scene: { image: '/assets/halls/hall-interactive.png', width: 1280, height: 720 },
+          scene: { image: '/assets/halls/hall-interactive.jpg', width: 1280, height: 720 },
           hotspots: [
             { id: 'HZ-I1', label: '纹样拼图', panel: 'interactive', image: pathOf('PAT-001'), body: '把打乱的纹样格拼回原位。拼图归位后，可以领取展厅互动券。', x: 6, y: 50, w: 52, h: 38 },
             { id: 'HZ-I2', label: '礼遇兑换', panel: 'interactive', image: named('香囊成品图1'), body: '答对四道织造问题，或完成拼图，就能领一张展厅互动券，到店定制时出示抵扣。', x: 62, y: 26, w: 28, h: 42 },
-            { id: 'HZ-I3', label: '残片重生', panel: 'interactive', to: '/portal/rebirth', image: '', body: '', x: 2, y: 28, w: 28, h: 24 }
+            { id: 'HZ-I3', label: '残片重生', panel: 'interactive', to: '/portal/rebirth', image: named('背景图1'), body: '', x: 2, y: 28, w: 28, h: 24 }
           ]
         }
       ],
@@ -808,7 +821,7 @@ export function buildSeedDb() {
         splicingFeaturedIds: assetCatalog.splicing.slice(0, 8).map((item) => item.id)
       },
       productDisplay: {
-        skuIds: ['SKU-001', 'SKU-002', 'SKU-003', 'SKU-004', 'SKU-005'],
+        skuIds: ['SKU-011', 'SKU-012', 'SKU-013', 'SKU-014'],
         works
       },
       games: {
@@ -898,11 +911,13 @@ export function buildSeedDb() {
           fragments: REBIRTH_FRAGMENTS
         },
         bases: [
-          { id: 'BASE-001', name: '小羊', image: named('小羊原件'), finalImage: named('小羊成品图1'), coatImage: named('小羊外衣纹样图'), region: { x: 36, y: 40, width: 36, height: 38 } },
-          { id: 'BASE-002', name: '香囊', image: named('香囊原件'), finalImage: named('香囊成品图1'), region: { x: 32, y: 28, width: 36, height: 42 } },
-          { id: 'BASE-003', name: '恩施小土豆', image: named('恩施小土豆原件'), finalImage: named('恩施小土豆成品图2'), region: { x: 30, y: 26, width: 40, height: 42 } },
-          { id: 'BASE-004', name: '手机包', image: named('手机包原件'), finalImage: named('手机包成品图'), region: { x: 30, y: 32, width: 40, height: 36 } },
-          { id: 'BASE-005', name: '单肩包', image: named('单肩包原件'), finalImage: named('单肩包成品图'), region: { x: 26, y: 28, width: 48, height: 44 } }
+          // fit：这块旧物有贴合素材，残片会跟着器物曲面走并被可缝区域裁切；
+          // center / piece 是残片的默认落点与默认大小（图片百分比）。
+          { id: 'BASE-001', name: '小羊', image: named('小羊原件'), finalImage: sheepPhoto, coatImage: scraps[0].image, region: { x: 36, y: 40, width: 36, height: 38 }, wrapKit: 'sheep', wrap: templates[0].wrap, fit: { ...FIT.小羊, center: { x: 51.44, y: 54.82 }, piece: 62 } },
+          { id: 'BASE-002', name: '香囊', image: named('香囊原件'), finalImage: named('香囊成品图1'), region: { x: 32, y: 28, width: 36, height: 42 }, wrapKit: 'sachet', wrap: { center: { x: 49, y: 46 }, extent: { width: 41, height: 24 }, aspect: 370 / 620 } },
+          { id: 'BASE-003', name: '恩施小土豆', image: potatoBlank, finalImage: potatoPhoto, region: { x: 30, y: 26, width: 40, height: 42 }, wrapKit: 'potato', wrap: potatoWrap, fit: { ...FIT.小土豆, center: { x: 50.53, y: 82.97 }, piece: 34 } },
+          { id: 'BASE-004', name: '手机包', image: named('手机包原件'), finalImage: named('手机包成品图'), region: { x: 30, y: 32, width: 40, height: 36 }, wrapKit: 'phone', wrap: { center: { x: 57, y: 59 }, extent: { width: 68, height: 64 }, aspect: 390 / 408 } },
+          { id: 'BASE-005', name: '单肩包', image: named('单肩包原件'), finalImage: named('单肩包成品图'), region: { x: 26, y: 28, width: 48, height: 44 }, wrapKit: 'tote', wrap: { center: { x: 49.91, y: 70.71 }, extent: { width: 69.45, height: 46.07 } , aspect: 0.779 } },
         ],
         stitch: {
           title: '把它缝回去',
