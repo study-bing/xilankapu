@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>宝贝搜索 · 西兰卡普</title>
+  <link rel="icon" href="data:,">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;color:#222;background:white;font:14px/1.5 Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+    header,main{width:min(1620px,93%);margin:auto}
+    a{color:inherit;text-decoration:none}
+    button,input{border:0;font:inherit;color:inherit;background:none;min-width:0}
+    button{cursor:pointer;padding:0;white-space:nowrap}
+    button:disabled{opacity:.42;cursor:default}
+    button:enabled:hover,a:hover{color:#f50}
+    :focus-visible{outline:2px solid #d34700;outline-offset:3px}
+    nav,form,.tags,.tabs,.sort,.pages,.price,small{display:flex;align-items:center}
+    nav{gap:20px;font-size:12px;color:#565656;min-height:36px}
+    form{gap:18px;margin:17px 0 25px}
+    .logo{width:128px;height:60px;background:url('/index/images/eebfc0fd0415.png') center/190px auto no-repeat;flex-shrink:0}
+    .query{display:flex;flex:1;max-width:950px;border:2px solid #ff5000;border-radius:13px;padding:3px}
+    input{padding:5px 15px;flex:1;font-size:16px}
+    .query button{background:#ff5000;color:#fff;font-size:16px;font-weight:bold;border-radius:9px;padding:8px 26px}
+    .query button:enabled:hover{color:white;background:#e74400}
+    .tags{overflow-x:auto;gap:10px;padding:5px 2px 15px;scrollbar-width:thin}
+    .tags button{display:flex;flex:none;align-items:center;gap:7px;font-size:14px;background:#f7f7f7;border-radius:8px;padding:4px 13px 4px 4px}
+    .tags img{width:37px;height:37px;object-fit:cover;border-radius:6px}
+    .tabs{gap:24px;border-bottom:1px solid #eee;color:#555}
+    .tabs button{padding:11px 1px;border-bottom:3px solid transparent;font-size:15px}
+    .tabs button[aria-pressed=true]{color:#ff5000;border-color:currentColor;font-weight:bold}
+    .pages{margin-left:auto;gap:12px;font-size:13px;color:#666}
+    .pages button{font:22px/1 Arial;padding:2px 6px}
+    .pages b{color:#ff5000}
+    .sort{gap:10px;margin:18px 0;flex-wrap:wrap}
+    .sort button{padding:6px 17px;border-radius:8px;background:#f7f7f7;border:1px solid transparent}
+    .sort button[aria-pressed=true]{background:#fff5ee;color:#ee4900;border-color:#ff5000;font-weight:bold}
+    #summary{margin-left:auto;color:#666;font-size:13px}
+    #list{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:26px 16px;padding:2px 0 40px}
+    article{min-width:0;outline:1px solid transparent;outline-offset:6px;border-radius:9px}
+    article:hover{outline-color:#ff5000}
+    article img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#fafafa}
+    h3{line-height:1.55;font-size:15px;margin:9px 0 6px;min-height:3.1em;font-weight:500}
+    em{display:inline-block;font:600 11px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;background:#f43c1c;color:white;border-radius:4px;padding:0 4px;margin-right:5px;vertical-align:1px}
+    .price{gap:8px;align-items:baseline;color:#777;font-size:13px;flex-wrap:wrap}
+    .price b{color:#ff5000;font-size:22px;letter-spacing:-.4px}
+    .price b::first-letter{font-size:15px}
+    small{font-size:13px;color:#666;gap:8px;margin-top:5px;justify-content:space-between}
+    small span{color:#777;font-size:12px}
+    #empty{text-align:center;padding:80px 0;font-size:17px}
+    #empty button{display:block;color:#db4200;margin:16px auto}
+    @media(max-width:1500px){#list{grid-template-columns:repeat(6,minmax(0,1fr))}}
+    @media(max-width:1230px){#list{grid-template-columns:repeat(5,minmax(0,1fr))}}
+    @media(max-width:1030px){#list{grid-template-columns:repeat(4,minmax(0,1fr))}#summary{margin:0}}
+    @media(max-width:810px){#list{grid-template-columns:repeat(3,minmax(0,1fr))}.tabs{gap:12px;overflow:auto}.logo{width:88px;background-size:165px}.tabs button{font-size:14px}form{gap:10px}.query button{font-size:14px;padding:9px 14px}}
+    @media(max-width:620px){
+      #list{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
+      form{flex-wrap:wrap;margin:0 0 12px}.query{order:3;flex:1 0 100%}nav{gap:8px;font-size:11px}
+      .tags{padding-bottom:6px}.tabs{gap:14px;flex-wrap:wrap}.tabs button{padding:6px 0}.pages{gap:8px}
+      .sort{gap:6px;margin:12px 0}.sort button{padding:5px 10px;font-size:13px}#summary{font-size:12px}
+      h3{font-size:14px}.price b{font-size:19px}.price{gap:5px}small{font-size:12px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav><a href="/">淘宝网首页</a><button data-query="">全部商品</button></nav>
+    <form action="/search">
+      <a class="logo" href="/" aria-label="返回首页"></a>
+      <div class="query"><input type="search" name="q" aria-label="商品关键词" placeholder="搜索商品或编号" maxlength="60"><button>搜索</button></div>
+    </form>
+    <div class="tags" aria-label="相关搜索"></div>
+  </header>
+  <main>
+    <div class="tabs">
+      <button data-query="">所有宝贝</button><button data-query="西兰卡普织锦碎片DIY盲盒">DIY 盲盒</button>
+      <button data-query="织锦碎片自选包">自选包</button><button data-query="西兰卡普成品">成品</button><button data-query="非遗手作">非遗手作</button>
+      <div class="pages"><button id="prev" aria-label="上一页">‹</button><span id="page"></span><button id="next" aria-label="下一页">›</button></div>
+    </div>
+    <div class="sort">
+      <button data-sort="default">综合</button><button data-sort="sales">销量 ↓</button><button data-sort="low">价格 ↑</button><button data-sort="high">价格 ↓</button>
+      <span id="summary" aria-live="polite">正在载入本机商品目录…</span>
+    </div>
+    <div id="list"></div>
+    <div hidden id="empty">未找到相关商品，请换个关键词。<button data-query="">查看全部商品</button></div>
+  </main>
+  <script>
+    const find = selector => document.querySelector(selector);
+    const input = find('input');
+    const params = new URLSearchParams(location.search);
+    let current;
+    let busy = false;
+    const suggestions = ['拼贴画','香囊','卡包','杯垫','小羊挂件','单肩包','小土豆玩偶','项链','发簪','小羊挂饰','流苏香囊','土豆挂件'];
+    find('.tags').innerHTML = suggestions.map((name,index) => `<button data-query="${name}"><img alt="" src="/image/${index}.jpg">${name}</button>`).join('');
+    function lock(value) {
+      busy = value;
+      document.querySelectorAll('header button,main button,input').forEach(element => element.disabled = value);
+      find('#prev').disabled = value || !current || current.page === 1;
+      find('#next').disabled = value || !current || current.page === current.pages;
+    }
+    async function search(query, page=1, sort='default') {
+      if (busy) return;
+      lock(true);
+      try {
+        const request = new URLSearchParams({q:query,page,sort});
+        const response = await fetch('/api/search?' + request, {headers:{'X-Market':'search'}});
+        if (!response.ok) throw Error();
+        current = await response.json();
+        current.sort = sort;
+        input.value = current.query;
+        history.replaceState(null,'','/search?' + request);
+        find('#summary').textContent = `共 ${current.total} 款商品`;
+        find('#list').innerHTML = current.cards;
+        find('#page').innerHTML = `<b>${current.page}</b> / ${current.pages}`;
+        find('#empty').hidden = current.total !== 0;
+        const tabs = Array.from(document.querySelectorAll('.tabs [data-query]'));
+        const selected = tabs.find(button => button.dataset.query === current.query) || tabs[0];
+        tabs.forEach(button => button.setAttribute('aria-pressed',String(button === selected)));
+        document.querySelectorAll('[data-sort]').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.sort === sort)));
+      } catch {
+        current = null;
+        find('#list').replaceChildren();
+        find('#summary').textContent = '无法连接，请运行“市场调研.py”，使用终端显示的网址打开。';
+      } finally { lock(false); }
+    }
+    find('form').onsubmit = event => {event.preventDefault(); search(input.value)};
+    document.querySelectorAll('[data-query]').forEach(button => button.onclick = () => search(button.dataset.query));
+    document.querySelectorAll('[data-sort]').forEach(button => button.onclick = () => search(input.value,1,button.dataset.sort));
+    find('#prev').onclick = () => search(current.query,current.page-1,current.sort);
+    find('#next').onclick = () => search(current.query,current.page+1,current.sort);
+    const initial = params.get('q') || (params.has('suggest') ? find('.tabs [data-query*="DIY"]').dataset.query : '');
+    search(initial, params.get('page') || 1, params.get('sort') || 'default');
+  </script>
+</body>
+</html>

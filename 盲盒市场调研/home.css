@@ -1,0 +1,10 @@
+body a:not([href]),body [disabled]{cursor:default!important;pointer-events:none}
+.tbh-superbanner>img{max-width:none;height:100%;object-fit:cover}
+#J_Search [data-sg-type=placeholder]{pointer-events:none}
+#J_Search:focus-within [data-sg-type=placeholder],
+#J_Search:has(#q:not(:placeholder-shown)) [data-sg-type=placeholder]{visibility:hidden}
+.business-entry-title-card-top img{height:14px!important;width:auto!important;max-width:100%}
+.business-entry-title-card-top-title-tag,.business-entry-title-card-top-title-tag-left{display:flex;align-items:center}
+@media(max-width:1240px){
+  body{width:1440px;zoom:calc(100vw / 1440px)}
+}

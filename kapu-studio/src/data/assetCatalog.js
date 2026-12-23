@@ -705,7 +705,12 @@ export const assetCatalog = {
     { "id": "HALL-006", "name": "五厅鸟瞰", "file": "hall-map.png", "group": "halls", "path": "/assets/halls/hall-map.png" },
     { "id": "HALL-007", "name": "通经技艺厅·旧封面", "file": "hall-craft.png", "group": "halls", "path": "/assets/halls/hall-craft.png" },
     { "id": "HALL-008", "name": "纹样寓意厅·旧封面", "file": "hall-pattern.jpg", "group": "halls", "path": "/assets/halls/hall-pattern.jpg" },
-    { "id": "HALL-009", "name": "锦物定制厅·旧封面", "file": "hall-product.jpg", "group": "halls", "path": "/assets/halls/hall-product.jpg" }
+    { "id": "HALL-009", "name": "锦物定制厅·旧封面", "file": "hall-product.jpg", "group": "halls", "path": "/assets/halls/hall-product.jpg" },
+    { "id": "HALL-010", "name": "岁月织史厅·织锦场景", "file": "hall-history-woven.jpg", "group": "halls", "path": "/assets/halls/hall-history-woven.jpg" },
+    { "id": "HALL-011", "name": "通经技艺厅·织锦场景", "file": "hall-craft-woven.jpg", "group": "halls", "path": "/assets/halls/hall-craft-woven.jpg" },
+    { "id": "HALL-012", "name": "纹样寓意厅·织锦场景", "file": "hall-pattern-woven.jpg", "group": "halls", "path": "/assets/halls/hall-pattern-woven.jpg" },
+    { "id": "HALL-013", "name": "锦物定制厅·织锦场景", "file": "hall-product-woven.jpg", "group": "halls", "path": "/assets/halls/hall-product-woven.jpg" },
+    { "id": "HALL-014", "name": "织趣礼遇厅·织锦场景", "file": "hall-interactive-woven.jpg", "group": "halls", "path": "/assets/halls/hall-interactive-woven.jpg" }
   ]
 }
 

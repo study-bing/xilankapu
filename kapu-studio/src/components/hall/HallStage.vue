@@ -4,10 +4,10 @@
  *
  * 1. 底图与后台配置的热点坐标完全沿用（spot.x/y/w/h 百分比），拖拽平移、鼠标视差也保留；
  * 2. 微 3D 透视：鼠标移动时舞台按 perspective(1400px) 轻微倾斜，限制在 ±1.5° 以内，触屏不倾斜；
- * 3. 粒子层交给 HallParticles3D；热点是「鎏金展签卡」——缩略图 + 铭牌 + 查看提示，背后一圈扩散涟漪，悬停整块热区亮起并触发微交互音效；
- * 4. 有弹窗打开时（focus）镜头微推近 scale(1.06) 并压暗虚化，关闭后回弹。
+ * 3. 有弹窗打开时（focus）镜头微推近 scale(1.06) 并压暗虚化，关闭后回弹。
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { Plus } from 'lucide-vue-next'
 import { resolveAssetUrl } from '../../utils/assetUrl.js'
 import HallParticles3D from './HallParticles3D.vue'
 import { sound } from '../../engine/soundEngine.js'
@@ -26,7 +26,6 @@ const props = defineProps({
 const emit = defineEmits(['open'])
 
 const bg = ref('')
-const thumbs = ref({})
 const stageEl = ref(null)
 const offset = ref({ x: 0, y: 0 })
 const parallax = ref({ x: 0, y: 0 })
@@ -72,23 +71,25 @@ watch(
   { immediate: true }
 )
 
-/**
- * 热区展签卡上的缩略图：优先用后台填的动态图，其次用热区自己的配图。
- * 底图换成平铺纹样后，热区如果还是「隐形按钮」，整厅看上去就没有可点的东西；
- * 所以每张卡片都带一张图 + 铭牌 + 「查看」提示，图片可能是 asset://，要异步换成真实地址。
- */
-watch(
-  () => props.hotspots,
-  async (list) => {
-    const next = {}
-    for (const spot of list || []) {
-      const src = spot.media || spot.image
-      next[spot.id] = src ? await resolveAssetUrl(src) : ''
+const anchors = {
+  'HZ-H1': [22, 35, true], 'HZ-H2': [58, 84], 'HZ-H3': [36, 50, true],
+  'HZ-C1': [54, 71], 'HZ-C2': [42, 72], 'HZ-C3': [44, 40, true],
+  'HZ-P1': [50, 98], 'HZ-P2': [65, 87], 'HZ-P3': [91, 15],
+  'HZ-D1': [29, 23], 'HZ-D2': [20, 51, true],
+  'HZ-I1': [45, 76], 'HZ-I2': [45, 64, true], 'HZ-I3': [42, 64]
+}
+
+const pins = computed(() => props.hotspots.map((spot) => {
+  const anchor = props.scene.image?.endsWith('-woven.jpg') && anchors[spot.id]
+  const [horizontal, vertical, left] = anchor || [50, 50, Number(spot.x) + spot.w / 2 > 60]
+  return {
+    spot, left,
+    style: {
+      left: `${spot.x}%`, top: `${spot.y}%`, width: `${spot.w}%`, height: `${spot.h}%`,
+      '--pin-x': `${horizontal}%`, '--pin-y': `${vertical}%`
     }
-    thumbs.value = next
-  },
-  { immediate: true, deep: true }
-)
+  }
+}))
 
 function measure() {
   const stage = stageEl.value
@@ -203,32 +204,25 @@ watch(ar, () => measure())
       <div class="hall-stage-zoom">
         <div class="hall-stage-plate" :style="{ backgroundImage: bg ? `url(${bg})` : 'none' }">
           <button
-            v-for="spot in hotspots"
+            v-for="{ spot, left, style } in pins"
             :key="spot.id"
             class="hall-hotspot"
             :class="{
-              'is-link': !!spot.to,
+              'is-left': left,
               'is-active': activeHotspot && spot.id === activeHotspot
             }"
             type="button"
-            :style="{ left: spot.x + '%', top: spot.y + '%', width: spot.w + '%', height: spot.h + '%' }"
+            :style="style"
             :aria-label="spot.label"
             @pointerdown.stop
             @pointerenter="hover"
             @focus="hover"
             @click.stop="emit('open', spot)"
           >
-            <span class="hotspot-card">
-              <span class="hotspot-thumb">
-                <img v-if="thumbs[spot.id]" :src="thumbs[spot.id]" alt="" loading="lazy" aria-hidden="true" />
-                <i v-else class="hotspot-emblem" aria-hidden="true" />
-              </span>
-              <span class="hotspot-plate">
-                <b>{{ spot.label }}</b>
-                <em>{{ spot.to ? '前往' : '查看' }}</em>
-              </span>
+            <span class="hotspot-pin" aria-hidden="true">
+              <Plus :size="17" />
+              <b>{{ spot.label }}</b>
             </span>
-            <i class="hotspot-ring" aria-hidden="true" />
           </button>
         </div>
       </div>

@@ -260,16 +260,17 @@ const DEFAULT_HALL_COVER = {
   interactive: 'hall-interactive'
 }
 
-/**
- * v1：把四个展厅的舞台底图换成新的西兰卡普纹样封面；
- * v2：技艺 / 纹样 / 产品三厅再换一批新封面（旧封面文件保留在素材库里，随时能换回去）；
- * v3：技艺厅强制对齐种子封面——旧库里这一厅的底图可能是相对路径，或后台传过图，
- *     v1/v2 的「只换默认图」判断会漏掉它，结果只有这一厅没换。
- * 展厅配置存在浏览器本地库里，只改种子数据的话，已经打开过页面的机器仍然显示旧底图。
- */
+const PREVIOUS_HOTSPOTS = {
+  'HZ-H1': [6, 46, 34, 40], 'HZ-H2': [44, 8, 14, 48], 'HZ-H3': [76, 16, 18, 38],
+  'HZ-C1': [28, 24, 40, 50], 'HZ-C2': [2, 44, 24, 38], 'HZ-C3': [54, 12, 40, 26],
+  'HZ-P1': [34, 26, 32, 34], 'HZ-P2': [1, 18, 18, 42], 'HZ-P3': [62, 54, 32, 30],
+  'HZ-D1': [2, 40, 50, 44], 'HZ-D2': [54, 36, 40, 44],
+  'HZ-I1': [6, 50, 52, 38], 'HZ-I2': [62, 26, 28, 42], 'HZ-I3': [2, 28, 28, 24]
+}
+
 function upgradeHallCovers(db) {
   const version = db.meta?.hallCoverVersion || 0
-  if (version >= 3) return false
+  if (version >= 4) return false
   const seed = buildSeedDb()
   const fresh = new Map((seed.exhibition?.sections || []).map((item) => [item.id, item]))
   for (const section of db.exhibition?.sections || []) {
@@ -278,13 +279,19 @@ function upgradeHallCovers(db) {
     if (!src?.scene?.image || !stem) continue
     const current = String(section.scene?.image || '')
     // 兼容离线包里不带前导斜杠的相对路径
-    const isOldDefault = !current || new RegExp(`(^|/)assets/halls/${stem}\\.(png|jpe?g)$`, 'i').test(current)
-    const force = section.id === 'craft'
-    if (!isOldDefault && !force) continue
-    section.scene = { ...section.scene, image: src.scene.image, width: src.scene.width, height: src.scene.height }
+    const isOldDefault = new RegExp(`^(?:\\./|/)?assets/halls/${stem}(?:-2)?\\.(png|jpe?g)$`, 'i').test(current)
+    if (current && !isOldDefault && current !== src.scene.image) continue
+    section.scene = { ...section.scene, ...src.scene }
+    for (const spot of section.hotspots || []) {
+      const previous = PREVIOUS_HOTSPOTS[spot.id]
+      const target = src.hotspots.find((item) => item.id === spot.id)
+      const fields = ['x', 'y', 'w', 'h']
+      if (!previous || !target || !fields.every((field, index) => Number(spot[field]) === previous[index])) continue
+      for (const field of fields) spot[field] = target[field]
+    }
   }
   db.meta = db.meta || {}
-  db.meta.hallCoverVersion = 3
+  db.meta.hallCoverVersion = 4
   return true
 }
 

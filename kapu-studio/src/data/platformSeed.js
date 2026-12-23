@@ -506,6 +506,7 @@ export function buildSeedDb() {
     meta: {
       version: 1,
       spatialVersion: 1,
+      hallCoverVersion: 4,
       orderSeq: 0,
       updatedAt: '',
       // 离线包直接内置完整本地配置：带上已跑完的升级版本号，
@@ -585,7 +586,7 @@ export function buildSeedDb() {
           path: '/portal/hall/history',
           enabled: true,
           sort: 1,
-          scene: { image: '/assets/halls/hall-history.jpg', width: 1280, height: 720 },
+          scene: { image: pathOf('HALL-010'), width: 2048, height: 1152 },
           hotspots: [
             {
               id: 'HZ-H1',
@@ -593,7 +594,7 @@ export function buildSeedDb() {
               panel: 'history',
               image: pathOf('HIS-005'),
               body: '十二段织史按时间排在卷轴上：从土家语里“花铺盖”的家常用度，到 2006 年列入国家级非物质文化遗产名录。',
-              x: 6, y: 46, w: 34, h: 40
+              x: 30, y: 49, w: 39, h: 26
             },
             {
               id: 'HZ-H2',
@@ -601,7 +602,7 @@ export function buildSeedDb() {
               panel: 'history',
               image: pathOf('HIS-001'),
               body: '光柱下是 2006 年的节点。土家族织锦技艺列入第一批国家级非物质文化遗产名录之后，它不再只活在织房，也要在公共场合被准确讲述。',
-              x: 44, y: 8, w: 14, h: 48
+              x: 36, y: 13, w: 35, h: 36
             },
             {
               id: 'HZ-H3',
@@ -609,7 +610,7 @@ export function buildSeedDb() {
               panel: 'history',
               image: pathOf('HIS-006'),
               body: '墙上挂的是可以凑近看的织片。经线从机头到机尾不断，色纬只在成花的那一段往返，凑近能看清色块是怎么分段的。',
-              x: 76, y: 16, w: 18, h: 38
+              x: 83, y: 38, w: 16, h: 30
             }
           ]
         },
@@ -623,7 +624,7 @@ export function buildSeedDb() {
           path: '/portal/hall/craft',
           enabled: true,
           sort: 2,
-          scene: { image: '/assets/halls/hall-craft-2.jpg', width: 1280, height: 720 },
+          scene: { image: pathOf('HALL-011'), width: 2048, height: 1152 },
           hotspots: [
             {
               id: 'HZ-C1',
@@ -631,7 +632,7 @@ export function buildSeedDb() {
               panel: 'craft',
               image: pathOf('HIS-003'),
               body: '老式斜织机把人的腰和经线连在一起。打开这台织机，可以逐个看经线、纬线和腰部受力三个部位。',
-              x: 28, y: 24, w: 40, h: 50
+              x: 34, y: 32, w: 32, h: 51
             },
             {
               id: 'HZ-C2',
@@ -639,7 +640,7 @@ export function buildSeedDb() {
               panel: 'craft',
               image: pathOf('HIS-004'),
               body: '经线贯穿全幅，色纬按花部往返：花在哪里，纬就停在哪里。这就是通经断纬。',
-              x: 2, y: 44, w: 24, h: 38
+              x: 1, y: 26, w: 33, h: 33
             },
             {
               id: 'HZ-C3',
@@ -647,7 +648,7 @@ export function buildSeedDb() {
               panel: 'craft',
               image: pathOf('HIS-002'),
               body: '织娘坐在反面挑花，正面暂时是沉默的。等整幅翻过来，花才同时出现。',
-              x: 54, y: 12, w: 40, h: 26
+              x: 67, y: 12, w: 30, h: 33
             }
           ]
         },
@@ -661,7 +662,7 @@ export function buildSeedDb() {
           path: '/portal/hall/patterns',
           enabled: true,
           sort: 3,
-          scene: { image: '/assets/halls/hall-pattern-2.jpg', width: 1280, height: 720 },
+          scene: { image: pathOf('HALL-012'), width: 2048, height: 1152 },
           hotspots: [
             {
               id: 'HZ-P1',
@@ -669,7 +670,7 @@ export function buildSeedDb() {
               panel: 'patterns',
               image: pathOf('MEAN-001'),
               body: '长卷按寓意排开纹样：凤穿牡丹说吉祥富贵，台台虎护孩童，阳雀报春，石毕纹钩钩相扣。',
-              x: 34, y: 26, w: 32, h: 34
+              x: 32, y: 13, w: 37, h: 39
             },
             {
               id: 'HZ-P2',
@@ -677,7 +678,7 @@ export function buildSeedDb() {
               panel: 'patterns',
               image: pathOf('PAT-002'),
               body: '十五种原纹样逐一陈列，每一种都标了尺寸和适合的品级，可以凑近看纱线怎么走。',
-              x: 1, y: 18, w: 18, h: 42
+              x: 1, y: 21, w: 22, h: 33
             },
             {
               id: 'HZ-P3',
@@ -685,7 +686,7 @@ export function buildSeedDb() {
               panel: 'patterns',
               image: pathOf('SPL-006'),
               body: '把两种纹样接成一块新布面，钩与钩要相扣，边角留出缝份。',
-              x: 62, y: 54, w: 32, h: 30
+              x: 26, y: 52, w: 48, h: 29
             }
           ]
         },
@@ -699,10 +700,10 @@ export function buildSeedDb() {
           path: '/portal/hall/products',
           enabled: true,
           sort: 4,
-          scene: { image: '/assets/halls/hall-product-2.jpg', width: 1280, height: 720 },
+          scene: { image: pathOf('HALL-013'), width: 2048, height: 1152 },
           hotspots: [
-            { id: 'HZ-D1', label: '锦物展柜', panel: 'products', image: pathOf('PRD-001'), body: '展柜里是已经做好的小件：小羊、小土豆、发簪和项链，每件都能在定制台换成别的纹样。', x: 2, y: 40, w: 50, h: 44 },
-            { id: 'HZ-D2', label: '定制台', panel: 'products', to: '/portal/diy', image: pathOf('PRD-014'), body: '', x: 54, y: 36, w: 40, h: 44 }
+            { id: 'HZ-D1', label: '锦物展柜', panel: 'products', image: pathOf('PRD-001'), body: '展柜里是已经做好的小件：小羊、小土豆、发簪和项链，每件都能在定制台换成别的纹样。', x: 3, y: 44, w: 63, h: 41 },
+            { id: 'HZ-D2', label: '定制台', panel: 'products', to: '/portal/diy', image: pathOf('PRD-014'), body: '', x: 70, y: 21, w: 25, h: 64 }
           ]
         },
         {
@@ -715,11 +716,11 @@ export function buildSeedDb() {
           path: '/portal/hall/interactive',
           enabled: true,
           sort: 5,
-          scene: { image: '/assets/halls/hall-interactive.jpg', width: 1280, height: 720 },
+          scene: { image: pathOf('HALL-014'), width: 2048, height: 1152 },
           hotspots: [
-            { id: 'HZ-I1', label: '纹样拼图', panel: 'interactive', image: pathOf('PAT-001'), body: '把打乱的纹样格拼回原位。拼图归位后，可以领取展厅互动券。', x: 6, y: 50, w: 52, h: 38 },
-            { id: 'HZ-I2', label: '礼遇兑换', panel: 'interactive', image: named('香囊成品图1'), body: '答对四道织造问题，或完成拼图，就能领一张展厅互动券，到店定制时出示抵扣。', x: 62, y: 26, w: 28, h: 42 },
-            { id: 'HZ-I3', label: '残片重生', panel: 'interactive', to: '/portal/rebirth', image: named('背景图1'), body: '', x: 2, y: 28, w: 28, h: 24 }
+            { id: 'HZ-I1', label: '纹样拼图', panel: 'interactive', image: pathOf('PAT-001'), body: '把打乱的纹样格拼回原位。拼图归位后，可以领取展厅互动券。', x: 4, y: 21, w: 34, h: 49 },
+            { id: 'HZ-I2', label: '礼遇兑换', panel: 'interactive', image: named('香囊成品图1'), body: '答对四道织造问题，或完成拼图，就能领一张展厅互动券，到店定制时出示抵扣。', x: 66, y: 25, w: 30, h: 46 },
+            { id: 'HZ-I3', label: '残片重生', panel: 'interactive', to: '/portal/rebirth', image: named('背景图1'), body: '', x: 39, y: 19, w: 26, h: 38 }
           ]
         }
       ],
